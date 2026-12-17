@@ -1,0 +1,28 @@
+{
+  "users": [
+    {
+      "id": 1,
+      "fullName": "Đoàn Văn Tuấn Anh",
+      "email": "student@linguaflow.edu.vn",
+      "role": "student"
+    },
+    {
+      "id": 2,
+      "fullName": "Lê Đình Đức",
+      "email": "teacher@linguaflow.edu.vn",
+      "role": "teacher"
+    },
+    {
+      "id": 3,
+      "fullName": "Lê Thiên Ân",
+      "email": "admin@linguaflow.edu.vn",
+      "role": "admin"
+    }
+  ],
+  "courses": [],
+  "lessons": [],
+  "quizzes": [],
+  "blindspots": [],
+  "chatbot_questions": [],
+  "notifications": []
+}

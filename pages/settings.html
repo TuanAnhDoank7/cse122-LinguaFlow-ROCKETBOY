@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cài đặt Hệ thống — LinguaFlow</title>
+  <link rel="stylesheet" href="../css/style.css" />
+  <link rel="stylesheet" href="../css/motion.css" />
+  <link rel="stylesheet" href="../css/responsive.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar" id="app-sidebar"></aside>
+    <div class="main-area">
+      <header class="topbar" id="app-topbar"></header>
+      <main class="page-content">
+        <div class="bento-body">
+          <section class="card" data-reveal>
+            <h1 class="card-title" style="font-size:22px;margin-bottom:16px;">⚙️ Cài đặt Giao diện, Nhắc học &amp; Thông báo</h1>
+            <div style="display:flex;flex-direction:column;gap:14px;">
+              <div class="task-item"><div><strong>Giao diện Sáng / Tối</strong><div style="font-size:12px;color:var(--text-muted)">Lưu tự động theo từng tài khoản</div></div><button class="btn btn-secondary btn-sm" data-theme-toggle>Đổi giao diện</button></div>
+              <div class="task-item"><div><strong>Chế độ Nhắc học hằng ngày (20:00)</strong><div style="font-size:12px;color:var(--text-muted)">Gửi thông báo giữ chuỗi Streak</div></div><input type="checkbox" checked style="width:18px;height:18px;" onchange="LinguaFlowApp.toast('Đã cập nhật chế độ nhắc học!')" /></div>
+              <div class="task-item"><div><strong>Thông báo nổi (Toast) &amp; Âm thanh thưởng Sao</strong><div style="font-size:12px;color:var(--text-muted)">Hiển thị phản hồi tức thì khi hoàn thành bài</div></div><input type="checkbox" checked style="width:18px;height:18px;" /></div>
+              <div class="task-item"><div><strong>Ngôn ngữ giao diện</strong><div style="font-size:12px;color:var(--text-muted)">Tiếng Việt / English</div></div><select class="select" style="width:160px;"><option>Tiếng Việt</option><option>English</option></select></div>
+            </div>
+          </section>
+          <aside class="right-panel" id="app-right-panel"></aside>
+        </div>
+      </main>
+    </div>
+  </div>
+  <script src="../js/config.js"></script>
+  <script src="../js/app.js"></script>
+  <script>
+    const role = LinguaFlowApp.getSession()?.role || 'student';
+    LinguaFlowApp.renderShell({ role, active: 'settings.html', pageTitle: 'Cài đặt & Thông báo' });
+  </script>
+</body>
+</html>

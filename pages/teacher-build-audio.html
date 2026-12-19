@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dựng Bài Nghe &amp; Quiz — LinguaFlow</title>
+  <link rel="stylesheet" href="../css/style.css" />
+  <link rel="stylesheet" href="../css/motion.css" />
+  <link rel="stylesheet" href="../css/responsive.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar" id="app-sidebar"></aside>
+    <div class="main-area">
+      <header class="topbar" id="app-topbar"></header>
+      <main class="page-content">
+        <div class="bento-body">
+          <section class="card" data-reveal>
+            <h1 class="card-title" style="font-size:22px;margin-bottom:6px;">🎧 Dựng Bài Nghe &amp; Bộ Câu Hỏi Quiz</h1>
+            <p class="card-sub" style="margin-bottom:18px;">Nhập lời thoại Transcript theo câu và thiết lập từ khuyết để sinh viên luyện nghe tương tác.</p>
+            <form id="ba-form">
+              <div class="grid-2">
+                <div class="form-group"><label class="form-label">Tiêu đề bài nghe</label><input class="input" required placeholder="Bài 4: Đặt phòng khách sạn (Cambridge B1)" /></div>
+                <div class="form-group"><label class="form-label">Cấp độ CEFR</label><select class="select"><option>A2</option><option selected>B1</option><option>B2</option></select></div>
+              </div>
+              <div class="form-group"><label class="form-label">Nội dung Transcript đối chiếu (Anh – Việt)</label><textarea class="textarea" rows="4" required placeholder="00:00 Staff: Welcome to our hotel..."></textarea></div>
+              <button class="btn btn-primary" type="submit">Lưu &amp; Xuất bản Bài Nghe</button>
+            </form>
+          </section>
+          <aside class="right-panel" id="app-right-panel"></aside>
+        </div>
+      </main>
+    </div>
+  </div>
+  <script src="../js/config.js"></script>
+  <script src="../js/app.js"></script>
+  <script>
+    LinguaFlowApp.renderShell({ role: 'teacher', active: 'teacher-build-audio.html', pageTitle: 'Dựng Bài Nghe & Quiz' });
+    document.getElementById('ba-form').addEventListener('submit', (e) => { e.preventDefault(); e.target.reset(); LinguaFlowApp.toast('✅ Đã xuất bản bài nghe + Transcript mới!'); });
+  </script>
+</body>
+</html>

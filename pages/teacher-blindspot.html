@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bản đồ Điểm mù Kiến thức Lớp — LinguaFlow</title>
+  <link rel="stylesheet" href="../css/style.css" />
+  <link rel="stylesheet" href="../css/motion.css" />
+  <link rel="stylesheet" href="../css/responsive.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar" id="app-sidebar"></aside>
+    <div class="main-area">
+      <header class="topbar" id="app-topbar"></header>
+      <main class="page-content">
+        <div class="bento-body">
+          <section class="card" data-reveal>
+            <div class="card-header">
+              <div>
+                <span class="badge badge-coral">🔥 Bản đồ Nhiệt Điểm mù • Lớp LF-67TTNT1</span>
+                <h1 class="card-title" style="font-size:22px;margin-top:8px;">Phân tích Lỗ hổng Kiến thức &amp; Bơm Mini-Test 3 phút</h1>
+              </div>
+              <a href="teacher-insight.html" class="btn btn-secondary btn-sm">Xem Insight Chatbot AI →</a>
+            </div>
+            <div class="grid-2">
+              <article class="card" style="background:var(--alert-coral-bg);border-color:rgba(244,63,94,.25);">
+                <span class="badge badge-coral">68% SV hay sai</span>
+                <h3 class="card-title" style="margin:10px 0 6px;">Câu điều kiện loại 3 (Ngữ pháp B1)</h3>
+                <p class="card-sub" style="margin-bottom:14px;">31/45 sinh viên nhầm cấu trúc `had + V3` và `would have + V3`.</p>
+                <button class="btn btn-primary btn-sm" onclick="LinguaFlowApp.toast('⚡ Đã bơm Mini-Test 3 phút tới 31 sinh viên!', 'gold')">⚡ Bơm Mini-Test 3 phút ngay</button>
+              </article>
+              <article class="card" style="background:var(--effort-gold-bg);border-color:rgba(245,158,11,.3);">
+                <span class="badge badge-gold">54% SV hay sai</span>
+                <h3 class="card-title" style="margin:10px 0 6px;">Phát âm âm đuôi /ed/ và /s/</h3>
+                <p class="card-sub" style="margin-bottom:14px;">19 sinh viên cần bài tập AI Speaking Coach chuyên biệt.</p>
+                <button class="btn btn-gold btn-sm" onclick="LinguaFlowApp.toast('🎙️ Đã giao bài luyện AI Speaking tới 19 sinh viên!', 'gold')">🎙️ Giao bài Speaking bổ trợ</button>
+              </article>
+            </div>
+          </section>
+          <aside class="right-panel" id="app-right-panel"></aside>
+        </div>
+      </main>
+    </div>
+  </div>
+  <script src="../js/config.js"></script>
+  <script src="../js/app.js"></script>
+  <script>LinguaFlowApp.renderShell({ role: 'teacher', active: 'teacher-blindspot.html', pageTitle: 'Bản đồ Điểm mù Lớp' });</script>
+</body>
+</html>

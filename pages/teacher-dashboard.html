@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dashboard Giảng viên — Quản trị Lớp học | LinguaFlow</title>
+  <link rel="stylesheet" href="../css/style.css" />
+  <link rel="stylesheet" href="../css/motion.css" />
+  <link rel="stylesheet" href="../css/responsive.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar" id="app-sidebar"></aside>
+    <div class="main-area">
+      <header class="topbar" id="app-topbar"></header>
+      <main class="page-content">
+        <div class="bento-body">
+          <div style="display:flex;flex-direction:column;gap:20px;">
+            <section style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:14px;" data-reveal>
+              <div>
+                <h1 style="font-size:26px;">Dashboard Giảng viên — Quản trị Lớp học</h1>
+                <p style="color:var(--text-muted);font-size:13.5px;margin-top:4px;">Học kỳ 1 • Theo dõi mức độ hoàn thành bài tập &amp; nhận diện lỗ hổng kiến thức</p>
+              </div>
+              <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
+                <span class="badge badge-teal mono" style="padding:7px 12px;">Mã lớp: LF-67TTNT1</span>
+                <button class="btn btn-secondary btn-sm" id="btn-copy">Copy</button>
+                <a href="teacher-upload-exam.html" class="btn btn-primary btn-sm">+ Giao bài mới</a>
+              </div>
+            </section>
+
+            <section class="grid-4" data-reveal data-reveal-delay="1">
+              <div class="stat-card">
+                <div class="stat-label">Tổng sinh viên 2 lớp</div>
+                <div class="stat-value">87 SV</div>
+              </div>
+              <div class="stat-card" style="border-color:rgba(20,184,166,.35);">
+                <div class="stat-label" style="color:var(--brand-teal);">🔥 Streak Giảng dạy</div>
+                <div class="stat-value" style="color:var(--brand-teal);">18 Ngày</div>
+                <div class="stat-trend">Chấm bài &amp; giao học liệu đều đặn</div>
+              </div>
+              <div class="stat-card" style="border-color:rgba(245,158,11,.35);">
+                <div class="stat-label" style="color:var(--effort-gold-text);">Bài Nói/Viết chờ chấm</div>
+                <div class="stat-value" style="color:var(--effort-gold-text);">12 Bài</div>
+              </div>
+              <div class="stat-card" style="border-color:rgba(244,63,94,.3);">
+                <div class="stat-label" style="color:var(--alert-coral);">Cần hỗ trợ khẩn cấp</div>
+                <div class="stat-value" style="color:var(--alert-coral);">4 SV</div>
+              </div>
+            </section>
+
+            <div class="grid-2" data-reveal data-reveal-delay="2">
+              <section class="card">
+                <div class="card-header">
+                  <h2 class="card-title" style="font-size:15px;">NHIỆM VỤ HẰNG NGÀY (DAILY TASKS)</h2>
+                  <span class="badge badge-green" id="task-counter">2 / 4 xong</span>
+                </div>
+                <div style="display:flex;flex-direction:column;gap:10px;" id="daily-tasks">
+                  <label class="task-item done"><span style="display:flex;gap:8px;align-items:center;"><input type="checkbox" checked /> Duyệt 15 từ vựng Unit 5 cho lớp LF-67TTNT1</span></label>
+                  <label class="task-item done"><span style="display:flex;gap:8px;align-items:center;"><input type="checkbox" checked /> Gửi nhắc nhở nhóm 4 SV nguy cơ mất Streak</span></label>
+                  <div class="task-item"><label style="display:flex;gap:8px;align-items:center;"><input type="checkbox" /> Chấm 12 bài Speaking &amp; Writing</label><a href="teacher-grading.html" style="color:var(--brand-teal);font-size:12.5px;">Chấm ngay →</a></div>
+                  <div class="task-item"><label style="display:flex;gap:8px;align-items:center;"><input type="checkbox" /> Xem lại 3 điểm mù kiến thức tuần này</label><a href="teacher-insight.html" style="color:var(--quiz-indigo);font-size:12.5px;">Mở →</a></div>
+                </div>
+              </section>
+
+              <section class="card">
+                <div class="card-header">
+                  <h2 class="card-title" style="font-size:15px;">CẢNH BÁO ĐIỂM MÙ KIẾN THỨC LỚP 67TTNT1</h2>
+                  <a href="teacher-blindspot.html" style="font-size:12px;color:var(--alert-coral);font-weight:700;">Mở Bản đồ →</a>
+                </div>
+                <div style="display:flex;flex-direction:column;gap:12px;">
+                  <div class="alert-soft-coral">
+                    <div>
+                      <strong style="color:var(--alert-coral);font-size:14px;">68% sinh viên sai Câu điều kiện loại 3</strong>
+                      <div style="font-size:12px;color:var(--text-secondary);margin-top:3px;">Chuyên đề Ngữ pháp B1 • Đề xuất giao bài ôn bổ trợ</div>
+                    </div>
+                    <a href="teacher-class-roster.html" class="btn btn-sm" style="background:var(--alert-coral);color:#fff;">Xem chi tiết SV</a>
+                  </div>
+                  <div class="alert-soft-gold">
+                    <div>
+                      <strong style="color:var(--effort-gold-text);font-size:14px;">54% sai phát âm âm đuôi /ed/ và /s/</strong>
+                      <div style="font-size:12px;color:var(--text-secondary);margin-top:3px;">Kỹ năng Speaking • 19 sinh viên cần luyện thêm</div>
+                    </div>
+                    <a href="teacher-blindspot.html" class="btn btn-gold btn-sm">Xem bản đồ</a>
+                  </div>
+                </div>
+              </section>
+            </div>
+
+            <section class="card" data-reveal data-reveal-delay="3">
+              <div class="card-header">
+                <div>
+                  <h2 class="card-title" style="font-size:15px;">BIỂU ĐỒ SO SÁNH TỈ LỆ HOÀN THÀNH BÀI TẬP &amp; TỈ LỆ HỌC CỦA LỚP QUA CÁC TUẦN (LF-67TTNT1)</h2>
+                  <div style="display:flex;gap:16px;font-size:12px;color:var(--text-muted);margin-top:6px;">
+                    <span><strong style="color:var(--brand-teal);">●</strong> Tỉ lệ hoàn thành bài tập (%)</span>
+                    <span><strong style="color:var(--quiz-indigo);">●</strong> Tỉ lệ chuyên cần &amp; học bài (%)</span>
+                  </div>
+                </div>
+                <span class="badge badge-green">+14% so với tuần trước</span>
+              </div>
+
+              <div class="grid-main-side" style="grid-template-columns:1.5fr 0.85fr;">
+                <div class="dual-bar-chart">
+                  <div class="dual-col"><div class="dual-bars"><div class="bar-pair"><small style="color:var(--brand-teal);">62%</small><div class="bar-teal" style="height:62%;"></div></div><div class="bar-pair"><small style="color:var(--quiz-indigo);">70%</small><div class="bar-indigo" style="height:70%;"></div></div></div><small>Tuần 1</small></div>
+                  <div class="dual-col"><div class="dual-bars"><div class="bar-pair"><small style="color:var(--brand-teal);">68%</small><div class="bar-teal" style="height:68%;"></div></div><div class="bar-pair"><small style="color:var(--quiz-indigo);">74%</small><div class="bar-indigo" style="height:74%;"></div></div></div><small>Tuần 2</small></div>
+                  <div class="dual-col"><div class="dual-bars"><div class="bar-pair"><small style="color:var(--brand-teal);">75%</small><div class="bar-teal" style="height:75%;"></div></div><div class="bar-pair"><small style="color:var(--quiz-indigo);">80%</small><div class="bar-indigo" style="height:80%;"></div></div></div><small>Tuần 3</small></div>
+                  <div class="dual-col"><div class="dual-bars"><div class="bar-pair"><small style="color:var(--brand-teal);">71%</small><div class="bar-teal" style="height:71%;"></div></div><div class="bar-pair"><small style="color:var(--quiz-indigo);">78%</small><div class="bar-indigo" style="height:78%;"></div></div></div><small>Tuần 4</small></div>
+                  <div class="dual-col"><div class="dual-bars"><div class="bar-pair"><small style="color:var(--brand-teal);">82%</small><div class="bar-teal" style="height:82%;"></div></div><div class="bar-pair"><small style="color:var(--quiz-indigo);">86%</small><div class="bar-indigo" style="height:86%;"></div></div></div><small>Tuần 5</small></div>
+                  <div class="dual-col"><div class="dual-bars"><div class="bar-pair"><small style="color:var(--brand-teal);">89%</small><div class="bar-teal" style="height:89%;"></div></div><div class="bar-pair"><small style="color:var(--quiz-indigo);">92%</small><div class="bar-indigo" style="height:92%;"></div></div></div><small><strong>Tuần 6</strong></small></div>
+                </div>
+
+                <div style="display:flex;flex-direction:column;gap:10px;">
+                  <div class="stat-card" style="padding:12px 14px;"><div class="stat-label">Trung bình hoàn thành bài tập</div><div class="stat-value" style="font-size:22px;color:var(--brand-teal);">89%</div><div class="stat-trend">40/45 SV nộp đúng hạn</div></div>
+                  <div class="stat-card" style="padding:12px 14px;"><div class="stat-label">Tỉ lệ sinh viên học đều mỗi ngày</div><div class="stat-value" style="font-size:22px;color:var(--quiz-indigo);">92%</div><div class="stat-trend" style="color:var(--quiz-indigo);">+6% so với Tuần 5</div></div>
+                  <div class="stat-card" style="padding:12px 14px;"><div class="stat-label">Thời lượng học trung bình / SV</div><div class="stat-value" style="font-size:22px;color:var(--effort-gold-text);">4.8 giờ/tuần</div><div class="stat-trend" style="color:var(--effort-gold-text);">Đạt mục tiêu B1</div></div>
+                </div>
+              </div>
+            </section>
+          </div>
+          <aside class="right-panel" id="app-right-panel"></aside>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <script src="../js/config.js"></script>
+  <script src="../js/app.js"></script>
+  <script>
+    LinguaFlowApp.renderShell({ role: 'teacher', active: 'teacher-dashboard.html', pageTitle: 'Dashboard Giảng viên' });
+    document.getElementById('btn-copy').addEventListener('click', () => {
+      navigator.clipboard?.writeText('LF-67TTNT1');
+      LinguaFlowApp.toast('📋 Đã sao chép mã lớp LF-67TTNT1!');
+    });
+    const tasksWrap = document.getElementById('daily-tasks');
+    tasksWrap.addEventListener('change', () => {
+      const boxes = tasksWrap.querySelectorAll('input[type="checkbox"]');
+      let done = 0;
+      boxes.forEach(b => {
+        const row = b.closest('.task-item');
+        row.classList.toggle('done', b.checked);
+        if (b.checked) done++;
+      });
+      document.getElementById('task-counter').textContent = `${done} / ${boxes.length} xong`;
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Upload Đề &amp; Giao Bài Tập — LinguaFlow</title>
+  <link rel="stylesheet" href="../css/style.css" />
+  <link rel="stylesheet" href="../css/motion.css" />
+  <link rel="stylesheet" href="../css/responsive.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar" id="app-sidebar"></aside>
+    <div class="main-area">
+      <header class="topbar" id="app-topbar"></header>
+      <main class="page-content">
+        <div class="bento-body">
+          <section class="card" data-reveal>
+            <h1 class="card-title" style="font-size:22px;margin-bottom:6px;">📤 Upload Đề Thi &amp; Giao Bài Tập Lớp LF-67TTNT1</h1>
+            <p class="card-sub" style="margin-bottom:18px;">Hỗ trợ giới hạn số lần làm bài, bật chế độ chống chuyển tab và kiểm tra lỗi đề tự động.</p>
+            <form id="ue-form">
+              <div class="form-group"><label class="form-label">Tên bài tập / Đề thi</label><input class="input" required placeholder="Kiểm tra giữa kỳ — Kỹ năng Đọc & Nghe B1" /></div>
+              <div class="grid-3">
+                <div class="form-group"><label class="form-label">Hạn nộp</label><input class="input" type="date" value="2026-12-25" /></div>
+                <div class="form-group"><label class="form-label">Giới hạn số lần làm</label><input class="input" type="number" value="2" min="1" max="5" /></div>
+                <div class="form-group"><label class="form-label">Chế độ công khai</label><select class="select"><option>Riêng lớp LF-67TTNT1</option><option>Công khai cả Người học tự do</option></select></div>
+              </div>
+              <button class="btn btn-primary btn-lg" type="submit">Giao bài ngay</button>
+            </form>
+          </section>
+          <aside class="right-panel" id="app-right-panel"></aside>
+        </div>
+      </main>
+    </div>
+  </div>
+  <script src="../js/config.js"></script>
+  <script src="../js/app.js"></script>
+  <script>
+    LinguaFlowApp.renderShell({ role: 'teacher', active: 'teacher-upload-exam.html', pageTitle: 'Upload Đề & Giao Bài' });
+    document.getElementById('ue-form').addEventListener('submit', (e) => { e.preventDefault(); e.target.reset(); LinguaFlowApp.toast('✅ Đã giao bài tập tới 87 sinh viên!', 'gold'); });
+  </script>
+</body>
+</html>

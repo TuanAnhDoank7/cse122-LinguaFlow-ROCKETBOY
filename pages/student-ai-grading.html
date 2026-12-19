@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI Chấm Bài 4 Kỹ Năng — LinguaFlow</title>
+  <link rel="stylesheet" href="../css/style.css" />
+  <link rel="stylesheet" href="../css/motion.css" />
+  <link rel="stylesheet" href="../css/responsive.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar" id="app-sidebar"></aside>
+    <div class="main-area">
+      <header class="topbar" id="app-topbar"></header>
+      <main class="page-content">
+        <div class="bento-body">
+          <div style="display:flex;flex-direction:column;gap:20px;">
+            <section class="card" data-reveal>
+              <div class="card-header">
+                <div>
+                  <span class="badge badge-green">✨ AI Chấm Tự Động • Human-in-the-loop</span>
+                  <h1 class="card-title" style="font-size:22px;margin-top:8px;">Báo cáo Chấm điểm Chi tiết 4 Kỹ Năng</h1>
+                </div>
+                <span class="badge badge-gold" style="font-size:16px;padding:8px 14px;">Tổng điểm: 8.2 / 10</span>
+              </div>
+              <div class="grid-4">
+                <div class="stat-card"><div class="stat-label">Listening</div><div class="stat-value">7.5</div><div class="stat-trend">Yếu phần nối âm</div></div>
+                <div class="stat-card"><div class="stat-label">Reading</div><div class="stat-value">8.8</div><div class="stat-trend">Tốt • B2</div></div>
+                <div class="stat-card"><div class="stat-label">Speaking</div><div class="stat-value">8.0</div><div class="stat-trend">Cần sửa âm /θ/</div></div>
+                <div class="stat-card"><div class="stat-label">Writing</div><div class="stat-value">8.5</div><div class="stat-trend">Mạch lạc chuẩn B1+</div></div>
+              </div>
+              <div style="margin-top:16px;padding:16px;border-radius:14px;background:var(--bg-surface-2);">
+                <strong>💡 Nhận xét &amp; Đề xuất vá lỗ hổng từ AI:</strong>
+                <p style="margin-top:6px;color:var(--text-secondary);font-size:14px;">Bài viết của bạn dùng từ vựng Oxford 3000™ chính xác. Điểm trừ nhỏ ở câu điều kiện loại 3 và nối âm Listening — bấm nút dưới để vá ngay lỗ hổng này.</p>
+                <a href="student-blindspot.html" class="btn btn-primary btn-sm" style="margin-top:12px;">Mở Bản đồ Điểm mù →</a>
+              </div>
+            </section>
+          </div>
+          <aside class="right-panel" id="app-right-panel"></aside>
+        </div>
+      </main>
+    </div>
+  </div>
+  <script src="../js/config.js"></script>
+  <script src="../js/app.js"></script>
+  <script>LinguaFlowApp.renderShell({ role: 'student', active: 'student-ai-grading.html', pageTitle: 'AI Chấm Bài Chi Tiết' });</script>
+</body>
+</html>

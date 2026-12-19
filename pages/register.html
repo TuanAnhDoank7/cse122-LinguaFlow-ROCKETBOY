@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Đăng ký tài khoản — LinguaFlow</title>
+  <link rel="stylesheet" href="../css/style.css" />
+  <link rel="stylesheet" href="../css/motion.css" />
+  <link rel="stylesheet" href="../css/responsive.css" />
+  <style>
+    .auth-wrap { min-height: calc(100vh - 72px); display: grid; place-items: center; padding: 32px 16px; }
+    .auth-card { width: 100%; max-width: 480px; }
+  </style>
+</head>
+<body>
+  <header class="glass-nav">
+    <div class="container nav-inner">
+      <a class="brand" href="../index.html">
+        <span class="brand-mark">LF</span>
+        <span class="brand-text"><strong>Lingua<span>Flow</span></strong><small>ENGLISH LEARNING</small></span>
+      </a>
+      <div class="nav-actions">
+        <button class="theme-toggle" data-theme-toggle>🌙</button>
+        <a href="login.html" class="btn btn-secondary btn-sm">Đã có tài khoản? Đăng nhập</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="auth-wrap">
+    <section class="card auth-card" data-reveal>
+      <span class="badge badge-teal">Hỗ trợ cả Sinh viên có lớp &amp; Người học tự do</span>
+      <h1 style="font-size:26px;margin:10px 0 6px;">Tạo tài khoản LinguaFlow</h1>
+      <p style="color:var(--text-muted);font-size:14px;margin-bottom:20px;">Nếu bạn tự học bên ngoài, chỉ cần để trống mục Mã lớp học.</p>
+
+      <form id="reg-form">
+        <div class="form-group">
+          <label class="form-label" for="r-name">Họ và tên</label>
+          <input class="input" id="r-name" required placeholder="Nguyễn Văn A" />
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="r-email">Email</label>
+          <input class="input" id="r-email" type="email" required placeholder="email@domain.com" />
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="r-pass">Mật khẩu</label>
+          <input class="input" id="r-pass" type="password" minlength="3" required placeholder="Tối thiểu 3 ký tự" />
+        </div>
+        <div class="grid-2">
+          <div class="form-group">
+            <label class="form-label" for="r-class">Mã lớp học (Tùy chọn)</label>
+            <input class="input" id="r-class" placeholder="vd: LF-67TTNT1" />
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="r-level">Trình độ CEFR dự kiến</label>
+            <select class="select" id="r-level">
+              <option value="A1">A1 — Mới bắt đầu</option>
+              <option value="A2">A2 — Sơ cấp</option>
+              <option value="B1" selected>B1 — Trung cấp</option>
+              <option value="B2">B2 — Khá</option>
+              <option value="C1">C1 — Nâng cao</option>
+            </select>
+          </div>
+        </div>
+        <button type="submit" class="btn btn-primary btn-lg" style="width:100%;">Đăng ký &amp; Vào học ngay</button>
+      </form>
+    </section>
+  </main>
+
+  <script src="../js/config.js"></script>
+  <script src="../js/app.js"></script>
+  <script>
+    document.getElementById('reg-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const store = LinguaFlowApp.getStore();
+      const email = document.getElementById('r-email').value.trim().toLowerCase();
+      if (store.users.some(u => u.email.toLowerCase() === email)) {
+        LinguaFlowApp.toast('Email này đã tồn tại trong hệ thống!', 'error');
+        return;
+      }
+      const newUser = {
+        id: 'u-' + Date.now(),
+        name: document.getElementById('r-name').value.trim(),
+        email,
+        password: document.getElementById('r-pass').value,
+        role: 'student',
+        classCode: document.getElementById('r-class').value.trim() || null,
+        level: document.getElementById('r-level').value,
+        stars: 0,
+        weeklyStars: 0,
+        streak: 1,
+        streakShields: 1,
+        status: 'active',
+        lastActive: 'Vừa xong'
+      };
+      store.users.push(newUser);
+      LinguaFlowApp.saveStore(store);
+      LinguaFlowApp.setSession(newUser);
+      location.href = 'placement-test.html';
+    });
+  </script>
+</body>
+</html>

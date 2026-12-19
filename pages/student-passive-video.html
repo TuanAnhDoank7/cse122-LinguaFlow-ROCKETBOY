@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Nghe Thụ động Video &amp; AI Tạo Flashcard — LinguaFlow</title>
+  <link rel="stylesheet" href="../css/style.css" />
+  <link rel="stylesheet" href="../css/motion.css" />
+  <link rel="stylesheet" href="../css/responsive.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar" id="app-sidebar"></aside>
+    <div class="main-area">
+      <header class="topbar" id="app-topbar"></header>
+      <main class="page-content">
+        <div class="bento-body">
+          <div style="display:flex;flex-direction:column;gap:20px;">
+            <section class="card" data-reveal>
+              <span class="badge badge-indigo">🎬 Máy Chế Biến Video YouTube Thành Bộ Đề Riêng</span>
+              <h1 class="card-title" style="font-size:22px;margin:10px 0 6px;">Nghe Thụ động Video &amp; Lập Flashcard bằng AI</h1>
+              <p class="card-sub">Dán link video tiếng Anh bất kỳ hoặc chọn video của Giảng viên để chép chính tả và tự động tách từ vựng Oxford 3000™.</p>
+              <div style="display:flex;gap:10px;margin-top:14px;flex-wrap:wrap;">
+                <input class="input" id="yt-url" style="flex:1;min-width:220px;" value="https://www.youtube.com/watch?v=english-tech-interview" placeholder="Dán link YouTube tiếng Anh..." />
+                <button class="btn btn-primary" id="btn-ai-extract">✨ Tách từ vựng AI</button>
+              </div>
+            </section>
+
+            <div class="grid-2" data-reveal data-reveal-delay="1">
+              <section class="card">
+                <span class="badge badge-teal">Box 1 • Dictation</span>
+                <h2 class="card-title" style="margin:10px 0 8px;">Nhập nghe từ Video</h2>
+                <p class="card-sub" style="margin-bottom:12px;">Nghe đoạn hội thoại và gõ lại câu bạn nghe được:</p>
+                <button class="btn btn-secondary btn-sm" onclick="LinguaFlowApp.speak('Continuous learning helps engineers adapt to rapid changes in technology.')">🔊 Nghe đoạn mẫu (US)</button>
+                <textarea class="textarea" rows="4" id="dict-txt" style="margin-top:12px;" placeholder="Gõ lại nội dung bạn nghe được..."></textarea>
+                <button class="btn btn-primary btn-sm" style="margin-top:10px;" onclick="LinguaFlowApp.toast('✅ Đã chấm độ khớp chép chính tả: 92%!', 'gold')">Kiểm tra chính tả</button>
+              </section>
+
+              <section class="card">
+                <span class="badge badge-gold">Box 2 • AI Flashcard</span>
+                <h2 class="card-title" style="margin:10px 0 8px;">Lập Flashcard từ Video bằng AI</h2>
+                <p class="card-sub" style="margin-bottom:12px;">AI tự trích xuất từ khó + IPA từ phụ đề video:</p>
+                <div id="ai-vocab-out" style="display:flex;flex-direction:column;gap:8px;">
+                  <div class="task-item"><span><strong>continuous</strong> <span class="mono">/kənˈtɪnjuəs/</span></span><span class="badge badge-teal">B1</span></div>
+                  <div class="task-item"><span><strong>adapt</strong> <span class="mono">/əˈdæpt/</span></span><span class="badge badge-indigo">B2</span></div>
+                  <div class="task-item"><span><strong>rapid</strong> <span class="mono">/ˈræpɪd/</span></span><span class="badge badge-teal">B1</span></div>
+                </div>
+                <button class="btn btn-gold btn-sm" style="margin-top:12px;width:100%;" onclick="LinguaFlowApp.toast('⭐ Đã lưu 3 thẻ vào kho Flashcard cá nhân!', 'gold')">Lưu vào kho Flashcard của tôi</button>
+              </section>
+            </div>
+          </div>
+          <aside class="right-panel" id="app-right-panel"></aside>
+        </div>
+      </main>
+    </div>
+  </div>
+  <script src="../js/config.js"></script>
+  <script src="../js/app.js"></script>
+  <script>
+    LinguaFlowApp.renderShell({ role: 'student', active: 'student-passive-video.html', pageTitle: 'Nghe Thụ động Video' });
+    document.getElementById('btn-ai-extract').addEventListener('click', () => {
+      LinguaFlowApp.toast('✨ AI đã phân tích phụ đề và trích xuất 3 từ khóa B1–B2!');
+    });
+  </script>
+</body>
+</html>

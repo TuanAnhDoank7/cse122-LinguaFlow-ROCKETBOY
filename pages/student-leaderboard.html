@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bảng Xếp Hạng &amp; Hall of Fame — LinguaFlow</title>
+  <link rel="stylesheet" href="../css/style.css" />
+  <link rel="stylesheet" href="../css/motion.css" />
+  <link rel="stylesheet" href="../css/responsive.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar" id="app-sidebar"></aside>
+    <div class="main-area">
+      <header class="topbar" id="app-topbar"></header>
+      <main class="page-content">
+        <section class="hero-banner" data-reveal>
+          <div>
+            <span class="badge" style="background:rgba(255,255,255,.2);color:#fff;">🏆 Hall of Fame • Tuần này</span>
+            <h1 style="font-size:26px;margin-top:8px;">Bảng Xếp Hạng Sao Nỗ Lực</h1>
+            <p>Vinh danh dựa trên tiến bộ thực chất (Anti-Cheat) — không chỉ dựa vào điểm khởi đầu.</p>
+          </div>
+          <button class="btn btn-gold" id="btn-shield">🛡️ Đổi Khiên Bảo vệ Streak (20 ⭐)</button>
+        </section>
+
+        <section class="card" data-reveal data-reveal-delay="1">
+          <div class="card-header">
+            <h2 class="card-title">Xếp hạng Sinh viên</h2>
+            <span class="badge badge-teal">Cập nhật trực tiếp</span>
+          </div>
+          <div class="table-wrap">
+            <table class="table">
+              <thead><tr><th>Hạng</th><th>Sinh viên</th><th>Lớp / Chế độ</th><th>CEFR</th><th>Streak</th><th>Sao Tuần</th><th>Tổng Sao</th></tr></thead>
+              <tbody id="lb-body"></tbody>
+            </table>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <script src="../js/config.js"></script>
+  <script src="../js/app.js"></script>
+  <script>
+    LinguaFlowApp.renderShell({ role: 'student', active: 'student-leaderboard.html', pageTitle: 'Đua Top Sao Nỗ Lực' });
+    function renderLB() {
+      const store = LinguaFlowApp.getStore();
+      const students = store.users.filter(u => u.role === 'student').sort((a, b) => (b.weeklyStars || 0) - (a.weeklyStars || 0));
+      const medals = ['🥇', '🥈', '🥉'];
+      document.getElementById('lb-body').innerHTML = students.map((u, i) => `
+        <tr>
+          <td><strong>${medals[i] || '#' + (i + 1)}</strong></td>
+          <td><strong>${u.name}</strong></td>
+          <td>${u.classCode ? `<span class="badge badge-teal">${u.classCode}</span>` : '<span class="badge badge-muted">Tự do</span>'}</td>
+          <td><span class="badge badge-indigo">${u.level}</span></td>
+          <td>🔥 ${u.streak || 0} ngày</td>
+          <td><strong>+${u.weeklyStars || 0} ⭐</strong></td>
+          <td><span class="badge badge-gold">⭐ ${u.stars || 0}</span></td>
+        </tr>
+      `).join('');
+    }
+    document.getElementById('btn-shield').addEventListener('click', () => {
+      const store = LinguaFlowApp.getStore();
+      const me = store.users.find(u => u.role === 'student');
+      if (me.stars < 20) { LinguaFlowApp.toast('Bạn cần ít nhất 20 Sao Nỗ Lực để đổi Khiên!', 'error'); return; }
+      me.stars -= 20;
+      me.streakShields = (me.streakShields || 0) + 1;
+      LinguaFlowApp.saveStore(store);
+      document.getElementById('topbar-stars').textContent = me.stars;
+      LinguaFlowApp.toast(`🛡️ Đổi thành công! Bạn hiện có ${me.streakShields} Khiên bảo vệ Streak.`, 'gold');
+      renderLB();
+    });
+    renderLB();
+  </script>
+</body>
+</html>

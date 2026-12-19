@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Làm Quiz &amp; Anti-Cheat Sao Nỗ Lực — LinguaFlow</title>
+  <link rel="stylesheet" href="../css/style.css" />
+  <link rel="stylesheet" href="../css/motion.css" />
+  <link rel="stylesheet" href="../css/responsive.css" />
+  <style>
+    .q-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; }
+    .q-num { padding: 8px; border-radius: 10px; border: 1px solid var(--border-strong); text-align: center; font-weight: 700; cursor: pointer; background: var(--bg-surface); }
+    .q-num.answered { background: var(--progress-green-bg); border-color: var(--progress-green); color: var(--progress-green); }
+    .opt-btn { width: 100%; text-align: left; justify-content: flex-start; padding: 12px 16px; }
+    .opt-btn.selected { border-color: var(--brand-teal); background: rgba(20, 184, 166, 0.14); color: var(--brand-teal); }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar" id="app-sidebar"></aside>
+    <div class="main-area">
+      <header class="topbar" id="app-topbar"></header>
+      <main class="page-content">
+        <div class="grid-main-side">
+          <section class="card" data-reveal>
+            <div class="card-header">
+              <div>
+                <span class="badge badge-indigo">🔒 Exam Mode • Chatbot đã tự động ẩn</span>
+                <h1 class="card-title" id="qz-title" style="font-size:20px;margin-top:8px;">Quiz Unit 3</h1>
+              </div>
+              <span class="badge badge-muted mono">⏱️ <span id="qz-timer">00:00</span></span>
+            </div>
+            <div id="qz-list" style="display:flex;flex-direction:column;gap:18px;"></div>
+            <button class="btn btn-primary btn-lg" id="qz-submit" style="margin-top:22px;">Nộp bài &amp; Tính Sao Nỗ Lực</button>
+          </section>
+
+          <aside class="card" data-reveal data-reveal-delay="1">
+            <h2 class="card-title" style="margin-bottom:10px;">📋 Bảng câu hỏi</h2>
+            <p class="card-sub" style="margin-bottom:14px;">Xanh: Đã chọn • Trắng: Chưa làm</p>
+            <div class="q-grid" id="qz-grid"></div>
+            <p style="font-size:12.5px;color:var(--text-muted);margin-top:16px;">⚡ Chống gian lận: Cần làm tối thiểu <strong>10 giây</strong> và đạt tiến bộ thực chất để nhận Sao Nỗ Lực.</p>
+          </aside>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="star-modal">
+    <div class="modal-card" style="text-align:center;">
+      <div style="font-size:48px;">⭐</div>
+      <h2 id="m-title" style="margin:10px 0 8px;">Kết quả Quiz</h2>
+      <p id="m-desc" style="color:var(--text-secondary);margin-bottom:20px;"></p>
+      <div style="display:flex;gap:10px;justify-content:center;">
+        <button class="btn btn-secondary" onclick="document.getElementById('star-modal').classList.remove('open')">Đóng</button>
+        <a href="student-leaderboard.html" class="btn btn-gold">Xem Bảng Vinh Danh →</a>
+      </div>
+    </div>
+  </div>
+
+  <script src="../js/config.js"></script>
+  <script src="../js/app.js"></script>
+  <script>
+    const { store } = LinguaFlowApp.renderShell({ role: 'student', active: 'student-quiz.html', pageTitle: 'Làm Quiz & Đề Thi' });
+    const quiz = store.quizzes[0];
+    document.getElementById('qz-title').textContent = quiz.title;
+    const answers = {};
+    let secs = 0;
+    const timer = setInterval(() => {
+      secs++;
+      const m = String(Math.floor(secs / 60)).padStart(2, '0');
+      const s = String(secs % 60).padStart(2, '0');
+      document.getElementById('qz-timer').textContent = `${m}:${s}`;
+    }, 1000);
+
+    const listEl = document.getElementById('qz-list');
+    const gridEl = document.getElementById('qz-grid');
+
+    function renderGrid() {
+      gridEl.innerHTML = quiz.questions.map((_, i) => `<div class="q-num ${answers[i] !== undefined ? 'answered' : ''}">${i + 1}</div>`).join('');
+    }
+
+    listEl.innerHTML = quiz.questions.map((item, qi) => `
+      <div class="card" style="background:var(--bg-surface-2);padding:16px;">
+        <p style="font-weight:700;margin-bottom:10px;">Câu ${qi + 1}: ${item.q}</p>
+        <div style="display:flex;flex-direction:column;gap:8px;">
+          ${item.options.map((opt, oi) => `<button type="button" class="btn btn-secondary opt-btn" data-qi="${qi}" data-oi="${oi}">${String.fromCharCode(65 + oi)}. ${opt}</button>`).join('')}
+        </div>
+      </div>
+    `).join('');
+    renderGrid();
+
+    listEl.addEventListener('click', (e) => {
+      const btn = e.target.closest('.opt-btn');
+      if (!btn) return;
+      const qi = Number(btn.dataset.qi);
+      const oi = Number(btn.dataset.oi);
+      answers[qi] = oi;
+      listEl.querySelectorAll(`.opt-btn[data-qi="${qi}"]`).forEach(b => b.classList.remove('selected'));
+      btn.classList.add('selected');
+      renderGrid();
+    });
+
+    document.getElementById('qz-submit').addEventListener('click', () => {
+      clearInterval(timer);
+      let correct = 0;
+      quiz.questions.forEach((q, i) => { if (answers[i] === q.answer) correct++; });
+      const pct = Math.round((correct / quiz.questions.length) * 100);
+      const res = LinguaFlowApp.awardEffortStars('quiz_' + quiz.id, pct, secs, 10);
+      document.getElementById('m-title').textContent = res.awarded > 0 ? `Chúc mừng! +${res.awarded} Sao Nỗ Lực` : `Điểm của bạn: ${pct}%`;
+      document.getElementById('m-desc').textContent = `Đúng ${correct}/${quiz.questions.length} câu (${pct}%) trong ${secs} giây. ${res.reason}`;
+      document.getElementById('star-modal').classList.add('open');
+      const stEl = document.getElementById('topbar-stars');
+      if (stEl) stEl.textContent = LinguaFlowApp.getStore().users[0].stars;
+    });
+  </script>
+</body>
+</html>

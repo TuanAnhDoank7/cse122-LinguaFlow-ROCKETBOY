@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Nộp Bài Nói / Viết — LinguaFlow</title>
+  <link rel="stylesheet" href="../css/style.css" />
+  <link rel="stylesheet" href="../css/motion.css" />
+  <link rel="stylesheet" href="../css/responsive.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar" id="app-sidebar"></aside>
+    <div class="main-area">
+      <header class="topbar" id="app-topbar"></header>
+      <main class="page-content">
+        <div class="bento-body">
+          <section class="card" data-reveal>
+            <h1 class="card-title" style="font-size:22px;margin-bottom:6px;">🎤 Nộp Bài Nói / Viết cho Giảng viên</h1>
+            <p class="card-sub" style="margin-bottom:18px;">Bài nộp sẽ được AI sơ chấm IPA/ngữ pháp và đẩy thẳng sang màn hình Chấm bài của Giảng viên lớp 67TTNT1.</p>
+            <form id="sub-form">
+              <div class="grid-2">
+                <div class="form-group">
+                  <label class="form-label">Loại bài nộp</label>
+                  <select class="select" id="sb-type"><option value="Speaking">Speaking (Thu âm)</option><option value="Writing">Writing (Bài luận)</option></select>
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Tiêu đề bài tập</label>
+                  <input class="input" id="sb-title" required placeholder="vd: Giới thiệu bản thân & mục tiêu nghề nghiệp" />
+                </div>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Nội dung bài viết / Transcript bài nói</label>
+                <textarea class="textarea" id="sb-body" rows="5" required placeholder="Nhập bài viết tiếng Anh của bạn..."></textarea>
+              </div>
+              <button class="btn btn-primary btn-lg" type="submit">Nộp bài cho Giảng viên</button>
+            </form>
+          </section>
+          <aside class="right-panel" id="app-right-panel"></aside>
+        </div>
+      </main>
+    </div>
+  </div>
+  <script src="../js/config.js"></script>
+  <script src="../js/app.js"></script>
+  <script>
+    const { user } = LinguaFlowApp.renderShell({ role: 'student', active: 'student-submission.html', pageTitle: 'Nộp Bài Nói/Viết' });
+    document.getElementById('sub-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const store = LinguaFlowApp.getStore();
+      store.submissions.unshift({
+        id: 'sub-' + Date.now(), student: user.name, classCode: user.classCode || 'Tự do',
+        type: document.getElementById('sb-type').value,
+        title: document.getElementById('sb-title').value.trim(),
+        submittedAt: 'Vừa xong', status: 'pending',
+        aiHint: 'AI sơ chấm: Bố cục rõ ràng, từ vựng đạt chuẩn B1.'
+      });
+      LinguaFlowApp.saveStore(store);
+      e.target.reset();
+      LinguaFlowApp.toast('✅ Đã nộp bài thành công! Giảng viên đã nhận được trên hệ thống.', 'gold');
+    });
+  </script>
+</body>
+</html>

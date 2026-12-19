@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Chatbot Ẩn danh &amp; Tư vấn học tập — LinguaFlow</title>
+  <link rel="stylesheet" href="../css/style.css" />
+  <link rel="stylesheet" href="../css/motion.css" />
+  <link rel="stylesheet" href="../css/responsive.css" />
+  <style>
+    .chat-box { height: 340px; overflow-y: auto; display: flex; flex-direction: column; gap: 12px; padding: 14px; border-radius: 14px; background: var(--bg-surface-2); border: 1px solid var(--border-subtle); }
+    .msg { max-width: 82%; padding: 11px 14px; border-radius: 14px; font-size: 14px; line-height: 1.5; }
+    .msg.bot { align-self: flex-start; background: var(--bg-surface); border: 1px solid var(--border-subtle); }
+    .msg.me { align-self: flex-end; background: var(--brand-teal); color: #fff; }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar" id="app-sidebar"></aside>
+    <div class="main-area">
+      <header class="topbar" id="app-topbar"></header>
+      <main class="page-content">
+        <div class="grid-main-side">
+          <section class="card" data-reveal>
+            <div class="card-header">
+              <div>
+                <span class="badge badge-indigo">🛡️ Chế độ Ẩn danh ĐANG BẬT</span>
+                <h1 class="card-title" style="font-size:20px;margin-top:8px;">LinguaFlow AI Mentor — Tâm sự &amp; Hỏi bài không ngại</h1>
+              </div>
+            </div>
+            <div class="chat-box" id="chat-log">
+              <div class="msg bot"><strong>AI Mentor:</strong> Chào bạn! Mọi câu hỏi ở đây đều <strong>ẩn danh hoàn toàn</strong>. Thầy/cô chỉ nhận được thống kê tổng hợp để đăng thêm tài liệu bổ trợ đúng chỗ bạn đang vướng. Hôm nay bạn gặp khó khăn ở phần nào?</div>
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;margin:12px 0;">
+              <button class="btn btn-secondary btn-sm quick-q">Em hay nghe không kịp nối âm Bài 3</button>
+              <button class="btn btn-secondary btn-sm quick-q">Em ngại phát âm âm /θ/ trước lớp</button>
+              <button class="btn btn-secondary btn-sm quick-q">Em hay nhầm since và for</button>
+            </div>
+            <form id="chat-form" style="display:flex;gap:10px;">
+              <input class="input" id="chat-input" placeholder="Nhập khó khăn học tập của bạn (ẩn danh)..." required />
+              <button class="btn btn-primary" type="submit">Gửi</button>
+            </form>
+          </section>
+
+          <aside class="card" data-reveal data-reveal-delay="1">
+            <h2 class="card-title">🔄 Vòng lặp Hỗ trợ Lớp học</h2>
+            <p class="card-sub" style="margin:8px 0 14px;">1. Bạn chia sẻ ẩn danh → 2. AI gom nhóm vấn đề chung → 3. Dashboard Giảng viên nhận Insight ẩn danh &amp; đăng tài liệu bổ trợ.</p>
+            <div class="card" style="background:var(--bg-surface-2);padding:14px;">
+              <strong>Trạng thái đồng bộ:</strong>
+              <p id="sync-status" style="font-size:13px;color:var(--brand-teal);margin-top:6px;">Sẵn sàng gom nhóm ẩn danh gửi sang Dashboard Giảng viên.</p>
+            </div>
+            <a href="student-speaking-ai.html" class="btn btn-gold btn-sm" style="width:100%;margin-top:14px;">🎙️ Mở AI Speaking Coach (+10 Sao)</a>
+          </aside>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <script src="../js/config.js"></script>
+  <script src="../js/app.js"></script>
+  <script>
+    LinguaFlowApp.renderShell({ role: 'student', active: 'student-chatbot.html', pageTitle: 'Chatbot Ẩn danh AI' });
+    const log = document.getElementById('chat-log');
+    const inp = document.getElementById('chat-input');
+
+    function sendMsg(text) {
+      if (!text.trim()) return;
+      log.innerHTML += `<div class="msg me">${text}</div>`;
+      const store = LinguaFlowApp.getStore();
+      let reply = 'Mình đã ghi nhận khó khăn của bạn và tổng hợp ẩn danh gửi về lớp học. Bạn có thể bắt đầu bằng bài luyện ngắn 3 phút trên Bản đồ Điểm mù nhé!';
+      let insightTag = 'Tư vấn học tập';
+
+      if (/nghe|nối âm|tốc độ/i.test(text)) {
+        reply = 'Phần nghe nối âm rất dễ cải thiện nếu nghe tốc độ chậm 0.75x kèm Transcript đối chiếu. Mình đã cộng +1 lượt ẩn danh vào nhóm "Nghe nối âm Bài 3" để Giảng viên đăng thêm audio bổ trợ!';
+        insightTag = 'Kỹ năng Nghe • Bài 3';
+        const item = store.chatbotInsights.find(i => i.id === 'ci1');
+        if (item) { item.count += 1; item.title = `${item.count} SV vướng phần Nghe nối âm (Bài 3)`; }
+      } else if (/phát âm|nói|ngại/i.test(text)) {
+        reply = 'Đừng lo nhé! Bạn có thể luyện riêng tư trên AI Speaking Coach — hệ thống chấm từng từ xanh/đỏ và chỉ rõ cách đặt lưỡi IPA mà không ai thấy.';
+        insightTag = 'Phát âm (IPA)';
+        const item = store.chatbotInsights.find(i => i.id === 'ci3');
+        if (item) { item.count += 1; item.title = `${item.count} SV ngại phát âm âm /θ/ và /ð/ trước lớp`; }
+      } else {
+        store.chatbotInsights.unshift({
+          id: 'ci-' + Date.now(), priority: 'medium', tag: insightTag,
+          title: `1 SV mới chia sẻ ẩn danh: "${text.slice(0, 56)}"`,
+          ratio: 'Mới ghi nhận', suggestion: 'Gợi ý: Đăng tài liệu hướng dẫn ngắn cho chủ đề này.', count: 1
+        });
+      }
+      LinguaFlowApp.saveStore(store);
+
+      setTimeout(() => {
+        log.innerHTML += `<div class="msg bot"><strong>AI Mentor:</strong> ${reply}</div>`;
+        log.scrollTop = log.scrollHeight;
+        document.getElementById('sync-status').textContent = `✅ Đã cập nhật Insight ẩn danh (${insightTag}) sang Dashboard Giảng viên!`;
+        LinguaFlowApp.toast('Đã đồng bộ thống kê ẩn danh sang Dashboard Giảng viên!');
+      }, 380);
+    }
+
+    document.getElementById('chat-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      sendMsg(inp.value);
+      inp.value = '';
+    });
+    document.querySelectorAll('.quick-q').forEach(b => b.addEventListener('click', () => sendMsg(b.textContent)));
+  </script>
+</body>
+</html>

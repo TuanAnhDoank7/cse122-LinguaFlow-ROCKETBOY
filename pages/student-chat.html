@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Chat Bạn học &amp; Giảng viên — LinguaFlow</title>
+  <link rel="stylesheet" href="../css/style.css" />
+  <link rel="stylesheet" href="../css/motion.css" />
+  <link rel="stylesheet" href="../css/responsive.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar" id="app-sidebar"></aside>
+    <div class="main-area">
+      <header class="topbar" id="app-topbar"></header>
+      <main class="page-content">
+        <div class="bento-body">
+          <section class="card" data-reveal>
+            <div class="card-header">
+              <h1 class="card-title" style="font-size:20px;">💬 Nhóm Chat Lớp 67TTNT1 (Sinh viên ↔ Giảng viên)</h1>
+              <span class="badge badge-teal">Trực tuyến: 14</span>
+            </div>
+            <div id="sc-log" style="display:flex;flex-direction:column;gap:10px;min-height:280px;padding:14px;border-radius:14px;background:var(--bg-surface-2);margin-bottom:14px;">
+              <div class="card" style="padding:12px;"><strong>GV. Trần Thị Bích:</strong> <span style="color:var(--text-secondary);">Cả lớp nhớ ôn phần Nghe nối âm Bài 3 trước thứ 6 nhé!</span></div>
+              <div class="card" style="padding:12px;"><strong>Nguyễn Minh Thư:</strong> <span style="color:var(--text-secondary);">Dạ em vừa dùng Transcript đối chiếu thấy dễ nghe hơn hẳn ạ.</span></div>
+            </div>
+            <form id="sc-form" style="display:flex;gap:10px;">
+              <input class="input" id="sc-in" placeholder="Nhắn tin tới lớp hoặc Giảng viên..." required />
+              <button class="btn btn-primary" type="submit">Gửi</button>
+            </form>
+          </section>
+          <aside class="right-panel" id="app-right-panel"></aside>
+        </div>
+      </main>
+    </div>
+  </div>
+  <script src="../js/config.js"></script>
+  <script src="../js/app.js"></script>
+  <script>
+    const { user } = LinguaFlowApp.renderShell({ role: 'student', active: 'student-chat.html', pageTitle: 'Chat Bạn học & Giảng viên' });
+    document.getElementById('sc-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const inp = document.getElementById('sc-in');
+      document.getElementById('sc-log').innerHTML += `<div class="card" style="padding:12px;border-left:3px solid var(--brand-teal);"><strong>${user.name}:</strong> ${inp.value}</div>`;
+      inp.value = '';
+    });
+  </script>
+</body>
+</html>

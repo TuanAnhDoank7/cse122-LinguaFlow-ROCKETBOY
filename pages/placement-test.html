@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kiểm tra đầu vào CEFR A1–C2 — LinguaFlow</title>
+  <link rel="stylesheet" href="../css/style.css" />
+  <link rel="stylesheet" href="../css/motion.css" />
+  <link rel="stylesheet" href="../css/responsive.css" />
+</head>
+<body>
+  <header class="glass-nav">
+    <div class="container nav-inner">
+      <a class="brand" href="../index.html"><span class="brand-mark">LF</span><span class="brand-text"><strong>Lingua<span>Flow</span></strong><small>CEFR PLACEMENT</small></span></a>
+      <div class="nav-actions">
+        <button class="theme-toggle" data-theme-toggle>🌙</button>
+        <a href="student-dashboard.html" class="btn btn-secondary btn-sm">Bỏ qua → Dashboard</a>
+      </div>
+    </div>
+  </header>
+  <main class="container" style="padding:36px 24px 60px;max-width:820px;">
+    <section class="card" data-reveal>
+      <span class="badge badge-teal">🎯 Kiểm tra nhanh đầu vào CEFR A1–C2</span>
+      <h1 style="font-size:26px;margin:10px 0 6px;">Xác định trình độ &amp; Gợi ý Lộ trình cá nhân hóa</h1>
+      <p style="color:var(--text-muted);margin-bottom:20px;">Trả lời 3 câu hỏi nhanh để LinguaFlow gợi ý đúng bộ từ vựng Oxford 3000™ và trạm học phù hợp.</p>
+      <form id="pt-form" style="display:flex;flex-direction:column;gap:16px;">
+        <div class="card" style="background:var(--bg-surface-2);padding:16px;">
+          <strong>1. Chọn câu đúng ngữ pháp (B1):</strong>
+          <div style="margin-top:8px;display:flex;flex-direction:column;gap:6px;">
+            <label><input type="radio" name="q1" value="0" required /> She don't like working late.</label>
+            <label><input type="radio" name="q1" value="1" /> She has worked here since 2023.</label>
+            <label><input type="radio" name="q1" value="0" /> She working here for 2 years.</label>
+          </div>
+        </div>
+        <div class="card" style="background:var(--bg-surface-2);padding:16px;">
+          <strong>2. Từ "accomplish" trong Oxford 3000™ có nghĩa là gì?</strong>
+          <div style="margin-top:8px;display:flex;flex-direction:column;gap:6px;">
+            <label><input type="radio" name="q2" value="1" required /> Hoàn thành, đạt được mục tiêu</label>
+            <label><input type="radio" name="q2" value="0" /> Trì hoãn công việc</label>
+            <label><input type="radio" name="q2" value="0" /> Phản đối ý kiến</label>
+          </div>
+        </div>
+        <div class="card" style="background:var(--bg-surface-2);padding:16px;">
+          <strong>3. Câu điều kiện loại 3 (B2–C1): "If I ___ earlier, I wouldn't have missed the flight."</strong>
+          <div style="margin-top:8px;display:flex;flex-direction:column;gap:6px;">
+            <label><input type="radio" name="q3" value="0" required /> leave</label>
+            <label><input type="radio" name="q3" value="0" /> left</label>
+            <label><input type="radio" name="q3" value="1" /> had left</label>
+          </div>
+        </div>
+        <button class="btn btn-primary btn-lg" type="submit">Xem kết quả trình độ CEFR</button>
+      </form>
+      <div id="pt-res" style="display:none;margin-top:20px;padding:18px;border-radius:14px;background:var(--progress-green-bg);"></div>
+    </section>
+  </main>
+  <script src="../js/config.js"></script>
+  <script src="../js/app.js"></script>
+  <script>
+    document.getElementById('pt-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const score = ['q1', 'q2', 'q3'].reduce((acc, k) => acc + Number(document.querySelector(`input[name="${k}"]:checked`)?.value || 0), 0);
+      const lvl = score === 3 ? 'B2' : score === 2 ? 'B1' : 'A2';
+      const box = document.getElementById('pt-res');
+      box.style.display = 'block';
+      box.innerHTML = `<strong>🎉 Kết quả đề xuất: Trình độ ${lvl} (${score}/3 câu đúng)</strong><p style="margin:6px 0 12px;">Hệ thống đã mở lộ trình 8 Trạm chuẩn ${lvl} + bộ từ vựng Oxford 3000™.</p><a href="student-dashboard.html" class="btn btn-primary btn-sm">Vào Dashboard Sinh viên →</a>`;
+    });
+  </script>
+</body>
+</html>

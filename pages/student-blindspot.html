@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bản đồ Điểm mù Kiến thức — LinguaFlow</title>
+  <link rel="stylesheet" href="../css/style.css" />
+  <link rel="stylesheet" href="../css/motion.css" />
+  <link rel="stylesheet" href="../css/responsive.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar" id="app-sidebar"></aside>
+    <div class="main-area">
+      <header class="topbar" id="app-topbar"></header>
+      <main class="page-content">
+        <section class="card" data-reveal>
+          <div class="card-header">
+            <div>
+              <h1 class="card-title" style="font-size:22px;">🧭 Bản đồ Điểm mù Kiến thức Tương tác</h1>
+              <p class="card-sub">Bấm trực tiếp vào các kỹ năng màu Đỏ / Vàng để mở ngay bài ôn ngắn 3 phút</p>
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <span class="badge badge-coral">Đỏ: Cần ôn ngay</span>
+              <span class="badge badge-gold">Vàng: Đang cải thiện</span>
+              <span class="badge badge-green">Xanh: Thành thạo</span>
+            </div>
+          </div>
+          <div class="grid-2" id="bs-grid"></div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <script src="../js/config.js"></script>
+  <script src="../js/app.js"></script>
+  <script>
+    const { store } = LinguaFlowApp.renderShell({ role: 'student', active: 'student-blindspot.html', pageTitle: 'Bản đồ Điểm mù Kiến thức' });
+    const badgeMap = {
+      weak: { cls: 'badge-coral', text: '● Yếu • Cần ôn ngay' },
+      improving: { cls: 'badge-gold', text: '● Đang cải thiện' },
+      mastered: { cls: 'badge-green', text: '✓ Thành thạo' }
+    };
+    document.getElementById('bs-grid').innerHTML = store.knowledgeBlindSpots.map(bs => {
+      const b = badgeMap[bs.status] || badgeMap.weak;
+      return `
+        <article class="card card-hover" style="background:var(--bg-surface-2);">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+            <span class="badge ${b.cls}">${b.text}</span>
+            <strong style="font-family:var(--font-display);font-size:22px;">${bs.score}%</strong>
+          </div>
+          <h3 class="card-title">${bs.skill}</h3>
+          <p class="card-sub" style="margin:6px 0 14px;">${bs.detail}</p>
+          <div class="progress" style="margin-bottom:14px;"><div class="progress-bar" style="width:${bs.score}%;"></div></div>
+          <a href="${bs.targetUrl}" class="btn btn-primary btn-sm">${bs.cta} →</a>
+        </article>
+      `;
+    }).join('');
+  </script>
+</body>
+</html>

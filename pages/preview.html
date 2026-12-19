@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Trải nghiệm Học thử — LinguaFlow</title>
+  <link rel="stylesheet" href="../css/style.css" />
+  <link rel="stylesheet" href="../css/motion.css" />
+  <link rel="stylesheet" href="../css/responsive.css" />
+</head>
+<body>
+  <header class="glass-nav">
+    <div class="container nav-inner">
+      <a class="brand" href="../index.html">
+        <span class="brand-mark">LF</span>
+        <span class="brand-text"><strong>Lingua<span>Flow</span></strong><small>PREVIEW MODE</small></span>
+      </a>
+      <div class="nav-actions">
+        <button class="theme-toggle" data-theme-toggle>🌙</button>
+        <a href="login.html" class="btn btn-secondary btn-sm">Đăng nhập</a>
+        <a href="register.html" class="btn btn-primary btn-sm">Đăng ký lưu tiến độ</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="container" style="padding:36px 24px 60px;max-width:920px;">
+    <div data-reveal style="margin-bottom:24px;">
+      <span class="badge badge-teal">Chế độ Khách • Không cần tài khoản</span>
+      <h1 style="font-size:30px;margin:10px 0 6px;">Học thử Flashcard Oxford 3000™ &amp; Mini-Quiz</h1>
+      <p style="color:var(--text-muted);">Bấm vào thẻ để lật xem nghĩa tiếng Việt và nghe phát âm chuẩn US.</p>
+    </div>
+
+    <div class="grid-2">
+      <section class="card" data-reveal>
+        <div class="card-header">
+          <h2 class="card-title">🃏 Flashcard mẫu (<span id="pv-idx">1</span>/3)</h2>
+          <span class="badge badge-muted">Oxford 3000™ B1</span>
+        </div>
+        <div class="flashcard-scene">
+          <div class="flashcard-3d" id="pv-card" tabindex="0" role="button" aria-label="Lật thẻ từ vựng">
+            <div class="flashcard-face" style="background:var(--bg-surface-2);border:1px solid var(--border-subtle);">
+              <span class="badge badge-teal" id="pv-pos">verb</span>
+              <h3 id="pv-word" style="font-size:32px;margin:14px 0 6px;">accomplish</h3>
+              <div class="mono" id="pv-ipa" style="color:var(--text-muted);">/əˈkʌmplɪʃ/</div>
+              <small style="margin-top:16px;color:var(--text-muted);">Chạm để lật mặt sau</small>
+            </div>
+            <div class="flashcard-face flashcard-back" style="background:var(--flow-gradient);color:#fff;">
+              <h3 id="pv-meaning" style="font-size:24px;margin-bottom:10px;">hoàn thành, đạt được mục tiêu</h3>
+              <p id="pv-ex" style="opacity:.92;font-size:14px;">"We accomplished the sprint goals ahead of schedule."</p>
+            </div>
+          </div>
+        </div>
+        <div style="display:flex;justify-content:space-between;gap:10px;margin-top:16px;">
+          <button class="btn btn-secondary btn-sm" id="pv-speak">🔊 Nghe phát âm</button>
+          <button class="btn btn-primary btn-sm" id="pv-next">Từ tiếp theo →</button>
+        </div>
+      </section>
+
+      <section class="card" data-reveal data-reveal-delay="1">
+        <div class="card-header">
+          <h2 class="card-title">⚡ Mini-Quiz nhanh</h2>
+          <span class="badge badge-indigo">Kiểm tra ngay</span>
+        </div>
+        <p style="font-weight:600;margin-bottom:14px;">Từ nào có nghĩa là "cộng tác, phối hợp nhóm" (Oxford 3000™)?</p>
+        <div style="display:flex;flex-direction:column;gap:10px;" id="pv-quiz">
+          <button class="btn btn-secondary" data-ans="0">A. hesitate</button>
+          <button class="btn btn-secondary" data-ans="1">B. collaborate</button>
+          <button class="btn btn-secondary" data-ans="0">C. postpone</button>
+        </div>
+        <div id="pv-result" style="margin-top:16px;font-size:14px;font-weight:600;"></div>
+        <div style="margin-top:20px;padding-top:16px;border-top:1px solid var(--border-subtle);">
+          <p style="font-size:13px;color:var(--text-muted);margin-bottom:10px;">Muốn lưu Sao Nỗ Lực và mở khóa AI Speaking Coach?</p>
+          <a href="register.html" class="btn btn-gold btn-sm">Tạo tài khoản miễn phí →</a>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <script src="../js/config.js"></script>
+  <script src="../js/app.js"></script>
+  <script>
+    const cards = LinguaFlowApp.getStore().flashcards.slice(0, 3);
+    let i = 0;
+    const cardEl = document.getElementById('pv-card');
+    function renderCard() {
+      const c = cards[i];
+      cardEl.classList.remove('flipped');
+      document.getElementById('pv-idx').textContent = i + 1;
+      document.getElementById('pv-pos').textContent = c.pos;
+      document.getElementById('pv-word').textContent = c.word;
+      document.getElementById('pv-ipa').textContent = c.ipa;
+      document.getElementById('pv-meaning').textContent = c.meaning;
+      document.getElementById('pv-ex').textContent = '"' + c.example + '"';
+    }
+    cardEl.addEventListener('click', () => cardEl.classList.toggle('flipped'));
+    document.getElementById('pv-speak').addEventListener('click', () => LinguaFlowApp.speak(cards[i].word));
+    document.getElementById('pv-next').addEventListener('click', () => { i = (i + 1) % cards.length; renderCard(); });
+    document.getElementById('pv-quiz').addEventListener('click', (e) => {
+      const btn = e.target.closest('button[data-ans]');
+      if (!btn) return;
+      const res = document.getElementById('pv-result');
+      if (btn.dataset.ans === '1') {
+        res.style.color = 'var(--progress-green)';
+        res.textContent = '🎉 Chính xác! "collaborate" (/kəˈlæbəreɪt/) = cộng tác.';
+      } else {
+        res.style.color = 'var(--alert-coral)';
+        res.textContent = '❌ Chưa đúng rồi, thử lại nhé!';
+      }
+    });
+    renderCard();
+  </script>
+</body>
+</html>

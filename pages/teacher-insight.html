@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Insight AI từ Chatbot Ẩn danh — LinguaFlow</title>
+  <link rel="stylesheet" href="../css/style.css" />
+  <link rel="stylesheet" href="../css/motion.css" />
+  <link rel="stylesheet" href="../css/responsive.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar" id="app-sidebar"></aside>
+    <div class="main-area">
+      <header class="topbar" id="app-topbar"></header>
+      <main class="page-content">
+        <div class="bento-body">
+          <section class="card" data-reveal>
+            <div class="card-header">
+              <div>
+                <span class="badge badge-indigo">🛡️ Ẩn danh 100% — Không hiển thị tên sinh viên</span>
+                <h1 class="card-title" style="font-size:22px;margin-top:8px;">Insight Lớp học từ Chatbot AI &amp; Đăng Tài liệu Bổ trợ</h1>
+              </div>
+              <button class="btn btn-primary btn-sm" onclick="document.getElementById('pub-modal').classList.add('open')">+ Đăng nhanh tài liệu</button>
+            </div>
+            <div id="ins-list" style="display:flex;flex-direction:column;gap:14px;"></div>
+          </section>
+          <aside class="right-panel" id="app-right-panel"></aside>
+        </div>
+      </main>
+    </div>
+  </div>
+  <div class="modal-backdrop" id="pub-modal">
+    <div class="modal-card">
+      <h2 style="margin-bottom:10px;">📤 Đăng nhanh Tài liệu Bổ trợ</h2>
+      <form id="pub-form">
+        <div class="form-group"><label class="form-label">Tiêu đề tài liệu</label><input class="input" id="pub-title" required placeholder="Audio chậm 0.75x — Quy tắc nối âm Bài 3" /></div>
+        <div style="display:flex;gap:10px;justify-content:flex-end;">
+          <button type="button" class="btn btn-secondary" onclick="document.getElementById('pub-modal').classList.remove('open')">Hủy</button>
+          <button type="submit" class="btn btn-primary">Đăng cho cả lớp</button>
+        </div>
+      </form>
+    </div>
+  </div>
+  <script src="../js/config.js"></script>
+  <script src="../js/app.js"></script>
+  <script>
+    LinguaFlowApp.renderShell({ role: 'teacher', active: 'teacher-insight.html', pageTitle: 'Insight AI Chatbot' });
+    const prioBadge = { high: 'badge-coral', medium: 'badge-gold', low: 'badge-teal' };
+    const store = LinguaFlowApp.getStore();
+    document.getElementById('ins-list').innerHTML = store.chatbotInsights.map(it => `
+      <article class="card" style="background:var(--bg-surface-2);padding:16px;">
+        <div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center;">
+          <div><span class="badge ${prioBadge[it.priority] || 'badge-teal'}">${it.tag}</span> <span style="font-size:12px;color:var(--text-muted);margin-left:6px;">${it.ratio}</span></div>
+          <button class="btn btn-secondary btn-sm" onclick="document.getElementById('pub-title').value='Tài liệu bổ trợ: ${it.tag}';document.getElementById('pub-modal').classList.add('open')">📤 Đăng tài liệu bổ trợ</button>
+        </div>
+        <h3 class="card-title" style="margin:10px 0 6px;">${it.title}</h3>
+        <p class="card-sub">💡 Gợi ý AI: ${it.suggestion}</p>
+      </article>
+    `).join('');
+    document.getElementById('pub-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      document.getElementById('pub-modal').classList.remove('open');
+      LinguaFlowApp.toast('✅ Đã đăng tài liệu bổ trợ tới lớp LF-67TTNT1!', 'gold');
+    });
+  </script>
+</body>
+</html>

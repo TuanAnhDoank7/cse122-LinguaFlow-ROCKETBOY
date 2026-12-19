@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Chat SV &amp; Đồng nghiệp — LinguaFlow</title>
+  <link rel="stylesheet" href="../css/style.css" />
+  <link rel="stylesheet" href="../css/motion.css" />
+  <link rel="stylesheet" href="../css/responsive.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar" id="app-sidebar"></aside>
+    <div class="main-area">
+      <header class="topbar" id="app-topbar"></header>
+      <main class="page-content">
+        <div class="bento-body">
+          <section class="card" data-reveal>
+            <div class="card-header">
+              <h1 class="card-title" style="font-size:20px;">💬 Chat Sinh viên &amp; Đồng nghiệp Bộ môn Anh</h1>
+              <span class="badge badge-teal">2 nhóm chat</span>
+            </div>
+            <div id="tc-log" style="display:flex;flex-direction:column;gap:10px;min-height:260px;padding:14px;border-radius:14px;background:var(--bg-surface-2);margin-bottom:14px;">
+              <div class="card" style="padding:12px;"><strong>Đoàn Văn Tuấn Anh (67TTNT1):</strong> Cô ơi phần audio Bài 3 có bản tốc độ 0.75x chưa ạ?</div>
+              <div class="card" style="padding:12px;"><strong>GV. Nguyễn Minh Hùng (Bộ môn):</strong> Bộ đề Cambridge B1 mới đã cập nhật trong Ngân hàng đề rồi nhé.</div>
+            </div>
+            <form id="tc-form" style="display:flex;gap:10px;">
+              <input class="input" id="tc-in" placeholder="Nhập tin nhắn trả lời..." required />
+              <button class="btn btn-primary" type="submit">Gửi</button>
+            </form>
+          </section>
+          <aside class="right-panel" id="app-right-panel"></aside>
+        </div>
+      </main>
+    </div>
+  </div>
+  <script src="../js/config.js"></script>
+  <script src="../js/app.js"></script>
+  <script>
+    LinguaFlowApp.renderShell({ role: 'teacher', active: 'teacher-chat.html', pageTitle: 'Chat SV & Đồng nghiệp' });
+    document.getElementById('tc-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const inp = document.getElementById('tc-in');
+      document.getElementById('tc-log').innerHTML += `<div class="card" style="padding:12px;border-left:3px solid var(--brand-teal);"><strong>GV. Trần Thị Bích:</strong> ${inp.value}</div>`;
+      inp.value = '';
+    });
+  </script>
+</body>
+</html>

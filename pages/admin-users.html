@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Quản lý Tài khoản — LinguaFlow</title>
+  <link rel="stylesheet" href="../css/style.css" />
+  <link rel="stylesheet" href="../css/motion.css" />
+  <link rel="stylesheet" href="../css/responsive.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar" id="app-sidebar"></aside>
+    <div class="main-area">
+      <header class="topbar" id="app-topbar"></header>
+      <main class="page-content">
+        <section class="card" data-reveal>
+          <div class="card-header">
+            <div>
+              <h1 class="card-title" style="font-size:20px;">👥 Quản lý Tài khoản Người dùng</h1>
+              <p class="card-sub">Tìm kiếm theo tên/email, lọc vai trò và khóa/mở khóa tài khoản</p>
+            </div>
+            <div style="display:flex;gap:10px;flex-wrap:wrap;">
+              <input class="input" id="u-search" placeholder="Tìm tên hoặc email..." style="width:220px;" />
+              <select class="select" id="u-role" style="width:150px;">
+                <option value="all">Tất cả vai trò</option>
+                <option value="student">Sinh viên</option>
+                <option value="teacher">Giảng viên</option>
+                <option value="admin">Admin</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="table-wrap">
+            <table class="table">
+              <thead><tr><th>Họ tên</th><th>Email</th><th>Vai trò</th><th>Lớp / CEFR</th><th>Trạng thái</th><th>Thao tác</th></tr></thead>
+              <tbody id="u-body"></tbody>
+            </table>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <script src="../js/config.js"></script>
+  <script src="../js/app.js"></script>
+  <script>
+    LinguaFlowApp.renderShell({ role: 'admin', active: 'admin-users.html', pageTitle: 'Quản lý Tài khoản' });
+    const searchEl = document.getElementById('u-search');
+    const roleEl = document.getElementById('u-role');
+
+    function renderUsers() {
+      const store = LinguaFlowApp.getStore();
+      const q = searchEl.value.trim().toLowerCase();
+      const role = roleEl.value;
+      const list = store.users.filter(u =>
+        (role === 'all' || u.role === role) &&
+        (!q || u.name.toLowerCase().includes(q) || u.email.toLowerCase().includes(q))
+      );
+      document.getElementById('u-body').innerHTML = list.map(u => `
+        <tr>
+          <td><strong>${u.name}</strong></td>
+          <td class="mono" style="font-size:12.5px;">${u.email}</td>
+          <td><span class="badge badge-indigo">${u.role}</span></td>
+          <td>${u.classCode || 'Tự do'} • ${u.level}</td>
+          <td>${u.status === 'disabled' ? '<span class="badge badge-coral">Đã khóa</span>' : '<span class="badge badge-green">Hoạt động</span>'}</td>
+          <td><button class="btn btn-secondary btn-sm btn-toggle-u" data-id="${u.id}">${u.status === 'disabled' ? 'Mở khóa' : 'Khóa'}</button></td>
+        </tr>
+      `).join('') || '<tr><td colspan="6" style="text-align:center;color:var(--text-muted);padding:24px;">Không tìm thấy tài khoản phù hợp.</td></tr>';
+    }
+
+    searchEl.addEventListener('input', renderUsers);
+    roleEl.addEventListener('change', renderUsers);
+    document.getElementById('u-body').addEventListener('click', (e) => {
+      const b = e.target.closest('.btn-toggle-u');
+      if (!b) return;
+      const store = LinguaFlowApp.getStore();
+      const u = store.users.find(x => x.id === b.dataset.id);
+      if (u) {
+        u.status = u.status === 'disabled' ? 'active' : 'disabled';
+        LinguaFlowApp.saveStore(store);
+        renderUsers();
+        LinguaFlowApp.toast(`Đã cập nhật trạng thái tài khoản ${u.name}.`);
+      }
+    });
+    renderUsers();
+  </script>
+</body>
+</html>

@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cấu hình Chương trình CEFR — LinguaFlow</title>
+  <link rel="stylesheet" href="../css/style.css" />
+  <link rel="stylesheet" href="../css/motion.css" />
+  <link rel="stylesheet" href="../css/responsive.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar" id="app-sidebar"></aside>
+    <div class="main-area">
+      <header class="topbar" id="app-topbar"></header>
+      <main class="page-content">
+        <div class="bento-body">
+          <section class="card" data-reveal>
+            <h1 class="card-title" style="font-size:22px;margin-bottom:6px;">⚙️ Cấu hình Chương trình &amp; Kho Từ vựng / Ngữ pháp</h1>
+            <p class="card-sub" style="margin-bottom:18px;">Quản lý danh sách khóa học từ Cơ bản (A1) đến Nâng cao (C1) theo chuẩn Oxford 3000™ &amp; Cambridge English.</p>
+            <div class="table-wrap">
+              <table class="table">
+                <thead><tr><th>Cấp độ</th><th>Khóa học / Ngân hàng</th><th>Nguồn chuẩn</th><th>Số học liệu</th><th>Trạng thái</th></tr></thead>
+                <tbody>
+                  <tr><td><span class="badge badge-green">A1</span></td><td>Từ vựng Nền tảng &amp; Phát âm IPA</td><td>Oxford 3000™</td><td>500 từ • 12 bài</td><td><span class="badge badge-teal">Đang mở</span></td></tr>
+                  <tr><td><span class="badge badge-teal">A2</span></td><td>Giao tiếp Đời sống &amp; Du lịch</td><td>Oxford 3000™</td><td>650 từ • 16 bài</td><td><span class="badge badge-teal">Đang mở</span></td></tr>
+                  <tr><td><span class="badge badge-indigo">B1</span></td><td>Công việc, Phỏng vấn IT &amp; Nghe nối âm</td><td>Cambridge English</td><td>900 từ • 24 bài</td><td><span class="badge badge-teal">Đang mở</span></td></tr>
+                  <tr><td><span class="badge badge-gold">B2–C1</span></td><td>Thuyết trình Học thuật &amp; Đề 4 Kỹ Năng</td><td>Cambridge English</td><td>950 từ • 20 bài</td><td><span class="badge badge-teal">Đang mở</span></td></tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
+          <aside class="right-panel" id="app-right-panel"></aside>
+        </div>
+      </main>
+    </div>
+  </div>
+  <script src="../js/config.js"></script>
+  <script src="../js/app.js"></script>
+  <script>LinguaFlowApp.renderShell({ role: 'admin', active: 'admin-config.html', pageTitle: 'Cấu hình Chương trình' });</script>
+</body>
+</html>

@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Flashcard Oxford 3000™ — LinguaFlow</title>
+  <link rel="stylesheet" href="../css/style.css" />
+  <link rel="stylesheet" href="../css/motion.css" />
+  <link rel="stylesheet" href="../css/responsive.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar" id="app-sidebar"></aside>
+    <div class="main-area">
+      <header class="topbar" id="app-topbar"></header>
+      <main class="page-content" style="max-width:960px;">
+        <section class="card" data-reveal>
+          <div class="card-header">
+            <div>
+              <h1 class="card-title" style="font-size:22px;">🃏 Flashcard Từ vựng Chuẩn Oxford 3000™</h1>
+              <p class="card-sub">Chọn chế độ lật thẻ 3D hoặc chuyển sang Game bắn từ vựng Word Shooter</p>
+            </div>
+            <a href="student-word-shooter.html" class="btn btn-gold btn-sm">🚀 Mở Game Word Shooter</a>
+          </div>
+
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px;flex-wrap:wrap;">
+            <span class="badge badge-teal">Thẻ <span id="fc-idx">1</span> / <span id="fc-total">5</span> • Đã thuộc: <span id="fc-known">0</span></span>
+            <span class="badge badge-muted" id="fc-source">Oxford 3000™ • B1</span>
+          </div>
+
+          <div class="progress" style="margin-bottom:20px;"><div class="progress-bar" id="fc-bar" style="width:20%;"></div></div>
+
+          <div class="flashcard-scene">
+            <div class="flashcard-3d" id="fc-card" tabindex="0" role="button" aria-label="Lật thẻ Flashcard">
+              <div class="flashcard-face" style="background:var(--bg-surface-2);border:1px solid var(--border-subtle);">
+                <span class="badge badge-indigo" id="fc-pos">verb</span>
+                <h2 id="fc-word" style="font-size:38px;margin:14px 0 6px;">accomplish</h2>
+                <div class="mono" id="fc-ipa" style="color:var(--text-muted);font-size:16px;">/əˈkʌmplɪʃ/</div>
+                <small style="margin-top:20px;color:var(--text-muted);">Bấm vào thẻ để lật xem nghĩa tiếng Việt &amp; câu ví dụ</small>
+              </div>
+              <div class="flashcard-face flashcard-back" style="background:var(--flow-gradient);color:#fff;">
+                <span class="badge" style="background:rgba(255,255,255,.2);color:#fff;">Nghĩa tiếng Việt</span>
+                <h2 id="fc-meaning" style="font-size:28px;margin:14px 0 10px;">hoàn thành, đạt được mục tiêu</h2>
+                <p id="fc-example" style="opacity:.92;max-width:520px;">"We accomplished the sprint goals ahead of schedule."</p>
+              </div>
+            </div>
+          </div>
+
+          <div style="display:flex;justify-content:space-between;gap:10px;margin-top:20px;flex-wrap:wrap;">
+            <div style="display:flex;gap:8px;">
+              <button class="btn btn-secondary" id="fc-prev">← Trước</button>
+              <button class="btn btn-secondary" id="fc-speak">🔊 Nghe phát âm</button>
+            </div>
+            <div style="display:flex;gap:8px;">
+              <button class="btn btn-primary" id="fc-mark">✅ Đánh dấu đã thuộc</button>
+              <button class="btn btn-secondary" id="fc-next">Tiếp →</button>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <script src="../js/config.js"></script>
+  <script src="../js/app.js"></script>
+  <script>
+    const { store } = LinguaFlowApp.renderShell({ role: 'student', active: 'student-flashcard.html', pageTitle: 'Flashcard Oxford 3000™' });
+    const cards = store.flashcards;
+    const known = new Set();
+    let idx = 0;
+    const startTime = Date.now();
+    const cardEl = document.getElementById('fc-card');
+
+    function render() {
+      const c = cards[idx];
+      cardEl.classList.remove('flipped');
+      document.getElementById('fc-idx').textContent = idx + 1;
+      document.getElementById('fc-total').textContent = cards.length;
+      document.getElementById('fc-known').textContent = known.size;
+      document.getElementById('fc-source').textContent = `${c.source} • ${c.level}`;
+      document.getElementById('fc-pos').textContent = c.pos;
+      document.getElementById('fc-word').textContent = c.word;
+      document.getElementById('fc-ipa').textContent = c.ipa;
+      document.getElementById('fc-meaning').textContent = c.meaning;
+      document.getElementById('fc-example').textContent = '"' + c.example + '"';
+      document.getElementById('fc-bar').style.width = (((idx + 1) / cards.length) * 100) + '%';
+    }
+
+    cardEl.addEventListener('click', () => cardEl.classList.toggle('flipped'));
+    document.getElementById('fc-speak').addEventListener('click', () => LinguaFlowApp.speak(cards[idx].word));
+    document.getElementById('fc-prev').addEventListener('click', () => { idx = (idx - 1 + cards.length) % cards.length; render(); });
+    document.getElementById('fc-next').addEventListener('click', () => { idx = (idx + 1) % cards.length; render(); });
+    document.getElementById('fc-mark').addEventListener('click', () => {
+      known.add(cards[idx].id);
+      if (known.size === cards.length) {
+        const elapsed = Math.round((Date.now() - startTime) / 1000);
+        const res = LinguaFlowApp.awardEffortStars('flashcard_ox3000', 100, elapsed, 5);
+        LinguaFlowApp.toast(res.awarded > 0 ? `⭐ +${res.awarded} Sao Nỗ Lực! ${res.reason}` : res.reason, res.awarded > 0 ? 'gold' : 'teal');
+        const stEl = document.getElementById('topbar-stars');
+        if (stEl) stEl.textContent = LinguaFlowApp.getStore().users[0].stars;
+      } else {
+        LinguaFlowApp.toast(`Đã ghi nhớ "${cards[idx].word}" (${known.size}/${cards.length})`);
+      }
+      idx = (idx + 1) % cards.length;
+      render();
+    });
+    render();
+  </script>
+</body>
+</html>

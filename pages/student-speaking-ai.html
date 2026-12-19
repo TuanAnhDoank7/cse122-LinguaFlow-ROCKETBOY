@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI Speaking Coach — LinguaFlow</title>
+  <link rel="stylesheet" href="../css/style.css" />
+  <link rel="stylesheet" href="../css/motion.css" />
+  <link rel="stylesheet" href="../css/responsive.css" />
+  <style>
+    .word-chip { display: inline-flex; flex-direction: column; align-items: center; padding: 10px 14px; border-radius: 12px; border: 1.5px solid var(--border-subtle); background: var(--bg-surface-2); margin: 5px; cursor: pointer; }
+    .word-chip.ok { border-color: rgba(16, 185, 129, 0.5); background: var(--progress-green-bg); color: var(--progress-green); }
+    .word-chip.err { border-color: rgba(244, 63, 94, 0.55); background: var(--alert-coral-bg); color: var(--alert-coral); }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar" id="app-sidebar"></aside>
+    <div class="main-area">
+      <header class="topbar" id="app-topbar"></header>
+      <main class="page-content" style="max-width:980px;">
+        <section class="card" data-reveal>
+          <div class="card-header">
+            <div>
+              <span class="badge badge-teal">🎙️ Tự tin luyện nói không áp lực trước AI</span>
+              <h1 class="card-title" style="font-size:22px;margin-top:8px;">AI Speaking Coach — Chấm phát âm từng từ IPA</h1>
+            </div>
+            <button class="btn btn-secondary btn-sm" id="sp-switch">Đổi câu luyện tập ↻</button>
+          </div>
+
+          <p style="color:var(--text-muted);font-size:13.5px;margin-bottom:14px;">Bấm vào bất kỳ từ nào để nghe phát âm chuẩn và xem gợi ý sửa lỗi IPA.</p>
+          <div id="sp-words" style="padding:18px;border-radius:16px;border:1px solid var(--border-subtle);background:var(--bg-surface-2);"></div>
+
+          <div id="sp-tip" class="card" style="margin-top:16px;background:var(--bg-surface-2);display:none;"></div>
+
+          <div style="display:flex;gap:12px;margin-top:20px;flex-wrap:wrap;align-items:center;">
+            <button class="btn btn-primary btn-lg" id="btn-record">🎙️ Thu âm / Mô phỏng chấm AI</button>
+            <button class="btn btn-secondary btn-lg" id="btn-listen-sample">🔊 Nghe câu mẫu</button>
+            <span id="sp-status" style="font-weight:700;font-size:14px;color:var(--brand-teal);"></span>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <script src="../js/config.js"></script>
+  <script src="../js/app.js"></script>
+  <script>
+    const { store } = LinguaFlowApp.renderShell({ role: 'student', active: 'student-speaking-ai.html', pageTitle: 'AI Speaking Coach' });
+    const prompts = store.speakingPrompts;
+    let pIdx = 0;
+    let evaluated = false;
+
+    function renderPrompt() {
+      const p = prompts[pIdx];
+      const wrap = document.getElementById('sp-words');
+      wrap.innerHTML = p.words.map((item, i) => `
+        <button class="word-chip ${evaluated ? (item.ok ? 'ok' : 'err') : ''}" data-i="${i}" type="button">
+          <strong style="font-size:20px;">${item.w}</strong>
+          <span class="mono" style="font-size:12px;opacity:.85;">${item.ipa}</span>
+        </button>
+      `).join('');
+      const bad = p.words.find(x => !x.ok);
+      const tipBox = document.getElementById('sp-tip');
+      if (evaluated && bad) {
+        tipBox.style.display = 'block';
+        tipBox.innerHTML = `<strong style="color:var(--alert-coral);">💡 Cần sửa từ "${bad.w}" (${bad.ipa}):</strong> <span style="margin-left:6px;">${bad.tip}</span>`;
+      } else {
+        tipBox.style.display = 'none';
+      }
+    }
+
+    document.getElementById('sp-words').addEventListener('click', (e) => {
+      const chip = e.target.closest('.word-chip');
+      if (!chip) return;
+      const item = prompts[pIdx].words[Number(chip.dataset.i)];
+      LinguaFlowApp.speak(item.w);
+      if (item.tip) {
+        const tipBox = document.getElementById('sp-tip');
+        tipBox.style.display = 'block';
+        tipBox.innerHTML = `<strong>${item.w} ${item.ipa}:</strong> ${item.tip}`;
+      }
+    });
+
+    document.getElementById('btn-listen-sample').addEventListener('click', () => LinguaFlowApp.speak(prompts[pIdx].sentence));
+    document.getElementById('sp-switch').addEventListener('click', () => { pIdx = (pIdx + 1) % prompts.length; evaluated = false; document.getElementById('sp-status').textContent = ''; renderPrompt(); });
+
+    document.getElementById('btn-record').addEventListener('click', (e) => {
+      const btn = e.target;
+      btn.classList.add('pulse-active');
+      document.getElementById('sp-status').textContent = 'Đang phân tích sóng âm & IPA...';
+      setTimeout(() => {
+        btn.classList.remove('pulse-active');
+        evaluated = true;
+        renderPrompt();
+        const p = prompts[pIdx];
+        const okCount = p.words.filter(x => x.ok).length;
+        const pct = Math.round((okCount / p.words.length) * 100);
+        document.getElementById('sp-status').textContent = `Độ chuẩn phát âm: ${pct}% (${okCount}/${p.words.length} từ chuẩn)`;
+        const res = LinguaFlowApp.awardEffortStars('speaking_' + p.id, pct, 12, 5);
+        if (res.awarded > 0) LinguaFlowApp.toast(`⭐ +${res.awarded} Sao Nỗ Lực! ${res.reason}`, 'gold');
+      }, 1100);
+    });
+    renderPrompt();
+  </script>
+</body>
+</html>

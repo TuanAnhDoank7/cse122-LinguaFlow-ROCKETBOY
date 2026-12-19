@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Luyện Reading &amp; Chatbot Dịch Nghĩa — LinguaFlow</title>
+  <link rel="stylesheet" href="../css/style.css" />
+  <link rel="stylesheet" href="../css/motion.css" />
+  <link rel="stylesheet" href="../css/responsive.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar" id="app-sidebar"></aside>
+    <div class="main-area">
+      <header class="topbar" id="app-topbar"></header>
+      <main class="page-content">
+        <div class="grid-main-side">
+          <article class="card" data-reveal>
+            <span class="badge badge-teal">Cambridge Reading B1 • Công nghệ</span>
+            <h1 class="card-title" style="font-size:22px;margin:10px 0 12px;">How Artificial Intelligence Transforms Modern Learning</h1>
+            <p style="line-height:1.85;color:var(--text-secondary);">
+              Modern students often struggle with <strong style="color:var(--brand-teal);cursor:pointer;" onclick="explainWord('pronunciation','/prəˌnʌnsiˈeɪʃn/','phát âm')">pronunciation</strong> and real-time feedback when studying alone. By using adaptive platforms, learners can <strong style="color:var(--brand-teal);cursor:pointer;" onclick="explainWord('accomplish','/əˈkʌmplɪʃ/','hoàn thành, đạt được')">accomplish</strong> their weekly goals faster and identify knowledge <strong style="color:var(--brand-teal);cursor:pointer;" onclick="explainWord('blind spots','/blaɪnd spɒts/','điểm mù kiến thức')">blind spots</strong> before final exams.
+            </p>
+            <p style="margin-top:12px;font-size:13px;color:var(--text-muted);">💡 Mẹo: Bấm trực tiếp vào các từ tô xanh để Smiley Chatbot dịch nghĩa &amp; đọc phát âm ngay lập tức (Chatbot tự động tắt khi sang trang Quiz/Thi thử).</p>
+          </article>
+
+          <aside class="card" data-reveal data-reveal-delay="1">
+            <div class="card-header">
+              <h2 class="card-title">😊 Smiley Chatbot Dịch</h2>
+              <span class="badge badge-green">Reading Only</span>
+            </div>
+            <div id="sm-out" style="padding:14px;border-radius:12px;background:var(--bg-surface-2);font-size:13.5px;min-height:130px;">
+              Bấm vào từ bôi xanh trong bài đọc hoặc gõ từ cần tra bên dưới nhé!
+            </div>
+            <form id="sm-form" style="display:flex;gap:8px;margin-top:12px;">
+              <input class="input" id="sm-in" placeholder="Nhập từ cần dịch..." required />
+              <button class="btn btn-primary btn-sm" type="submit">Dịch</button>
+            </form>
+          </aside>
+        </div>
+      </main>
+    </div>
+  </div>
+  <script src="../js/config.js"></script>
+  <script src="../js/app.js"></script>
+  <script>
+    LinguaFlowApp.renderShell({ role: 'student', active: 'student-reading.html', pageTitle: 'Luyện Reading (Chatbot 😊)' });
+    function explainWord(w, ipa, vi) {
+      LinguaFlowApp.speak(w);
+      document.getElementById('sm-out').innerHTML = `<strong>${w}</strong> <span class="mono" style="color:var(--brand-teal);">${ipa}</span><p style="margin-top:8px;">👉 Nghĩa: <strong>${vi}</strong></p>`;
+    }
+    document.getElementById('sm-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const w = document.getElementById('sm-in').value.trim();
+      explainWord(w, '/ˈsæmpəl/', `Bản dịch gợi ý cho "${w}" (chuẩn Oxford 3000™).`);
+      document.getElementById('sm-in').value = '';
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Feedback tới Giảng viên — LinguaFlow</title>
+  <link rel="stylesheet" href="../css/style.css" />
+  <link rel="stylesheet" href="../css/motion.css" />
+  <link rel="stylesheet" href="../css/responsive.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar" id="app-sidebar"></aside>
+    <div class="main-area">
+      <header class="topbar" id="app-topbar"></header>
+      <main class="page-content">
+        <div class="bento-body">
+          <section class="card" data-reveal>
+            <h1 class="card-title" style="font-size:20px;margin-bottom:6px;">📩 Gửi Phản hồi (Feedback) tới Giảng viên</h1>
+            <p class="card-sub" style="margin-bottom:18px;">Đóng góp ý kiến về bài giảng, tốc độ audio hoặc đề xuất thêm chủ đề luyện tập.</p>
+            <form id="fb-form">
+              <div class="form-group"><label class="form-label">Chủ đề phản hồi</label><select class="select"><option>Góp ý bài nghe / tốc độ audio</option><option>Đề xuất thêm đề thi mẫu</option><option>Báo lỗi câu hỏi Quiz</option></select></div>
+              <div class="form-group"><label class="form-label">Nội dung chi tiết</label><textarea class="textarea" rows="4" required placeholder="Nhập nội dung phản hồi..."></textarea></div>
+              <button class="btn btn-primary" type="submit">Gửi Feedback tới GV</button>
+            </form>
+          </section>
+          <aside class="right-panel" id="app-right-panel"></aside>
+        </div>
+      </main>
+    </div>
+  </div>
+  <script src="../js/config.js"></script>
+  <script src="../js/app.js"></script>
+  <script>
+    LinguaFlowApp.renderShell({ role: 'student', active: 'student-feedback.html', pageTitle: 'Feedback tới Giảng viên' });
+    document.getElementById('fb-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      e.target.reset();
+      LinguaFlowApp.toast('✅ Đã gửi Feedback tới Giảng viên lớp 67TTNT1!');
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Quản lý Ngân hàng Từ vựng — LinguaFlow</title>
+  <link rel="stylesheet" href="../css/style.css" />
+  <link rel="stylesheet" href="../css/motion.css" />
+  <link rel="stylesheet" href="../css/responsive.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar" id="app-sidebar"></aside>
+    <div class="main-area">
+      <header class="topbar" id="app-topbar"></header>
+      <main class="page-content">
+        <div class="grid-main-side">
+          <section class="card" data-reveal>
+            <div class="card-header">
+              <div>
+                <h1 class="card-title" style="font-size:20px;">📚 Ngân hàng Từ vựng Oxford 3000™</h1>
+                <p class="card-sub">Đồng bộ tự động sang trang Flashcard của Sinh viên</p>
+              </div>
+              <span class="badge badge-teal" id="vc-count">5 từ</span>
+            </div>
+            <div class="table-wrap">
+              <table class="table">
+                <thead><tr><th>Từ tiếng Anh</th><th>IPA</th><th>Nghĩa tiếng Việt</th><th>Cấp độ</th><th>Thao tác</th></tr></thead>
+                <tbody id="vc-body"></tbody>
+              </table>
+            </div>
+          </section>
+
+          <aside class="card" data-reveal data-reveal-delay="1">
+            <h2 class="card-title" style="margin-bottom:14px;">+ Thêm từ vựng mới</h2>
+            <form id="vc-form">
+              <div class="form-group"><label class="form-label">Từ vựng</label><input class="input" id="w-word" required placeholder="vd: resilience" /></div>
+              <div class="form-group"><label class="form-label">Phiên âm IPA</label><input class="input mono" id="w-ipa" required placeholder="/rɪˈzɪliəns/" /></div>
+              <div class="form-group"><label class="form-label">Nghĩa tiếng Việt</label><input class="input" id="w-mean" required placeholder="khả năng phục hồi, bền bỉ" /></div>
+              <div class="form-group"><label class="form-label">Cấp độ CEFR</label>
+                <select class="select" id="w-lvl"><option>A1</option><option>A2</option><option selected>B1</option><option>B2</option><option>C1</option></select>
+              </div>
+              <button class="btn btn-primary" style="width:100%;" type="submit">Lưu vào Ngân hàng</button>
+            </form>
+          </aside>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <script src="../js/config.js"></script>
+  <script src="../js/app.js"></script>
+  <script>
+    LinguaFlowApp.renderShell({ role: 'teacher', active: 'teacher-vocab.html', pageTitle: 'Quản lý Từ vựng & Bài nghe' });
+    function renderVocab() {
+      const store = LinguaFlowApp.getStore();
+      document.getElementById('vc-count').textContent = store.flashcards.length + ' từ';
+      document.getElementById('vc-body').innerHTML = store.flashcards.map(c => `
+        <tr>
+          <td><strong>${c.word}</strong></td>
+          <td class="mono">${c.ipa}</td>
+          <td>${c.meaning}</td>
+          <td><span class="badge badge-indigo">${c.level}</span></td>
+          <td><button class="btn btn-danger btn-sm btn-del" data-id="${c.id}">Xóa</button></td>
+        </tr>
+      `).join('');
+    }
+    document.getElementById('vc-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const store = LinguaFlowApp.getStore();
+      store.flashcards.unshift({
+        id: 'fc-' + Date.now(), topicId: 't1',
+        word: document.getElementById('w-word').value.trim(),
+        ipa: document.getElementById('w-ipa').value.trim(),
+        pos: 'vocab',
+        meaning: document.getElementById('w-mean').value.trim(),
+        example: 'Added by Teacher for class LF-67TTNT1.',
+        level: document.getElementById('w-lvl').value,
+        source: 'Oxford 3000™'
+      });
+      LinguaFlowApp.saveStore(store);
+      e.target.reset();
+      renderVocab();
+      LinguaFlowApp.toast('✅ Đã thêm từ vựng mới vào hệ thống!');
+    });
+    document.getElementById('vc-body').addEventListener('click', (e) => {
+      const btn = e.target.closest('.btn-del');
+      if (!btn) return;
+      const store = LinguaFlowApp.getStore();
+      store.flashcards = store.flashcards.filter(c => c.id !== btn.dataset.id);
+      LinguaFlowApp.saveStore(store);
+      renderVocab();
+      LinguaFlowApp.toast('Đã xóa từ vựng khỏi ngân hàng.');
+    });
+    renderVocab();
+  </script>
+</body>
+</html>

@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LinguaFlow — Học Tiếng Anh Chuẩn CEFR &amp; Oxford 3000™</title>
+  <link rel="stylesheet" href="css/style.css" />
+  <link rel="stylesheet" href="css/motion.css" />
+  <link rel="stylesheet" href="css/responsive.css" />
+  <style>
+    .landing-hero { padding: 72px 0 56px; }
+    .hero-grid { display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 40px; align-items: center; }
+    .hero-title { font-size: clamp(32px, 4.4vw, 52px); font-weight: 800; line-height: 1.12; margin: 16px 0; }
+    .hero-title span { background: var(--flow-gradient); -webkit-background-clip: text; background-clip: text; color: transparent; }
+    .hero-desc { font-size: 16.5px; color: var(--text-secondary); max-width: 540px; }
+    .podium-row { display: flex; align-items: center; justify-content: space-between; padding: 12px 14px; border-radius: 12px; background: var(--bg-surface-2); margin-top: 10px; }
+    .section { padding: 48px 0; }
+    .section-head { text-align: center; max-width: 660px; margin: 0 auto 32px; }
+    .section-head h2 { font-size: 30px; margin-bottom: 10px; }
+    .section-head p { color: var(--text-muted); }
+    .site-footer { border-top: 1px solid var(--border-subtle); padding: 34px 0; color: var(--text-muted); font-size: 13.5px; margin-top: 40px; }
+    @media (max-width: 900px) { .hero-grid { grid-template-columns: 1fr; } .landing-hero { padding: 42px 0 32px; } }
+  </style>
+</head>
+<body>
+  <header class="glass-nav">
+    <div class="container nav-inner">
+      <a class="brand" href="index.html">
+        <span class="brand-mark">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M4 12.5C6.2 10.2 8.8 10.2 11 12.5C13.2 14.8 15.8 14.8 18 12.5L20 10.5" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><path d="M4 17C6.2 14.7 8.8 14.7 11 17C13.2 19.3 15.8 19.3 18 17" stroke="currentColor" stroke-width="2" stroke-linecap="round" opacity="0.72"/><circle cx="19" cy="6.5" r="2.2" fill="#FBBF24"/></svg>
+        </span>
+        <span class="brand-text"><strong>Lingua<span>Flow</span></strong><small>ENGLISH LEARNING</small></span>
+      </a>
+      <nav class="nav-links" aria-label="Điều hướng trang chủ">
+        <a href="#features">Tính năng AI</a>
+        <a href="#curriculum">Giáo trình CEFR</a>
+        <a href="pages/preview.html">Học thử ngay</a>
+      </nav>
+      <div class="nav-actions">
+        <button class="theme-toggle" data-theme-toggle aria-label="Đổi giao diện Sáng/Tối">🌙</button>
+        <a href="pages/login.html" class="btn btn-secondary btn-sm">Đăng nhập</a>
+        <a href="pages/register.html" class="btn btn-primary btn-sm">Bắt đầu miễn phí</a>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="landing-hero">
+      <div class="container hero-grid">
+        <div data-reveal>
+          <span class="badge badge-teal">✨ Chuẩn CEFR A1–C1 • Oxford 3000™ &amp; Cambridge</span>
+          <h1 class="hero-title">Chinh phục Tiếng Anh bằng <span>Sao Nỗ Lực</span> &amp; Trợ lý AI</h1>
+          <p class="hero-desc">Nền tảng học tiếng Anh thế hệ mới dành cho sinh viên: Luyện Nói AI chấm từng từ IPA, Luyện Nghe kèm Transcript đối chiếu, Bản đồ Điểm mù Kiến thức và Game bắn từ vựng Word Shooter.</p>
+          <div class="hero-actions" style="margin-top:24px;">
+            <a href="pages/preview.html" class="btn btn-primary btn-lg">Trải nghiệm bài học mẫu →</a>
+            <a href="pages/login.html" class="btn btn-secondary btn-lg">Đăng nhập hệ thống</a>
+          </div>
+          <div style="display:flex;gap:22px;margin-top:24px;flex-wrap:wrap;color:var(--text-muted);font-size:13.5px;">
+            <span>✅ Miễn phí cho người học tự do</span>
+            <span>✅ Hỗ trợ mã lớp giảng viên</span>
+            <span>✅ Chống gian lận Sao Nỗ Lực</span>
+          </div>
+        </div>
+
+        <aside class="card card-hover" data-reveal data-reveal-delay="2">
+          <div class="card-header">
+            <div>
+              <span class="badge badge-gold">🏆 Hall of Fame — Tuần này</span>
+              <h3 class="card-title" style="margin-top:8px;">Bảng Vinh Danh Sao Nỗ Lực</h3>
+            </div>
+            <span class="badge badge-muted">Lớp 67TTNT1</span>
+          </div>
+          <div class="podium-row">
+            <div><strong>🥇 Nguyễn Minh Thư</strong><div style="font-size:12px;color:var(--text-muted)">Cấp độ B2 • Tiến bộ +32%</div></div>
+            <span class="badge badge-gold">⭐ 62</span>
+          </div>
+          <div class="podium-row">
+            <div><strong>🥈 Lê Hoàng Nam</strong><div style="font-size:12px;color:var(--text-muted)">Người học tự do • B1</div></div>
+            <span class="badge badge-muted">⭐ 58</span>
+          </div>
+          <div class="podium-row">
+            <div><strong>🥉 Đoàn Văn Tuấn Anh</strong><div style="font-size:12px;color:var(--text-muted)">Lớp 67TTNT1 • Streak 12 ngày</div></div>
+            <span class="badge badge-teal">⭐ 51</span>
+          </div>
+          <p style="font-size:12.5px;color:var(--text-muted);margin-top:14px;">* Sao Nỗ Lực chỉ được cộng khi hoàn thành bài và cải thiện điểm thực chất (Anti-Cheat).</p>
+        </aside>
+      </div>
+    </section>
+
+    <section class="section" id="features">
+      <div class="container">
+        <div class="section-head" data-reveal>
+          <h2>4 Điểm nhấn Nâng cấp Độc quyền</h2>
+          <p>Giải quyết triệt để tâm lý ngại nói, khó tìm lỗ hổng kiến thức và thiếu phản hồi tức thì khi tự học.</p>
+        </div>
+        <div class="grid-4">
+          <article class="card card-hover" data-reveal>
+            <span class="badge badge-teal">🎙️ AI Speaking</span>
+            <h3 class="card-title" style="margin:12px 0 8px;">AI Speaking Coach</h3>
+            <p class="card-sub">Thu âm trực tiếp, đối chiếu phát âm từng từ xanh/đỏ kèm phiên âm IPA và mẹo đặt lưỡi.</p>
+          </article>
+          <article class="card card-hover" data-reveal data-reveal-delay="1">
+            <span class="badge badge-indigo">🤖 Vòng lặp ẩn danh</span>
+            <h3 class="card-title" style="margin:12px 0 8px;">Chatbot → Giảng viên</h3>
+            <p class="card-sub">SV thoải mái tâm sự ẩn danh; AI gom nhóm khó khăn đẩy về Dashboard GV đăng tài liệu bổ trợ.</p>
+          </article>
+          <article class="card card-hover" data-reveal data-reveal-delay="2">
+            <span class="badge badge-coral">🧭 Blind-Spot Map</span>
+            <h3 class="card-title" style="margin:12px 0 8px;">Bản đồ Điểm mù</h3>
+            <p class="card-sub">Trực quan hóa kỹ năng yếu (Đỏ/Vàng), bấm thẳng vào từng nút để mở bài luyện 3 phút.</p>
+          </article>
+          <article class="card card-hover" data-reveal data-reveal-delay="3">
+            <span class="badge badge-gold">🎧 Transcript &amp; Game</span>
+            <h3 class="card-title" style="margin:12px 0 8px;">Nghe Đối chiếu &amp; Shooter</h3>
+            <p class="card-sub">Bật/tắt lời thoại đối chiếu theo câu khi nghe và chơi game bắn từ vựng Word Shooter.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="curriculum">
+      <div class="container">
+        <div class="section-head" data-reveal>
+          <h2>Lộ trình Chuẩn Quốc tế CEFR (A1 → C1)</h2>
+          <p>Toàn bộ từ vựng và bài luyện được chuẩn hóa theo bộ từ vựng <strong>Oxford 3000™</strong> và cấu trúc kỹ năng <strong>Cambridge English</strong>.</p>
+        </div>
+        <div class="grid-4">
+          <div class="card card-hover" data-reveal><span class="badge badge-green">A1 • Cơ bản</span><h3 class="card-title" style="margin:10px 0 6px;">Nền tảng Giao tiếp</h3><p class="card-sub">500 từ Oxford 3000 đầu tiên, phát âm IPA cơ bản và câu hỏi thông dụng.</p></div>
+          <div class="card card-hover" data-reveal data-reveal-delay="1"><span class="badge badge-teal">A2 • Sơ cấp</span><h3 class="card-title" style="margin:10px 0 6px;">Đời sống &amp; Du lịch</h3><p class="card-sub">Hội thoại sân bay, mua sắm, nghe điền từ với Transcript hỗ trợ.</p></div>
+          <div class="card card-hover" data-reveal data-reveal-delay="2"><span class="badge badge-indigo">B1 • Trung cấp</span><h3 class="card-title" style="margin:10px 0 6px;">Công việc &amp; Phỏng vấn IT</h3><p class="card-sub">Nghe nối âm, luyện nói phỏng vấn với AI Coach và Mini-Quiz ngữ pháp.</p></div>
+          <div class="card card-hover" data-reveal data-reveal-delay="3"><span class="badge badge-gold">B2–C1 • Nâng cao</span><h3 class="card-title" style="margin:10px 0 6px;">Thuyết trình Học thuật</h3><p class="card-sub">Đề thi thử 4 kỹ năng, chấm viết chuẩn Cambridge và tối ưu điểm mù.</p></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container" style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px;">
+      <div><strong>LinguaFlow</strong> — Đồ án CSE122 (Nhóm ROCKETBOY: Đoàn Văn Tuấn Anh • Lê Đình Đức • Lê Thiên Ân)</div>
+      <div>Nguồn học liệu tham khảo: CEFR • Oxford 3000™ • Cambridge English</div>
+    </div>
+  </footer>
+
+  <script src="js/config.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,334 @@
+﻿<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Word Shooter – Luyện từ vựng tiếng Anh</title>
+<style>
+:root{--bg:#120a26;--panel:rgba(18,10,38,.92);--text:#f3eeff;--muted:#a99cd0;--accent:#ffd166;--btn:#2d2057;--btn2:#4b8bff;--line:#3b2c6e;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#120a26}}
+:root[data-theme="dark"]{--bg:#120a26}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+html,body{height:100%;margin:0;background:var(--bg);color:var(--text);font-family:"Baloo 2","Trebuchet MS",system-ui,sans-serif;overflow:hidden}
+#app{height:100%;display:flex;flex-direction:column}
+#hud{display:flex;align-items:center;gap:8px;padding:8px 10px;flex-wrap:wrap;border-bottom:1px solid var(--line)}
+.chip{background:var(--btn);border-radius:999px;padding:4px 12px;font-weight:700;font-size:15px;white-space:nowrap}
+#hearts{letter-spacing:2px;color:#ff4d6d}
+.sp{flex:1}
+button{font:inherit;color:var(--text);background:var(--btn);border:0;border-radius:12px;padding:8px 14px;cursor:pointer;font-weight:700}
+button:hover{background:#3b2c75}button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+button.pri{background:var(--btn2);font-size:18px;padding:10px 22px}
+#stage{position:relative;flex:1;min-height:0}
+canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+#ov{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(10,5,25,.72);padding:16px;overflow:auto}
+#box{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:22px;max-width:580px;width:100%;text-align:center}
+h1{margin:0 0 6px;font-size:30px}p{margin:6px 0 14px;color:var(--muted);line-height:1.4}
+#topics{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:12px 0 16px}
+#topics button.on,#diffs button.on,#lvls button.on{background:var(--btn2)}#diffs,#lvls{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:6px 0}small{opacity:.75;font-weight:600}.gen{margin:10px 0;display:flex;flex-direction:column;gap:8px;align-items:center}.gen input{font:inherit;padding:6px 10px;border-radius:10px;border:1px solid var(--line);background:var(--btn);color:var(--text);max-width:200px}
+#typed{position:absolute;left:50%;bottom:6px;transform:translateX(-50%);font-size:20px;font-weight:700;background:var(--panel);border-radius:999px;padding:2px 16px;min-width:40px;text-align:center;pointer-events:none}
+#kb{position:absolute;opacity:0;pointer-events:none;left:0;bottom:0;width:1px;height:1px}
+</style>
+</head>
+<body>
+<div id="app">
+ <div id="hud">
+  <a href="student-dashboard.html" style="text-decoration:none;background:#0d9488;color:#fff;padding:7px 14px;border-radius:12px;font-weight:700;font-size:14px;">← LinguaFlow</a>
+  
+  <span class="chip">🏆 <span id="sc">0</span></span>
+  <span class="chip" id="ms">Chặng 1/20</span>
+  <span class="chip" id="tp">Nhà cửa</span>
+  <span class="sp"></span>
+  <span class="chip" id="hearts">♥♥♥</span>
+  <button id="bHint" title="Bật/tắt nghĩa tiếng Việt">Nghĩa: Bật</button>
+  <button id="bSnd" title="Bật/tắt âm thanh">🔊</button>
+  <button id="bLobby" title="Về sảnh chờ">🏠</button>
+  <button id="bPause" title="Tạm dừng">⏸</button>
+ </div>
+ <div id="stage">
+  <canvas id="cv"></canvas>
+  <div id="typed"></div>
+  <input id="kb" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" aria-label="Gõ từ tiếng Anh">
+  <div id="ov"><div id="box"></div></div>
+ </div>
+</div>
+<script>
+const TOPICS={
+ "Nhà cửa":[["wall","bức tường"],["stove","bếp lò"],["light","đèn"],["door","cửa"],["table","cái bàn"],["chair","cái ghế"],["bed","giường"],["window","cửa sổ"],["floor","sàn nhà"],["roof","mái nhà"],["lamp","đèn bàn"],["sofa","ghế sofa"],["fridge","tủ lạnh"],["mirror","gương"],["shelf","kệ sách"],["carpet","thảm"]],
+ "Đồ ăn":[["apple","quả táo"],["bread","bánh mì"],["rice","cơm"],["milk","sữa"],["egg","trứng"],["fish","cá"],["meat","thịt"],["soup","súp"],["cake","bánh ngọt"],["water","nước"],["cheese","phô mai"],["banana","chuối"],["orange","quả cam"],["salad","salad"],["sugar","đường"],["coffee","cà phê"]],
+ "Động vật":[["cat","con mèo"],["dog","con chó"],["bird","con chim"],["horse","con ngựa"],["cow","con bò"],["pig","con heo"],["duck","con vịt"],["rabbit","con thỏ"],["tiger","con hổ"],["monkey","con khỉ"],["snake","con rắn"],["lion","sư tử"],["bear","con gấu"],["sheep","con cừu"],["frog","con ếch"],["mouse","con chuột"]],
+ "Gia đình":[["mother","mẹ"],["father","bố"],["sister","chị/em gái"],["brother","anh/em trai"],["baby","em bé"],["uncle","chú/bác"],["aunt","cô/dì"],["friend","bạn bè"],["family","gia đình"],["child","đứa trẻ"],["son","con trai"],["wife","vợ"],["husband","chồng"],["parent","phụ huynh"],["cousin","anh chị em họ"],["grandma","bà"]]
+};
+const EXTRA={
+"Trường học":"school:trường học|teacher:giáo viên|student:học sinh|book:sách|pen:bút mực|pencil:bút chì|desk:bàn học|class:lớp học|lesson:bài học|test:bài kiểm tra|bag:cặp sách|paper:giấy|ruler:thước kẻ|board:cái bảng|homework:bài tập về nhà|answer:câu trả lời",
+"Cơ thể":"head:đầu|hand:bàn tay|foot:bàn chân|eye:mắt|ear:tai|nose:mũi|mouth:miệng|arm:cánh tay|leg:cái chân|hair:tóc|face:khuôn mặt|finger:ngón tay|tooth:răng|neck:cổ|back:lưng|knee:đầu gối",
+"Quần áo":"shirt:áo sơ mi|dress:váy liền|shoes:giày|socks:tất|hat:mũ|coat:áo khoác|jeans:quần jean|skirt:chân váy|scarf:khăn quàng|belt:thắt lưng|glove:găng tay|pants:quần dài|boots:ủng|jacket:áo khoác ngắn|tie:cà vạt|shorts:quần đùi",
+"Màu sắc & số":"red:đỏ|blue:xanh dương|green:xanh lá|yellow:vàng|black:đen|white:trắng|pink:hồng|purple:tím|brown:nâu|gray:xám|one:một|two:hai|three:ba|four:bốn|five:năm|ten:mười",
+"Thời tiết":"sun:mặt trời|rain:mưa|snow:tuyết|wind:gió|cloud:đám mây|storm:cơn bão|hot:nóng|cold:lạnh|warm:ấm|cool:mát|fog:sương mù|ice:băng đá|sky:bầu trời|season:mùa|winter:mùa đông|summer:mùa hè",
+"Nghề nghiệp":"doctor:bác sĩ|nurse:y tá|farmer:nông dân|driver:tài xế|singer:ca sĩ|pilot:phi công|police:cảnh sát|cook:đầu bếp|artist:họa sĩ|writer:nhà văn|waiter:bồi bàn|worker:công nhân|dentist:nha sĩ|baker:thợ bánh|actor:diễn viên|manager:quản lý",
+"Giao thông":"car:ô tô|bus:xe buýt|train:tàu hỏa|plane:máy bay|bike:xe đạp|boat:thuyền|ship:tàu thủy|road:con đường|street:phố|bridge:cây cầu|station:nhà ga|ticket:vé|truck:xe tải|taxi:taxi|airport:sân bay|map:bản đồ",
+"Thiên nhiên":"tree:cây|flower:hoa|river:sông|sea:biển|mountain:núi|forest:rừng|lake:hồ|beach:bãi biển|grass:cỏ|leaf:lá|rock:đá|island:hòn đảo|desert:sa mạc|hill:đồi|moon:mặt trăng|star:ngôi sao",
+"Hành động":"run:chạy|walk:đi bộ|jump:nhảy|swim:bơi|eat:ăn|drink:uống|sleep:ngủ|read:đọc|write:viết|sing:hát|dance:nhảy múa|open:mở|close:đóng|play:chơi|study:học|listen:lắng nghe",
+"Tính từ":"big:to|small:nhỏ|fast:nhanh|slow:chậm|happy:vui|sad:buồn|new:mới|old:cũ|good:tốt|bad:xấu|easy:dễ|hard:khó|long:dài|short:ngắn|clean:sạch|dirty:bẩn",
+"Thể thao":"ball:quả bóng|football:bóng đá|tennis:quần vợt|team:đội|game:trò chơi|goal:bàn thắng|player:cầu thủ|coach:huấn luyện viên|race:cuộc đua|win:thắng|lose:thua|kick:đá|throw:ném|catch:bắt|winner:người thắng|sport:thể thao",
+"Thành phố":"city:thành phố|shop:cửa hàng|market:chợ|bank:ngân hàng|hotel:khách sạn|park:công viên|hospital:bệnh viện|museum:bảo tàng|church:nhà thờ|office:văn phòng|cinema:rạp phim|library:thư viện|farm:nông trại|village:ngôi làng|square:quảng trường|tower:tòa tháp"};
+for(const k in EXTRA)TOPICS[k]=EXTRA[k].split("|").map(s=>s.split(":"));
+const MORE={
+"Nhà cửa":"kitchen:nhà bếp|garden:khu vườn|bathroom:phòng tắm|bedroom:phòng ngủ|key:chìa khóa|clock:đồng hồ|towel:khăn tắm|pillow:cái gối|stairs:cầu thang|curtain:rèm cửa|cup:cái cốc|plate:cái đĩa|spoon:cái thìa|knife:con dao|fork:cái nĩa",
+"Đồ ăn":"tea:trà|juice:nước ép|butter:bơ|noodle:mì|pizza:pizza|chicken:thịt gà|potato:khoai tây|tomato:cà chua|onion:hành tây|lemon:chanh|salt:muối|honey:mật ong|candy:kẹo|grape:nho|carrot:cà rốt",
+"Động vật":"elephant:con voi|zebra:ngựa vằn|turtle:con rùa|bee:con ong|ant:con kiến|wolf:con sói|fox:con cáo|goat:con dê|deer:con nai|shark:cá mập|whale:cá voi|spider:con nhện|butterfly:con bướm|eagle:đại bàng|owl:con cú",
+"Gia đình":"grandpa:ông|daughter:con gái|boy:bé trai|girl:bé gái|man:đàn ông|woman:phụ nữ|neighbor:hàng xóm|guest:khách|twin:sinh đôi|kid:đứa trẻ|teenager:thiếu niên|adult:người lớn|couple:cặp đôi|people:mọi người|love:tình yêu",
+"Trường học":"exam:kỳ thi|question:câu hỏi|word:từ|letter:chữ cái|page:trang sách|story:câu chuyện|grade:điểm số|math:toán|science:khoa học|history:lịch sử|music:âm nhạc|draw:vẽ|learn:học hỏi|teach:dạy|notebook:vở ghi chép",
+"Cơ thể":"shoulder:vai|heart:trái tim|brain:bộ não|skin:da|bone:xương|stomach:dạ dày|chest:ngực|lip:môi|tongue:lưỡi|elbow:khuỷu tay|thumb:ngón cái|toe:ngón chân|blood:máu|beard:râu|smile:nụ cười",
+"Quần áo":"sweater:áo len|uniform:đồng phục|pocket:túi áo|button:cúc áo|sandals:dép quai|cap:mũ lưỡi trai|suit:bộ vest|ring:nhẫn|watch:đồng hồ đeo tay|glasses:kính mắt|purse:ví|zipper:khóa kéo|pajamas:đồ ngủ|umbrella:cái ô|necklace:vòng cổ",
+"Màu sắc & số":"six:sáu|seven:bảy|eight:tám|nine:chín|zero:số không|twenty:hai mươi|hundred:một trăm|gold:vàng kim|silver:bạc|dark:tối|first:thứ nhất|second:thứ hai|third:thứ ba|half:một nửa|color:màu sắc",
+"Thời tiết":"spring:mùa xuân|autumn:mùa thu|rainbow:cầu vồng|thunder:sấm|lightning:tia chớp|flood:lũ lụt|dry:khô|wet:ướt|sunny:nắng|cloudy:nhiều mây|rainy:có mưa|windy:có gió|weather:thời tiết|degree:độ|fresh:trong lành",
+"Nghề nghiệp":"lawyer:luật sư|engineer:kỹ sư|builder:thợ xây|painter:thợ sơn|fisherman:ngư dân|soldier:lính|scientist:nhà khoa học|designer:nhà thiết kế|reporter:phóng viên|guard:bảo vệ|mechanic:thợ máy|cleaner:người dọn dẹp|clerk:nhân viên|boss:ông chủ|job:công việc",
+"Giao thông":"traffic:giao thông|engine:động cơ|wheel:bánh xe|motorbike:xe máy|helmet:mũ bảo hiểm|subway:tàu điện ngầm|corner:góc đường|signal:tín hiệu|lane:làn đường|travel:du lịch|trip:chuyến đi|journey:hành trình|ride:đi xe|fuel:nhiên liệu|speed:tốc độ",
+"Thiên nhiên":"earth:trái đất|ocean:đại dương|wave:con sóng|sand:cát|soil:đất|stone:viên đá|waterfall:thác nước|valley:thung lũng|cave:hang động|field:cánh đồng|plant:thực vật|seed:hạt giống|branch:cành cây|jungle:rừng rậm|nature:thiên nhiên",
+"Hành động":"sit:ngồi|stand:đứng|laugh:cười|cry:khóc|talk:nói chuyện|look:nhìn|think:suy nghĩ|buy:mua|sell:bán|give:cho|take:lấy|wait:chờ|help:giúp đỡ|climb:leo|carry:mang vác|push:đẩy",
+"Tính từ":"tall:cao|young:trẻ|rich:giàu|poor:nghèo|heavy:nặng|strong:khỏe|weak:yếu|quiet:yên tĩnh|loud:ồn ào|full:đầy|empty:trống|beautiful:đẹp|ugly:xấu xí|brave:dũng cảm|funny:hài hước|safe:an toàn",
+"Thể thao":"golf:gôn|boxing:quyền anh|skate:trượt ván|ski:trượt tuyết|match:trận đấu|referee:trọng tài|fan:người hâm mộ|medal:huy chương|prize:giải thưởng|practice:luyện tập|fitness:thể hình|yoga:yoga|cycling:đạp xe|volleyball:bóng chuyền|champion:nhà vô địch",
+"Thành phố":"factory:nhà máy|temple:ngôi chùa|castle:lâu đài|stadium:sân vận động|gym:phòng tập|pharmacy:hiệu thuốc|bakery:tiệm bánh|mall:trung tâm thương mại|zoo:sở thú|garage:nhà để xe|harbor:bến cảng|palace:cung điện|downtown:trung tâm|address:địa chỉ|building:tòa nhà"};
+for(const k in MORE)TOPICS[k].push(...MORE[k].split("|").map(s=>s.split(":")));
+const MORE2={
+"Nhà cửa":"bowl:cái bát|bottle:cái chai|bucket:cái xô|blanket:cái chăn|oven:lò nướng|toilet:nhà vệ sinh|soap:xà phòng|broom:cái chổi|candle:ngọn nến|basket:cái giỏ|picture:bức tranh|ceiling:trần nhà|gate:cổng|fence:hàng rào",
+"Đồ ăn":"pepper:hạt tiêu|garlic:tỏi|mango:xoài|peach:quả đào|pear:quả lê|melon:dưa|cherry:quả anh đào|corn:ngô|bean:đậu|pasta:mì ống|cookie:bánh quy|breakfast:bữa sáng|lunch:bữa trưa|dinner:bữa tối",
+"Động vật":"giraffe:hươu cao cổ|camel:lạc đà|donkey:con lừa|parrot:con vẹt|penguin:chim cánh cụt|dolphin:cá heo|crab:con cua|snail:ốc sên|worm:con giun|bat:con dơi|kitten:mèo con|puppy:chó con|crocodile:cá sấu|squirrel:con sóc",
+"Gia đình":"grandson:cháu trai|niece:cháu gái|nephew:cháu trai (con anh chị)|stranger:người lạ|partner:bạn đời|member:thành viên|relative:họ hàng|marry:kết hôn|birth:sự ra đời|birthday:sinh nhật|wedding:đám cưới|lady:quý bà|gentleman:quý ông|born:được sinh ra",
+"Trường học":"chalk:phấn|eraser:cục tẩy|marker:bút lông|backpack:ba lô|dictionary:từ điển|spell:đánh vần|grammar:ngữ pháp|sentence:câu|subject:môn học|university:đại học|principal:hiệu trưởng|classmate:bạn cùng lớp",
+"Cơ thể":"wrist:cổ tay|ankle:mắt cá chân|palm:lòng bàn tay|nail:móng tay|eyebrow:lông mày|forehead:trán|cheek:má|chin:cằm|throat:cổ họng|lung:lá phổi|muscle:cơ bắp|waist:eo|hip:hông|breath:hơi thở",
+"Quần áo":"sleeve:tay áo|collar:cổ áo|hoodie:áo hoodie|vest:áo gi lê|bracelet:vòng tay|earring:khuyên tai|sneakers:giày thể thao|slippers:dép đi trong nhà|raincoat:áo mưa|swimsuit:đồ bơi|wallet:ví tiền|handbag:túi xách|fashion:thời trang|wear:mặc",
+"Màu sắc & số":"thirty:ba mươi|fifty:năm mươi|thousand:một nghìn|million:một triệu|eleven:mười một|twelve:mười hai|fourth:thứ tư|fifth:thứ năm|last:cuối cùng|double:gấp đôi|bright:sáng|pale:nhạt|colorful:nhiều màu|number:con số|count:đếm",
+"Thời tiết":"shower:mưa rào|drizzle:mưa phùn|breeze:làn gió nhẹ|frost:sương giá|heat:cái nóng|humid:ẩm ướt|mild:ôn hòa|freezing:lạnh cóng|forecast:dự báo|sunrise:bình minh|sunset:hoàng hôn|temperature:nhiệt độ|climate:khí hậu|puddle:vũng nước",
+"Nghề nghiệp":"electrician:thợ điện|plumber:thợ ống nước|carpenter:thợ mộc|barber:thợ cắt tóc|tailor:thợ may|butcher:người bán thịt|florist:người bán hoa|banker:nhân viên ngân hàng|photographer:nhiếp ảnh gia|librarian:thủ thư|musician:nhạc sĩ|dancer:vũ công|salesman:người bán hàng|secretary:thư ký",
+"Giao thông":"highway:đường cao tốc|tunnel:đường hầm|parking:bãi đỗ xe|passenger:hành khách|luggage:hành lý|passport:hộ chiếu|crossing:vạch qua đường|bicycle:xe đạp|ambulance:xe cứu thương|direction:hướng đi|arrive:đến nơi|leave:rời đi|delay:sự chậm trễ",
+"Thiên nhiên":"pond:cái ao|stream:dòng suối|volcano:núi lửa|coast:bờ biển|cliff:vách đá|bush:bụi cây|root:rễ cây|petal:cánh hoa|moss:rêu|mud:bùn|dust:bụi|air:không khí|fire:ngọn lửa|wood:gỗ",
+"Hành động":"pull:kéo|cut:cắt|build:xây dựng|break:làm vỡ|fix:sửa chữa|wash:rửa|bring:mang đến|send:gửi|call:gọi|ask:hỏi|shout:hét|choose:chọn|forget:quên|remember:nhớ",
+"Tính từ":"kind:tốt bụng|polite:lịch sự|lazy:lười biếng|busy:bận rộn|tired:mệt|hungry:đói|thirsty:khát|angry:tức giận|afraid:sợ hãi|famous:nổi tiếng|cheap:rẻ|expensive:đắt|wide:rộng|thin:mỏng",
+"Thể thao":"basketball:bóng rổ|baseball:bóng chày|badminton:cầu lông|swimming:bơi lội|running:chạy bộ|stretch:giãn cơ|score:tỷ số|defend:phòng thủ|attack:tấn công|shoot:sút|racket:cái vợt|net:lưới|court:sân đấu|pitch:sân cỏ",
+"Thành phố":"restaurant:nhà hàng|cafe:quán cà phê|supermarket:siêu thị|bookstore:hiệu sách|theater:nhà hát|prison:nhà tù|embassy:đại sứ quán|monument:đài tưởng niệm|fountain:đài phun nước|sidewalk:vỉa hè|suburb:vùng ngoại ô|capital:thủ đô|country:đất nước|town:thị trấn|crowd:đám đông"};
+for(const k in MORE2)TOPICS[k].push(...MORE2[k].split("|").map(s=>s.split(":")));
+const NEWT={
+"Du lịch":"tourist:khách du lịch|suitcase:va li|camera:máy ảnh|guide:hướng dẫn viên|visa:thị thực|tour:chuyến tham quan|souvenir:quà lưu niệm|reservation:đặt chỗ|currency:tiền tệ|flight:chuyến bay|landmark:địa danh|adventure:cuộc phiêu lưu|holiday:kỳ nghỉ|vacation:kỳ nghỉ dài|language:ngôn ngữ|abroad:ở nước ngoài|local:địa phương|culture:văn hóa|customs:hải quan|view:khung cảnh",
+"Công nghệ":"computer:máy tính|phone:điện thoại|screen:màn hình|keyboard:bàn phím|internet:mạng internet|email:thư điện tử|message:tin nhắn|video:video|photo:bức ảnh|website:trang web|password:mật khẩu|battery:pin|charger:bộ sạc|robot:người máy|machine:máy móc|online:trực tuyến|download:tải xuống|software:phần mềm|speaker:cái loa|headphones:tai nghe|printer:máy in|tablet:máy tính bảng"};
+for(const k in NEWT)TOPICS[k]=NEWT[k].split("|").map(s=>s.split(":"));
+const NEW2={
+"Thời gian":"time:thời gian|day:ngày|night:đêm|morning:buổi sáng|afternoon:buổi chiều|evening:buổi tối|today:hôm nay|tomorrow:ngày mai|yesterday:hôm qua|week:tuần|month:tháng|year:năm|hour:giờ|minute:phút|monday:thứ hai|tuesday:thứ ba|wednesday:thứ tư|thursday:thứ năm|friday:thứ sáu|saturday:thứ bảy|sunday:chủ nhật|weekend:cuối tuần|early:sớm|late:muộn|always:luôn luôn|never:không bao giờ|sometimes:thỉnh thoảng|often:thường xuyên|now:bây giờ|noon:buổi trưa|midnight:nửa đêm|daily:hằng ngày",
+"Sức khỏe":"health:sức khỏe|medicine:thuốc|pain:cơn đau|fever:sốt|cough:ho|headache:đau đầu|toothache:đau răng|sick:ốm|ill:bệnh|healthy:khỏe mạnh|patient:bệnh nhân|pill:viên thuốc|rest:nghỉ ngơi|sneeze:hắt hơi|wound:vết thương|bandage:buộc vết thương|injury:chấn thương|vitamin:vitamin|exercise:tập thể dục|diet:chế độ ăn|sleepy:buồn ngủ|dizzy:chóng mặt|allergy:dị ứng|virus:vi rút|cure:chữa khỏi|recover:hồi phục|clinic:phòng khám|surgery:phẫu thuật",
+"Cảm xúc":"feeling:cảm xúc|joy:niềm vui|fear:nỗi sợ|anger:cơn giận|worry:lo lắng|proud:tự hào|shy:ngại ngùng|nervous:hồi hộp|excited:hào hứng|bored:chán|lonely:cô đơn|surprised:ngạc nhiên|calm:bình tĩnh|jealous:ghen tị|hope:hy vọng|trust:tin tưởng|kindness:lòng tốt|mood:tâm trạng|upset:buồn bực|glad:vui mừng|sorry:xin lỗi|thank:cảm ơn|please:làm ơn|hug:cái ôm|kiss:nụ hôn|dream:giấc mơ|memory:kỷ niệm|laughter:tiếng cười|tears:nước mắt",
+"Mua sắm":"price:giá cả|money:tiền|cash:tiền mặt|coin:đồng xu|change:tiền thừa|discount:giảm giá|sale:đợt bán|receipt:hóa đơn|customer:khách hàng|seller:người bán|buyer:người mua|cart:giỏ hàng|pay:trả tiền|cost:chi phí|bargain:món hời|size:cỡ|brand:thương hiệu|gift:món quà|store:cửa hàng|credit:tín dụng|card:thẻ|order:đặt hàng|delivery:giao hàng|refund:hoàn tiền|offer:đề nghị|worth:đáng giá|spend:tiêu tiền|save:tiết kiệm",
+"Giải trí":"movie:bộ phim|song:bài hát|band:ban nhạc|guitar:đàn guitar|piano:đàn piano|drum:cái trống|concert:buổi hòa nhạc|party:bữa tiệc|festival:lễ hội|toy:đồ chơi|puzzle:trò ghép hình|chess:cờ vua|cards:bài tây|comic:truyện tranh|cartoon:hoạt hình|picnic:dã ngoại|camp:cắm trại|magic:ảo thuật|circus:xiếc|poem:bài thơ|novel:tiểu thuyết|hobby:sở thích|fun:niềm vui|enjoy:tận hưởng|stage:sân khấu|painting:bức họa",
+"Văn phòng":"meeting:cuộc họp|report:báo cáo|project:dự án|plan:kế hoạch|deadline:hạn chót|salary:tiền lương|contract:hợp đồng|client:khách hàng|company:công ty|staff:nhân viên|file:tập tin|folder:thư mục|document:tài liệu|form:biểu mẫu|sign:ký|stamp:con dấu|schedule:lịch trình|task:nhiệm vụ|idea:ý tưởng|business:kinh doanh|profit:lợi nhuận|loss:thua lỗ|interview:phỏng vấn|resume:sơ yếu lý lịch|promote:thăng chức|leader:người lãnh đạo|copy:bản sao|print:in ấn"};
+for(const k in NEW2)TOPICS[k]=NEW2[k].split("|").map(s=>s.split(":"));
+const MORE3={
+"Nhà cửa":"sink:bồn rửa|cabinet:cái tủ|drawer:ngăn kéo|wardrobe:tủ quần áo|balcony:ban công|kettle:ấm đun nước|pan:cái chảo|pot:cái nồi",
+"Đồ ăn":"sauce:nước sốt|jam:mứt|flour:bột mì|oil:dầu ăn|vinegar:giấm|yogurt:sữa chua|sausage:xúc xích|shrimp:tôm|pork:thịt heo|beef:thịt bò|lettuce:xà lách|cucumber:dưa chuột",
+"Động vật":"lizard:thằn lằn|hen:gà mái|rooster:gà trống|goose:con ngỗng|pigeon:bồ câu|seal:hải cẩu|octopus:bạch tuộc|rhino:tê giác|hippo:hà mã|kangaroo:chuột túi|panda:gấu trúc",
+"Gia đình":"sibling:anh chị em ruột|mom:mẹ (thân mật)|dad:bố (thân mật)|orphan:trẻ mồ côi|bride:cô dâu|groom:chú rể|ancestor:tổ tiên|generation:thế hệ|household:hộ gia đình|host:chủ nhà",
+"Trường học":"lecture:bài giảng|quiz:bài kiểm tra nhanh|scholar:học giả|diploma:bằng tốt nghiệp|campus:khuôn viên|pupil:học trò|classroom:phòng học|term:học kỳ|essay:bài luận|glue:keo dán|scissors:cái kéo|crayon:bút sáp",
+"Cơ thể":"fist:nắm tay|jaw:hàm|heel:gót chân|rib:xương sườn|spine:cột sống|belly:bụng|thigh:đùi|calf:bắp chân|pulse:mạch|voice:giọng nói|sight:thị giác|hearing:thính giác",
+"Quần áo":"blouse:áo cánh nữ|cloth:vải|fabric:chất vải|silk:lụa|cotton:bông|wool:len|leather:da thuộc|lace:ren|stripe:sọc|apron:tạp dề|gown:áo choàng",
+"Màu sắc & số":"violet:màu tím violet|navy:xanh hải quân|beige:màu be|forty:bốn mươi|sixty:sáu mươi|seventy:bảy mươi|eighty:tám mươi|ninety:chín mươi|thirteen:mười ba|fifteen:mười lăm|many:nhiều|few:ít",
+"Thời tiết":"blizzard:bão tuyết|hurricane:bão lớn|tornado:lốc xoáy|earthquake:động đất|drought:hạn hán|mist:sương mỏng|hail:mưa đá|snowy:có tuyết|foggy:có sương mù|stormy:có bão|chilly:se lạnh|sunshine:ánh nắng",
+"Nghề nghiệp":"pharmacist:dược sĩ|detective:thám tử|firefighter:lính cứu hỏa|judge:thẩm phán|professor:giáo sư|programmer:lập trình viên|accountant:kế toán|architect:kiến trúc sư|chef:bếp trưởng|sailor:thủy thủ|gardener:người làm vườn|cashier:thu ngân",
+"Giao thông":"scooter:xe tay ga|ferry:phà|rail:đường ray|platform:sân ga|pedestrian:người đi bộ|crossroad:ngã tư|roundabout:bùng binh|license:bằng lái|brake:phanh|seatbelt:dây an toàn|gas:xăng",
+"Thiên nhiên":"meadow:đồng cỏ|swamp:đầm lầy|glacier:sông băng|canyon:hẻm núi|reef:rạn san hô|thorn:gai|bloom:nở hoa|harvest:thu hoạch|rainforest:rừng nhiệt đới|horizon:chân trời|planet:hành tinh|galaxy:thiên hà",
+"Hành động":"hide:trốn|seek:tìm kiếm|hold:cầm|drop:làm rơi|pick:nhặt|shake:lắc|turn:quay|wake:thức dậy|enter:đi vào|follow:đi theo|lead:dẫn đầu|press:nhấn|touch:chạm|smell:ngửi|taste:nếm|hear:nghe|see:thấy",
+"Tính từ":"soft:mềm|gentle:dịu dàng|rude:thô lỗ|honest:trung thực|clever:thông minh|silly:ngớ ngẩn|sweet:ngọt|sour:chua|bitter:đắng|spicy:cay|lucky:may mắn|careful:cẩn thận|dangerous:nguy hiểm|special:đặc biệt",
+"Thể thao":"tournament:giải đấu|league:liên đoàn|captain:đội trưởng|goalkeeper:thủ môn|dribble:rê bóng|lap:vòng đua|marathon:chạy marathon|sprint:chạy nước rút|wrestling:đấu vật|surfing:lướt sóng|climbing:leo núi|archery:bắn cung|bowling:bowling",
+"Thành phố":"avenue:đại lộ|district:quận|lighthouse:ngọn hải đăng|skyscraper:tòa nhà chọc trời|playground:sân chơi|laundry:tiệm giặt|salon:tiệm làm tóc|cathedral:nhà thờ lớn|mosque:nhà thờ Hồi giáo|pier:cầu tàu|dock:bến tàu|bench:ghế băng|statue:bức tượng",
+"Du lịch":"hostel:nhà trọ|resort:khu nghỉ dưỡng|cruise:du thuyền|route:lộ trình|postcard:bưu thiếp|brochure:tờ rơi|itinerary:lịch trình chuyến đi|excursion:chuyến dã ngoại|destination:điểm đến|explore:khám phá",
+"Công nghệ":"laptop:máy tính xách tay|cable:dây cáp|wifi:mạng wifi|network:mạng lưới|server:máy chủ|data:dữ liệu|code:mã lệnh|app:ứng dụng|click:nhấp chuột|icon:biểu tượng|menu:thực đơn|search:tìm kiếm|upload:tải lên|drone:máy bay không người lái"};
+for(const k in MORE3)TOPICS[k].push(...MORE3[k].split("|").map(s=>s.split(":")));
+/* ===== CẤP ĐỘ (ước lượng theo CEFR/mức độ phổ biến): 1=A1 2=A2 3=B1 4=B2 5=C1 ===== */
+const A1=new Set("door table chair bed window light wall floor lamp apple bread rice milk egg fish meat soup cake water tea juice pizza chicken banana orange coffee sugar salt breakfast lunch dinner cat dog bird horse cow pig duck rabbit tiger monkey snake lion bear sheep frog mouse mother father sister brother baby uncle aunt friend family child son wife husband grandma grandpa daughter boy girl man woman mom dad people love school teacher student book pen pencil desk class lesson test bag paper word letter page story math music draw learn head hand foot eye ear nose mouth arm leg hair face finger tooth neck back heart skin smile shirt dress shoes socks hat coat jeans skirt pants boots jacket shorts cap wear red blue green yellow black white pink purple brown gray one two three four five six seven eight nine ten zero twenty hundred first second third color number sun rain snow wind cloud hot cold warm cool sky winter summer spring autumn weather sunny rainy windy doctor nurse farmer driver singer pilot police cook artist writer waiter worker job car bus train plane bike boat ship road street bridge station ticket truck taxi map tree flower river sea mountain forest lake beach grass leaf rock moon star earth sand fire air run walk jump swim eat drink sleep read write sing dance open close play study listen sit stand laugh cry talk look think buy give take wait help see hear big small fast slow happy sad new old good bad easy hard long short clean dirty tall young kind tired hungry thirsty angry cheap time day night morning afternoon evening today tomorrow yesterday week month year hour minute monday tuesday wednesday thursday friday saturday sunday now shop market bank hotel park city hospital farm ball football tennis team game win lose player key clock cup plate spoon knife fork bowl bottle money price gift movie song party toy".split(" "));
+const B1x=new Set("moss thorn rib calf pulse jaw heel fist lace cliff bush hail frost mist pier dock gown".split(" "));
+const A2x=new Set("kitchen garden bathroom bedroom towel pillow stairs curtain sweater uniform pocket button sandals umbrella necklace restaurant supermarket airport passenger luggage passport bicycle computer internet message website cafe tourist suitcase camera holiday vacation language forecast birthday wedding neighbor backpack classroom science history question homework answer potato tomato noodle butter cheese salad pepper garlic elephant giraffe penguin dolphin butterfly".split(" "));
+const B2x=new Set("glacier canyon reef swamp meadow horizon drought hurricane tornado blizzard earthquake humid frost mist hail diploma scholar campus lecture quiz mosque cathedral embassy monument suburb prison skyscraper lighthouse pharmacist detective firefighter judge professor programmer accountant architect crossroad roundabout pedestrian platform license seatbelt jealous surgery allergy recover vitamin injury bandage refund bargain worth credit itinerary excursion destination brochure resume promote profit contract deadline interview ancestor generation household relative kangaroo octopus rhino hippo lizard goose pigeon seal tournament league captain goalkeeper dribble marathon sprint wrestling archery drone server software upload network".split(" "));
+for(const k in TOPICS)TOPICS[k].forEach(w=>{const e=w[0];w[2]=A1.has(e)?1:B2x.has(e)?4:B1x.has(e)?3:A2x.has(e)?2:e.length<=5?2:e.length<=8?3:4});
+const IELTS={
+"IELTS Môi trường":"pollution:ô nhiễm|recycling:tái chế|waste:chất thải|energy:năng lượng|renewable:có thể tái tạo|fossil:hóa thạch|emission:khí thải|habitat:môi trường sống|species:loài|extinct:tuyệt chủng|conservation:bảo tồn|deforestation:phá rừng|wildlife:động vật hoang dã|landfill:bãi rác|resource:tài nguyên|sustainable:bền vững##biodiversity:đa dạng sinh học|ecosystem:hệ sinh thái|carbon:carbon|greenhouse:nhà kính|erosion:xói mòn|pesticide:thuốc trừ sâu|depletion:sự cạn kiệt|degradation:sự suy thoái|mitigate:giảm thiểu|vulnerable:dễ bị tổn thương",
+"IELTS Giáo dục":"curriculum:chương trình học|tuition:học phí|scholarship:học bổng|graduate:tốt nghiệp|qualification:bằng cấp|literacy:khả năng đọc viết|assignment:bài tập lớn|discipline:kỷ luật|compulsory:bắt buộc|tutor:gia sư|knowledge:kiến thức|skill:kỹ năng|research:nghiên cứu|achievement:thành tích##pedagogy:phương pháp sư phạm|vocational:hướng nghiệp|enrollment:sự nhập học|literate:biết đọc viết|extracurricular:ngoại khóa|dissertation:luận án|syllabus:đề cương|aptitude:năng khiếu|cognitive:nhận thức|comprehension:sự thấu hiểu",
+"IELTS Khoa học & Công nghệ":"invention:phát minh|innovation:sự đổi mới|device:thiết bị|digital:kỹ thuật số|artificial:nhân tạo|experiment:thí nghiệm|discovery:khám phá|technology:công nghệ|automation:tự động hóa|gadget:thiết bị nhỏ|breakthrough:bước đột phá|advance:tiến bộ|laboratory:phòng thí nghiệm|theory:lý thuyết##algorithm:thuật toán|biotechnology:công nghệ sinh học|cybersecurity:an ninh mạng|obsolete:lỗi thời|prototype:nguyên mẫu|simulation:mô phỏng|nanotechnology:công nghệ nano|hypothesis:giả thuyết|surveillance:giám sát|encryption:mã hóa",
+"IELTS Sức khỏe":"obesity:béo phì|nutrition:dinh dưỡng|disease:bệnh tật|symptom:triệu chứng|treatment:điều trị|vaccine:vắt xin|stress:căng thẳng|lifestyle:lối sống|addiction:nghiện|immune:miễn dịch|diagnosis:chẩn đoán|prescription:đơn thuốc|epidemic:dịch bệnh|mental:thuộc tâm thần##chronic:mãn tính|sedentary:ít vận động|malnutrition:suy dinh dưỡng|pandemic:đại dịch|preventive:phòng ngừa|rehabilitation:phục hồi chức năng|contagious:dễ lây|therapy:liệu pháp|infection:nhiễm trùng|longevity:tuổi thọ",
+"IELTS Xã hội":"community:cộng đồng|tradition:truyền thống|society:xã hội|poverty:sự nghèo đói|equality:bình đẳng|immigrant:người nhập cư|population:dân số|urban:thuộc đô thị|rural:thuộc nông thôn|diversity:sự đa dạng|behavior:hành vi|attitude:thái độ|influence:ảnh hưởng|identity:bản sắc|volunteer:tình nguyện viên##demographic:nhân khẩu học|urbanization:đô thị hóa|inequality:bất bình đẳng|stereotype:định kiến|marginalized:bị gạt ra lề|globalization:toàn cầu hóa|conformity:sự tuân thủ|cohesion:sự gắn kết|discrimination:phân biệt đối xử|migration:sự di cư",
+"IELTS Kinh tế & Việc làm":"economy:nền kinh tế|income:thu nhập|unemployment:thất nghiệp|inflation:lạm phát|employer:người sử dụng lao động|employee:nhân viên|career:sự nghiệp|investment:đầu tư|consumer:người tiêu dùng|export:xuất khẩu|import:nhập khẩu|tax:thuế|budget:ngân sách|workforce:lực lượng lao động##recession:suy thoái|fiscal:thuộc tài khóa|subsidy:trợ cấp|monopoly:độc quyền|entrepreneur:doanh nhân|commodity:hàng hóa|revenue:doanh thu|outsourcing:thuê ngoài|affluent:giàu có|stagnant:trì trệ|productivity:năng suất",
+"IELTS Truyền thông":"media:truyền thông|advertisement:quảng cáo|broadcast:phát sóng|newspaper:báo giấy|journalist:nhà báo|headline:tiêu đề|audience:khán giả|publish:xuất bản|celebrity:người nổi tiếng|article:bài báo|opinion:ý kiến|channel:kênh|viewer:người xem|content:nội dung##propaganda:tuyên truyền|censorship:kiểm duyệt|sensational:giật gân|bias:thiên kiến|credibility:độ tin cậy|misinformation:thông tin sai lệch|publicity:sự quảng bá|circulation:lượng phát hành|editorial:bài xã luận|persuasive:thuyết phục",
+"IELTS Pháp luật & Chính phủ":"government:chính phủ|law:luật|crime:tội phạm|criminal:tội phạm (người)|punishment:hình phạt|policy:chính sách|election:cuộc bầu cử|citizen:công dân|rights:quyền|justice:công lý|regulation:quy định|authority:chính quyền|legal:hợp pháp|illegal:bất hợp pháp##legislation:pháp luật|jurisdiction:thẩm quyền|offender:người phạm tội|deterrent:biện pháp răn đe|corruption:tham nhũng|sovereignty:chủ quyền|constitution:hiến pháp|accountable:chịu trách nhiệm|fraud:gian lận|ban:cấm"};
+for(const k in IELTS){const [a,b]=IELTS[k].split("##");TOPICS[k]=[...a.split("|").map(s=>[...s.split(":"),4]),...b.split("|").map(s=>[...s.split(":"),5])]}
+const LVN=[["Tất cả","Mọi cấp độ, trộn lẫn"],["A1","A1 – Mới bắt đầu: từ cực kỳ quen thuộc, ngắn gọn"],["A2","A2 – Cơ bản: giao tiếp hằng ngày (dưới IELTS 4.0)"],["B1","B1 – Trung cấp: nền tảng cho IELTS 4.0–5.0"],["B2","B2 – Khá: mục tiêu IELTS 5.5–6.5"],["C1","C1 – Nâng cao: từ học thuật, IELTS 7.0+"],["🌱 Người mới","Lộ trình người mới: A1 + A2, những từ thông dụng nhất"],["🎓 Ôn IELTS","Lộ trình ôn IELTS: B2 + C1, từ học thuật cho band 5.5–8.0"]];
+const LVR=[[1,5],[1,1],[2,2],[3,3],[4,4],[5,5],[1,2],[4,5]];
+let lvl=6;try{const sl=localStorage.getItem("ws_lvl");if(sl!==null)lvl=+sl}catch(e){}
+/* ===== Từ do Claude tạo thêm (lưu trên trình duyệt) ===== */
+let CUST={},SM=null;try{CUST=JSON.parse(localStorage.getItem("ws_custom")||"{}")}catch(e){}
+for(const k in CUST){TOPICS[k]=TOPICS[k]||[];const have=new Set(TOPICS[k].map(w=>w[0]));CUST[k].forEach(w=>{if(!have.has(w[0]))TOPICS[k].push(w)})}
+let LVO={};try{LVO=JSON.parse(localStorage.getItem("ws_lvo")||"{}")}catch(e){}
+function applyLvo(){for(const k in TOPICS)TOPICS[k].forEach(w=>{if(LVO[w[0]])w[2]=LVO[w[0]]})}
+applyLvo();
+try{if(window.claude&&claude.use)claude.use("sample").then(s=>{SM=s;if(state==="menu")menu()}).catch(()=>{})}catch(e){}
+let busy=false,stopFlag=false;
+const SUG=["Nấu ăn","Âm nhạc","Vũ trụ","Ngân hàng","Khách sạn","Y khoa","Lịch sử","Nghệ thuật","Nông nghiệp","Bóng đá"];
+const cleanT=x=>String(x).replace(/[<>&"'`]/g,"").trim().slice(0,30);
+function saveC(){try{localStorage.setItem("ws_custom",JSON.stringify(CUST))}catch(e){}}
+function msg(m){const e=$("gst");if(e)e.textContent=m}
+function addWords(t,arr,fl){const all=new Set(Object.values(TOPICS).flat().map(w=>w[0])),add=[];
+ if(Array.isArray(arr))for(const x of arr){if(!Array.isArray(x))continue;const en=String(x[0]||"").trim().toLowerCase(),vi=String(x[1]||"").replace(/[<>&"'`]/g,"").trim().slice(0,40);let l=fl||Math.round(+x[2]);if(!(l>=1&&l<=5))l=3;
+  if(/^[a-z]{2,16}$/.test(en)&&vi&&!all.has(en)){all.add(en);add.push([en,vi,l])}}
+ if(add.length){TOPICS[t]=(TOPICS[t]||[]).concat(add);CUST[t]=(CUST[t]||[]).concat(add).slice(-1500);saveC()}
+ return add.length}
+async function run(job){busy=true;stopFlag=false;
+ try{await job()}catch(e){msg(e&&e.code==="not_granted"?"Bạn chưa cho phép tạo từ.":e&&e.code==="rate_limited"?"Hơi nhiều lần, hãy đợi một chút rồi thử lại.":"Đã dừng vì có lỗi, các từ đã tạo vẫn được giữ.")}
+ busy=false;const k=$("gst")?$("gst").textContent:"";menu();msg(k)}
+function bulk(n){return run(async()=>{const t=topic;if(t==="Tất cả"){msg("Hãy chọn một chủ đề cụ thể trước.");return}
+ let got=0,dry=0;
+ for(let i=0;i<n&&!stopFlag;i++){const l=lvl>=1&&lvl<=5?lvl:lvl===6?1+(i%2):lvl===7?4+(i%2):(t.startsWith("IELTS")?4+(i%2):1+(i%5));
+  const smp=TOPICS[t].filter(w=>w[2]===l).map(w=>w[0]).sort(()=>Math.random()-.5).slice(0,150).join(", ");
+  msg("Đang tạo… đã thêm "+got+" từ (lượt "+(i+1)+"/"+n+"). Bấm nút bất kỳ để dừng.");
+  const r=await SM.json(`Bạn là giáo viên tiếng Anh. Chủ đề: "${t}". Cấp độ: ${LVN[l][1]}. Hãy đưa 100 từ tiếng Anh MỚI, liên quan đến chủ đề (kể cả từ gần nghĩa hoặc từ trong ngữ cảnh), đúng cấp độ. Mỗi từ là MỘT từ duy nhất, chỉ gồm chữ cái a-z viết thường. KHÔNG dùng các từ sau: ${smp}. Chỉ trả về một mảng JSON dạng [["word","nghĩa tiếng Việt ngắn"],...].`);
+  const c=addWords(t,r,l);got+=c;dry=c<5?dry+1:0;if(dry>=2)break}
+ msg("Xong! Đã thêm "+got+" từ mới cho “"+t+"”.")})}
+async function mk(name){const r=await SM.json(`Bạn là giáo viên tiếng Anh. Hãy đưa 120 từ tiếng Anh thuộc chủ đề "${name}", trải đều từ cấp A1 đến C1. Mỗi từ là MỘT từ duy nhất, chỉ gồm chữ cái a-z viết thường. Chỉ trả về một mảng JSON dạng [["word","nghĩa tiếng Việt ngắn",cấp từ 1 đến 5],...].`);return addWords(name,r)}
+function makeNT(){return run(async()=>{const n=cleanT($("nt").value);if(!n){msg("Hãy nhập tên chủ đề.");return}
+ msg("Đang tạo chủ đề “"+n+"”…");const c=await mk(n);if(c>=6)topic=n;msg(c?"Đã tạo chủ đề “"+n+"” với "+c+" từ.":"Chưa tạo được, hãy thử tên khác.")})}
+function makeSug(){return run(async()=>{let got=0;const todo=SUG.filter(n=>!TOPICS[n]);if(!todo.length){msg("Bạn đã có đủ các chủ đề gợi ý.");return}
+ for(let i=0;i<todo.length&&!stopFlag;i++){msg("Đang tạo chủ đề “"+todo[i]+"” ("+(i+1)+"/"+todo.length+"). Bấm nút bất kỳ để dừng.");got+=await mk(todo[i])}
+ msg("Xong! Đã thêm "+got+" từ trong các chủ đề mới.")})}
+function recal(){return run(async()=>{
+ const ws=[...new Set(Object.values(TOPICS).flat().map(w=>w[0]))].filter(x=>!LVO[x]);
+ if(!ws.length){msg("Tất cả các từ đã được chuẩn hóa rồi.");return}
+ let done=0;
+ for(let i=0;i<ws.length&&!stopFlag;i+=250){
+  msg("Đang chuẩn hóa cấp độ… "+done+"/"+ws.length+". Bấm nút bất kỳ để dừng.");
+  const part=ws.slice(i,i+250);
+  const r=await SM.json(`Hãy phân loại cấp độ CEFR của từng từ tiếng Anh sau, theo độ phổ biến và độ khó với người Việt học IELTS: 1=A1 (cực kỳ cơ bản), 2=A2, 3=B1, 4=B2, 5=C1 trở lên (học thuật/hiếm). Chỉ trả về MỘT đối tượng JSON dạng {"word":cấp,...} cho TẤT CẢ các từ: ${part.join(", ")}`);
+  if(r&&typeof r==="object")for(const x of part){const v=Math.round(+r[x]);if(v>=1&&v<=5)LVO[x]=v}
+  done+=part.length;try{localStorage.setItem("ws_lvo",JSON.stringify(LVO))}catch(e){}applyLvo()}
+ msg("Xong! Đã chuẩn hóa cấp độ cho "+done+" từ.")})}
+function bindGen(){document.querySelectorAll(".gb").forEach(b=>b.onclick=()=>{if(busy){stopFlag=true;return}const g=b.dataset.g;if(g==="nt")makeNT();else if(g==="sug")makeSug();else if(g==="lv")recal();else bulk(Math.ceil(+g/100))})}
+/* Tiến độ học lưu trên trình duyệt: từ chưa học được ưu tiên ra trước */
+let L={};try{L=JSON.parse(localStorage.getItem("ws_learned")||"{}")}catch(e){}
+function saveL(){try{localStorage.setItem("ws_learned",JSON.stringify(L))}catch(e){}}
+function cnt(t){const p=pool(t);return p.filter(w=>L[w[0]]).length+"/"+p.length}
+const $=id=>document.getElementById(id),cv=$("cv"),ctx=cv.getContext("2d"),kb=$("kb");
+let W=0,H=0,dpr=1,topic="Nhà cửa",hint=true,snd=true,state="menu";
+const DIFF=[["Dễ",.75],["Vừa",1],["Khó",1.3]];let diff=0,best=0,missed=[],newW=0,bn={t:0,s:""};
+try{best=+localStorage.getItem("ws_best")||0;diff=+localStorage.getItem("ws_diff")||0}catch(e){}
+function banner(s){bn={t:1.8,s}}
+let words=[],parts=[],beams=[],stars=[],score=0,lives=3,kills=0,ms=1,spawnT=0,target=null,shake=0,flashWrong=0,combo=0,deck=[];
+let PER=5,MAXMS=10;
+function resize(){const r=cv.getBoundingClientRect();dpr=window.devicePixelRatio||1;W=r.width;H=r.height;cv.width=W*dpr;cv.height=H*dpr;ctx.setTransform(dpr,0,0,dpr,0,0);
+ stars=Array.from({length:80},()=>({x:Math.random()*W,y:Math.random()*H,r:Math.random()*1.4+.3,s:Math.random()*8+3}))}
+addEventListener("resize",resize);
+
+let ac;function beep(f,d,type="sine",v=.08,slide=0){if(!snd)return;try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();const o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.value=f;if(slide)o.frequency.exponentialRampToValueAtTime(Math.max(30,f+slide),ac.currentTime+d);g.gain.value=v;g.gain.exponentialRampToValueAtTime(.0001,ac.currentTime+d);o.connect(g);g.connect(ac.destination);o.start();o.stop(ac.currentTime+d)}catch(e){}}
+function say(t){if(!snd||!window.speechSynthesis)return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang="en-US";u.rate=.9;speechSynthesis.speak(u)}catch(e){}}
+
+function pool(t=topic){const p=t==="Tất cả"?[...new Map(Object.values(TOPICS).flat().map(w=>[w[0],w])).values()]:TOPICS[t];return lvl?p.filter(w=>LVR[lvl][0]<=w[2]&&w[2]<=LVR[lvl][1]):p}
+function nextWord(){if(!deck.length)deck=pool().slice().sort(()=>Math.random()-.5).sort((a,b)=>(L[b[0]]||0)-(L[a[0]]||0));return deck.pop()}
+function ctxFont(){ctx.font="700 "+Math.round(Math.min(30,Math.max(20,W/28)))+"px 'Baloo 2','Trebuchet MS',sans-serif"}
+function speed(){return (40+(ms/MAXMS)*90)*DIFF[diff][1]}
+function spawn(){
+ const [en,vi]=nextWord();ctxFont();const w=ctx.measureText(en).width+36;let x=0,ok=false;
+ for(let i=0;i<12&&!ok;i++){x=w/2+8+Math.random()*(W-w-16);ok=!words.some(o=>o.y<70&&Math.abs(o.x-x)<(o.w+w)/2+6)}
+ words.push({en,vi,x,y:-20,w,n:0,hue:Math.floor(Math.random()*5)*40+120,vy:speed()*(.85+Math.random()*.3)})}
+
+function setHud(){$("sc").textContent=score;$("ms").textContent="Chặng "+Math.min(ms,MAXMS)+"/"+MAXMS;$("tp").textContent=topic+" · "+LVN[lvl][0];$("hearts").textContent="♥".repeat(Math.max(0,lives))+"♡".repeat(Math.max(0,3-lives))}
+function menu(){
+ state="menu";$("ov").style.display="flex";if(pool().length<6)topic="Tất cả";
+ $("box").innerHTML=`<h1>🚀 Word Shooter</h1><small>Sảnh chờ – chọn cấp độ và chủ đề</small><p>Gõ đúng từ tiếng Anh đang rơi để bắn nổ nó trước khi chạm đất. Bạn có 3 mạng.</p><div id="diffs">${DIFF.map((d,i)=>`<button data-d="${i}" class="${i===diff?"on":""}">${d[0]}</button>`).join("")}</div>
+ <div id="lvls">${LVN.map((l,i)=>`<button data-l="${i}" class="${i===lvl?"on":""}">${l[0]}</button>`).join("")}</div><p style="font-size:14px;margin:6px 0 0">${LVN[lvl][1]}</p><div id="topics">${[...Object.keys(TOPICS),"Tất cả"].filter(t=>pool(t).length>=6).map(t=>`<button data-t="${t}" class="${t===topic?"on":""}">${t} <small>${cnt(t)}</small></button>`).join("")}</div>
+ <p>Số bên cạnh chủ đề là từ đã bắn/tổng số từ. Game luôn ưu tiên các từ bạn chưa học. 🏆 Điểm cao nhất: ${best}</p>${SM?`<div class="gen"><small>Thêm từ bằng Claude cho chủ đề và cấp đang chọn:</small><div><button class="gb" data-g="100">+100 từ</button> <button class="gb" data-g="500">+500 từ</button> <button class="gb" data-g="1000">+1000 từ</button></div><div><input id="nt" placeholder="Chủ đề mới, ví dụ: Nấu ăn" maxlength="30"> <button class="gb" data-g="nt">Tạo chủ đề</button> <button class="gb" data-g="sug">+10 chủ đề gợi ý</button></div><div><button class="gb" data-g="lv">🎯 Chuẩn hóa cấp độ bằng Claude</button></div><small id="gst"></small></div>`:""}<button class="pri" id="go">Bắt đầu chơi</button><p style="margin-top:14px;font-size:14px">Mẹo: Esc xoá phần đã gõ, Space tạm dừng, không dùng Enter. Hãy tắt bộ gõ tiếng Việt khi chơi. Trên điện thoại: chạm vào màn hình để hiện bàn phím.</p>`;
+ $("topics").onclick=e=>{const b=e.target.closest("button"),t=b&&b.dataset.t;if(t){topic=t;menu()}};
+ $("diffs").onclick=e=>{const b=e.target.closest("button");if(b&&b.dataset.d){diff=+b.dataset.d;try{localStorage.setItem("ws_diff",diff)}catch(x){}menu()}};
+ $("lvls").onclick=e=>{const b=e.target.closest("button");if(b&&b.dataset.l){lvl=+b.dataset.l;try{localStorage.setItem("ws_lvl",lvl)}catch(x){}if(pool(topic).length<6)topic="Tất cả";menu()}};$("go").onclick=start;bindGen()}
+function end(win){
+ state="over";$("ov").style.display="flex";const nb=score>best;if(nb){best=score;try{localStorage.setItem("ws_best",best)}catch(e){}}
+ $("box").innerHTML=`<h1>${win?"🎉 Hoàn thành!":"Hết mạng rồi"}</h1><p>Bạn bắn đúng ${kills} từ, học thêm ${newW} từ mới và đạt ${score} điểm${win?"":" (dừng ở chặng "+ms+"/"+MAXMS+")"}.${nb&&score>0?" 🏆 Kỷ lục mới!":""}</p>${missed.length?`<p style="margin-bottom:4px">Từ cần ôn lại (game sẽ cho gặp lại sớm):</p><ul style="text-align:left;margin:0 0 14px;padding-left:22px;max-height:150px;overflow:auto">${missed.map(m=>`<li><b>${m.en}</b> – ${m.vi}</li>`).join("")}</ul>`:"<p>Tuyệt vời, bạn không sót từ nào!</p>"}<button class="pri" id="again">Chơi lại</button> <button id="mn">🏠 Về sảnh chờ</button>`;
+ $("again").onclick=start;$("mn").onclick=menu}
+function start(){words=[];parts=[];beams=[];score=0;lives=3;kills=0;ms=1;const N=Math.min(pool().length,100);MAXMS=Math.max(3,Math.min(20,Math.round(N/5)));PER=Math.max(3,Math.floor(N/MAXMS));missed=[];newW=0;bn.t=0;spawnT=0;target=null;combo=0;deck=[];$("typed").textContent="";setHud();$("ov").style.display="none";state="play";last=performance.now();kb.focus();banner("Gõ từ đang rơi!")}
+function lobby(){if(score>best){best=score;try{localStorage.setItem("ws_best",best)}catch(e){}}clearT();words=[];beams=[];parts=[];menu()}
+function pause(on){if(state==="play"&&on){state="pause";$("ov").style.display="flex";$("box").innerHTML=`<h1>Tạm dừng</h1><p>Điểm hiện tại: ${score} · Chặng ${ms}/${MAXMS}. Các từ bạn đã bắn đúng đều được lưu lại.</p><button class="pri" id="rs">Tiếp tục</button> <button id="rt">Chơi lại</button> <button id="lb">🏠 Về sảnh chờ</button>`;$("rs").onclick=()=>pause(false);$("rt").onclick=start;$("lb").onclick=lobby}
+ else if(state==="pause"){state="play";$("ov").style.display="none";last=performance.now();kb.focus()}}
+
+function boom(x,y,hue){for(let i=0;i<26;i++){const a=Math.random()*6.28,s=60+Math.random()*180;parts.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,l:.7,h:hue+Math.random()*40})}}
+function press(ch){
+ if(state!=="play")return;ch=ch.toLowerCase();if(!/^[a-z'-]$/.test(ch))return;
+ if(!target){let best=null;for(const w of words)if(w.en[0]===ch&&(!best||w.y>best.y))best=w;if(best){target=best;target.n=0}}
+ if(target&&target.en[target.n]===ch){target.n++;beep(520+target.n*40,.06,"square",.04);
+  if(target.n===target.en.length){const w=target;beams.push({x:w.x,y:w.y,t:.15});boom(w.x,w.y,w.hue);beep(300,.35,"sawtooth",.08,-250);
+   words=words.filter(o=>o!==w);target=null;kills++;combo++;if(!L[w.en])newW++;L[w.en]=(L[w.en]||0)+1;saveL();score+=w.en.length*10+Math.min(combo,10)*2;say(w.en);
+   if(kills%PER===0){ms++;if(ms>MAXMS)return end(true);banner("Chặng "+ms+"!")}setHud()}
+ }else{flashWrong=.25;combo=0;beep(120,.12,"square",.05)}
+ $("typed").textContent=target?target.en.slice(0,target.n):""}
+function clearT(){if(target){target.n=0;target=null;$("typed").textContent=""}}
+
+/* Chống phá từ bằng cách khác: mỗi lần chỉ nhận ĐÚNG 1 ký tự thật từ người dùng */
+let lastKey=0,prevV="";
+function toast(m){const t=$("typed");t.textContent=m;setTimeout(()=>{if(state==="play")t.textContent=target?target.en.slice(0,target.n):""},1500)}
+function safePress(ch,ev){if(!ev.isTrusted||document.hidden)return;const n=performance.now();if(n-lastKey<40)return;lastKey=n;press(ch)}
+addEventListener("keydown",e=>{
+ if(!e.isTrusted)return;const k=e.key;
+ if(k==="Enter"||k==="Tab"){if(state==="play"){e.preventDefault();toast("Enter không bắn được – hãy gõ từng chữ cái")}return}
+ if(k==="Escape"||k==="Backspace"){if(state==="play"){e.preventDefault();clearT()}return}
+ if(k===" "||k==="Spacebar"){if(state==="play"||state==="pause"){e.preventDefault();if(!e.repeat)pause(state==="play")}return}
+ if(state!=="play")return;
+ if(k==="Process"){e.preventDefault();toast("Hãy tắt bộ gõ tiếng Việt (chuyển sang EN)");return}
+ if(e.isComposing||e.keyCode===229)return;
+ if(k.length===1&&!e.ctrlKey&&!e.metaKey&&!e.altKey){e.preventDefault();if(!e.repeat)safePress(k,e)}});
+/* Điện thoại / bộ gõ dự đoán: chỉ nhận khi ô nhập dài thêm đúng 1 ký tự; gợi ý từ, dán, tự điền đều bị bỏ qua */
+kb.addEventListener("input",e=>{const v=kb.value;
+ if(state==="play"&&v.length===prevV.length+1&&v.startsWith(prevV))safePress(v.slice(-1),e);
+ prevV=v;if(!e.isComposing&&v){kb.value="";prevV=""}});
+kb.addEventListener("compositionend",()=>{kb.value="";prevV=""});
+kb.addEventListener("paste",e=>e.preventDefault());kb.addEventListener("drop",e=>e.preventDefault());
+$("hud").addEventListener("click",()=>{if(state==="play")kb.focus()});
+$("stage").addEventListener("pointerdown",()=>{if(state==="play")kb.focus()});
+$("bPause").onclick=()=>pause(state==="play");
+$("bLobby").onclick=()=>{if(state==="play")pause(true)};
+document.addEventListener("visibilitychange",()=>{if(document.hidden)pause(true)});
+$("bHint").onclick=e=>{hint=!hint;e.target.textContent="Nghĩa: "+(hint?"Bật":"Tắt")};
+$("bSnd").onclick=e=>{snd=!snd;e.target.textContent=snd?"🔊":"🔇"};
+
+function rr(x,y,w,h,r){ctx.beginPath();ctx.roundRect?ctx.roundRect(x,y,w,h,r):ctx.rect(x,y,w,h)}
+function ship(){const sx=W/2,sy=H-34;let a=0;if(target)a=Math.atan2(target.x-sx,sy-target.y);
+ ctx.save();ctx.translate(sx,sy);ctx.rotate(Math.max(-.9,Math.min(.9,a)));
+ ctx.fillStyle="#4b8bff";ctx.beginPath();ctx.moveTo(0,-30);ctx.lineTo(16,14);ctx.lineTo(-16,14);ctx.closePath();ctx.fill();
+ ctx.fillStyle="#9cc2ff";ctx.beginPath();ctx.ellipse(0,-4,5,9,0,0,6.28);ctx.fill();
+ ctx.fillStyle="#ffd166";ctx.beginPath();ctx.moveTo(-7,14);ctx.lineTo(0,26+Math.random()*6);ctx.lineTo(7,14);ctx.fill();ctx.restore()}
+function draw(){
+ ctx.clearRect(0,0,W,H);const g=ctx.createLinearGradient(0,0,0,H);g.addColorStop(0,"#1a0f3a");g.addColorStop(1,"#3a1450");ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
+ ctx.fillStyle="#fff";for(const s of stars){ctx.globalAlpha=.35+s.r/3;ctx.fillRect(s.x,s.y,s.r,s.r)}ctx.globalAlpha=1;
+ const gl=ctx.createLinearGradient(0,H-26,0,H);gl.addColorStop(0,"rgba(255,60,90,0)");gl.addColorStop(1,"rgba(255,60,90,.55)");ctx.fillStyle=gl;ctx.fillRect(0,H-26,W,26);
+ ctx.fillStyle="#ff3c5a";ctx.fillRect(0,H-3,W,3);
+ ctx.save();if(shake>0)ctx.translate((Math.random()-.5)*8,(Math.random()-.5)*8);
+ ctxFont();ctx.textAlign="center";ctx.textBaseline="middle";const fh=parseInt(ctx.font.match(/\d+/)[0]);
+ for(const w of words){const bh=fh+14,x=w.x-w.w/2,y=w.y-bh/2,isT=w===target;
+  rr(x,y,w.w,bh,bh/2);ctx.fillStyle=`hsl(${w.hue},55%,22%)`;ctx.fill();ctx.lineWidth=isT?3:2;ctx.strokeStyle=isT?"#ffd166":`hsl(${w.hue},70%,55%)`;ctx.stroke();
+  const tw=ctx.measureText(w.en).width,sx=w.x-tw/2;ctx.textAlign="left";
+  const done=w.en.slice(0,w.n),rest=w.en.slice(w.n);ctx.fillStyle="#ffd166";ctx.fillText(done,sx,w.y+1);
+  ctx.fillStyle="#fff";ctx.fillText(rest,sx+ctx.measureText(done).width,w.y+1);ctx.textAlign="center";
+  if(hint){ctx.font="600 "+Math.round(fh*.55)+"px 'Trebuchet MS',sans-serif";ctx.fillStyle="#cdbfff";ctx.fillText(w.vi,w.x,y+bh+11);ctxFont()}}
+ ctx.restore();
+ for(const b of beams){ctx.globalAlpha=b.t/.15;ctx.strokeStyle="#7fe3ff";ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(W/2,H-60);ctx.lineTo(b.x,b.y);ctx.stroke();ctx.globalAlpha=1}
+ for(const p of parts){ctx.globalAlpha=Math.max(0,p.l/.7);ctx.fillStyle=`hsl(${p.h},90%,60%)`;ctx.fillRect(p.x,p.y,4,4)}ctx.globalAlpha=1;
+ ship();
+ if(bn.t>0){ctx.globalAlpha=Math.min(1,bn.t);ctx.fillStyle="#ffd166";ctx.font="800 "+Math.round(Math.min(48,W/12))+"px 'Trebuchet MS',sans-serif";ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillText(bn.s,W/2,H*.4);ctx.globalAlpha=1}
+ if(flashWrong>0){ctx.fillStyle=`rgba(255,60,90,${flashWrong})`;ctx.fillRect(0,0,W,H)}}
+let last=performance.now();
+function loop(t){const dt=Math.min(.05,(t-last)/1000);last=t;
+ for(const s of stars){if(state!=="pause"){s.y+=s.s*dt;if(s.y>H)s.y=0}}
+ if(state==="play"){
+  spawnT-=dt;if(spawnT<=0){spawn();spawnT=Math.max(1.0,(3.3-(ms/MAXMS)*2.1)/DIFF[diff][1])}
+  for(const w of words)w.y+=w.vy*dt;
+  for(const w of words.slice())if(w.y>H-30){words=words.filter(o=>o!==w);if(target===w){target=null;$("typed").textContent=""}lives--;combo=0;shake=.3;if(!missed.some(m=>m.en===w.en))missed.push(w);delete L[w.en];saveL();beep(90,.4,"sawtooth",.08,-40);setHud();if(lives<=0){end(false);break}}
+ }
+ for(const p of parts){p.x+=p.vx*dt;p.y+=p.vy*dt;p.l-=dt}parts=parts.filter(p=>p.l>0);
+ for(const b of beams)b.t-=dt;beams=beams.filter(b=>b.t>0);
+ shake=Math.max(0,shake-dt);bn.t-=dt;flashWrong=Math.max(0,flashWrong-dt);
+ if(W)draw();requestAnimationFrame(loop)}
+resize();setHud();menu();requestAnimationFrame(loop);
+</script>
+</body>
+</html>
+

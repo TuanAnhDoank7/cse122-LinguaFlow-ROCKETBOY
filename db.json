@@ -1,0 +1,177 @@
+{
+  "meta": {
+    "project": "LinguaFlow",
+    "curriculum": "CEFR (A1–C1) • Oxford 3000™ & Cambridge English",
+    "classCode": "LF-67TTNT1",
+    "updatedAt": "2026-12-19"
+  },
+  "users": [
+    {
+      "id": "u-sv1",
+      "name": "Đoàn Văn Tuấn Anh",
+      "email": "student@linguaflow.edu.vn",
+      "password": "123",
+      "role": "student",
+      "classCode": "LF-67TTNT1",
+      "level": "B1",
+      "stars": 216,
+      "weeklyStars": 51,
+      "streak": 12,
+      "streakShields": 2,
+      "status": "active",
+      "lastActive": "Hôm nay"
+    },
+    {
+      "id": "u-sv2",
+      "name": "Nguyễn Minh Thư",
+      "email": "minhthu@linguaflow.edu.vn",
+      "password": "123",
+      "role": "student",
+      "classCode": "LF-67TTNT1",
+      "level": "B2",
+      "stars": 284,
+      "weeklyStars": 62,
+      "streak": 19,
+      "streakShields": 3,
+      "status": "active",
+      "lastActive": "Hôm nay"
+    },
+    {
+      "id": "u-sv3",
+      "name": "Lê Hoàng Nam",
+      "email": "hoangnam@linguaflow.edu.vn",
+      "password": "123",
+      "role": "student",
+      "classCode": null,
+      "level": "B1",
+      "stars": 241,
+      "weeklyStars": 58,
+      "streak": 15,
+      "streakShields": 1,
+      "status": "active",
+      "lastActive": "Hôm qua"
+    },
+    {
+      "id": "u-gv1",
+      "name": "GV. Trần Thị Bích",
+      "email": "teacher@linguaflow.edu.vn",
+      "password": "123",
+      "role": "teacher",
+      "classCode": "LF-67TTNT1",
+      "level": "C2",
+      "stars": 0,
+      "weeklyStars": 0,
+      "streak": 18,
+      "status": "active",
+      "lastActive": "Hôm nay"
+    },
+    {
+      "id": "u-ad1",
+      "name": "Quản trị viên Hệ thống",
+      "email": "admin@linguaflow.edu.vn",
+      "password": "123",
+      "role": "admin",
+      "classCode": "ALL",
+      "level": "C2",
+      "stars": 0,
+      "weeklyStars": 0,
+      "streak": 0,
+      "status": "active",
+      "lastActive": "Hôm nay"
+    }
+  ],
+  "topics": [
+    { "id": "t1", "title": "Công việc & Phỏng vấn IT", "level": "B1", "source": "Oxford 3000™", "wordCount": 24, "progress": 88 },
+    { "id": "t2", "title": "Giao tiếp Sân bay & Du lịch", "level": "A2", "source": "Oxford 3000™", "wordCount": 20, "progress": 75 },
+    { "id": "t3", "title": "Thuyết trình Học thuật", "level": "B2", "source": "Cambridge English", "wordCount": 18, "progress": 52 },
+    { "id": "t4", "title": "Công nghệ & Trí tuệ nhân tạo", "level": "B2", "source": "Oxford 3000™", "wordCount": 22, "progress": 64 }
+  ],
+  "flashcards": [
+    { "id": "fc1", "topicId": "t1", "word": "accomplish", "ipa": "/əˈkʌmplɪʃ/", "pos": "verb", "meaning": "hoàn thành, đạt được mục tiêu", "example": "We accomplished the sprint goals ahead of schedule.", "level": "B1", "source": "Oxford 3000™" },
+    { "id": "fc2", "topicId": "t1", "word": "collaborate", "ipa": "/kəˈlæbəreɪt/", "pos": "verb", "meaning": "cộng tác, phối hợp nhóm", "example": "Frontend and backend teams collaborate daily.", "level": "B2", "source": "Oxford 3000™" },
+    { "id": "fc3", "topicId": "t1", "word": "architecture", "ipa": "/ˈɑːrkɪtektʃər/", "pos": "noun", "meaning": "kiến trúc hệ thống", "example": "I walked through the project architecture with confidence.", "level": "B2", "source": "Oxford 3000™" },
+    { "id": "fc4", "topicId": "t2", "word": "itinerary", "ipa": "/aɪˈtɪnəreri/", "pos": "noun", "meaning": "lịch trình chuyến đi", "example": "Please check your flight itinerary before boarding.", "level": "B1", "source": "Cambridge English" },
+    { "id": "fc5", "topicId": "t2", "word": "boarding pass", "ipa": "/ˈbɔːrdɪŋ pæs/", "pos": "noun", "meaning": "thẻ lên máy bay", "example": "May I see your passport and boarding pass, please?", "level": "A2", "source": "Oxford 3000™" }
+  ],
+  "listeningLessons": [
+    {
+      "id": "ls1",
+      "title": "Bài 3: Đoạn hội thoại ở Sân bay — Nghe nối âm",
+      "level": "B1",
+      "source": "Cambridge English Listening",
+      "duration": "02:15",
+      "transcript": [
+        { "time": "00:00", "speaker": "Staff", "en": "Good morning! May I see your passport and ticket, please?", "vi": "Chào buổi sáng! Tôi có thể xem hộ chiếu và vé của bạn được không?" },
+        { "time": "00:08", "speaker": "Traveler", "en": "Sure, here they are. Would it be possible to get a window seat?", "vi": "Chắc chắn rồi, đây ạ. Tôi có thể chọn ghế cạnh cửa sổ không?" },
+        { "time": "00:16", "speaker": "Staff", "en": "Let me check it out for you. Yes, seat 14A is available.", "vi": "Để tôi kiểm tra giúp bạn. Vâng, ghế 14A vẫn còn trống." },
+        { "time": "00:25", "speaker": "Traveler", "en": "That sounds great. Which gate does my flight depart from?", "vi": "Tuyệt quá. Chuyến bay của tôi khởi hành ở cổng nào vậy?" }
+      ],
+      "blanks": [
+        { "id": "b1", "before": "May I see your ", "answer": "passport", "after": " and ticket, please?" },
+        { "id": "b2", "before": "Would it be possible to get a ", "answer": "window", "after": " seat?" },
+        { "id": "b3", "before": "Which ", "answer": "gate", "after": " does my flight depart from?" }
+      ]
+    }
+  ],
+  "speakingPrompts": [
+    {
+      "id": "sp1",
+      "topic": "Phỏng vấn IT",
+      "level": "B1",
+      "sentence": "I walked through the project architecture with confidence.",
+      "words": [
+        { "w": "I", "ipa": "/aɪ/", "ok": true },
+        { "w": "walked", "ipa": "/wɔːkt/", "ok": true },
+        { "w": "through", "ipa": "/θruː/", "ok": false, "tip": "Lỗi âm /θ/: Đặt đầu lưỡi nhẹ giữa hai hàm răng rồi thổi luồng hơi." },
+        { "w": "the", "ipa": "/ðə/", "ok": true },
+        { "w": "project", "ipa": "/ˈprɒdʒekt/", "ok": true },
+        { "w": "architecture", "ipa": "/ˈɑːrkɪtektʃər/", "ok": true },
+        { "w": "with", "ipa": "/wɪð/", "ok": true },
+        { "w": "confidence.", "ipa": "/ˈkɒnfɪdəns/", "ok": true }
+      ]
+    },
+    {
+      "id": "sp2",
+      "topic": "Thuyết trình học thuật",
+      "level": "B2",
+      "sentence": "Our solution significantly improves student engagement.",
+      "words": [
+        { "w": "Our", "ipa": "/ˈaʊər/", "ok": true },
+        { "w": "solution", "ipa": "/səˈluːʃn/", "ok": true },
+        { "w": "significantly", "ipa": "/sɪɡˈnɪfɪkəntli/", "ok": false, "tip": "Nhấn trọng âm vào âm tiết thứ 2: sig-NI-fi-cantly." },
+        { "w": "improves", "ipa": "/ɪmˈpruːvz/", "ok": true },
+        { "w": "student", "ipa": "/ˈstjuːdnt/", "ok": true },
+        { "w": "engagement.", "ipa": "/ɪnˈɡeɪdʒmənt/", "ok": true }
+      ]
+    }
+  ],
+  "knowledgeBlindSpots": [
+    { "id": "bs1", "skill": "Nghe nối âm – Bài 3", "score": 42, "status": "weak", "detail": "Sai 7/12 câu nối âm phụ âm–nguyên âm trong Quiz gần nhất", "targetUrl": "student-listening.html", "cta": "Luyện Nghe + Transcript (3 phút)" },
+    { "id": "bs2", "skill": "Trọng âm 3 âm tiết (-tion / -sion)", "score": 48, "status": "weak", "detail": "Dễ nhầm trọng âm từ dài khi nói", "targetUrl": "student-speaking-ai.html", "cta": "Mở AI Speaking Coach" },
+    { "id": "bs3", "skill": "Thì Hiện tại hoàn thành (since / for)", "score": 58, "status": "improving", "detail": "Còn nhầm mốc thời gian và khoảng thời gian", "targetUrl": "student-quiz.html", "cta": "Làm Mini-Quiz 3 phút" },
+    { "id": "bs4", "skill": "Từ vựng Công việc (Oxford 3000 B1)", "score": 88, "status": "mastered", "detail": "142 / 160 từ đã thuộc vững", "targetUrl": "student-flashcard.html", "cta": "Ôn Flashcard & Word Shooter" }
+  ],
+  "chatbotInsights": [
+    { "id": "ci1", "priority": "high", "tag": "Kỹ năng Nghe • Bài 3", "title": "12 SV vướng phần Nghe nối âm (Bài 3)", "ratio": "46% cả lớp", "suggestion": "Nên đăng thêm audio tốc độ chậm 0.75x kèm bảng quy tắc nối âm phụ âm–nguyên âm.", "count": 12 },
+    { "id": "ci2", "priority": "medium", "tag": "Ngữ pháp B1", "title": "8 SV hay nhầm Thì Hiện tại hoàn thành & Quá khứ đơn", "ratio": "31% cả lớp", "suggestion": "Tạo Mini-Quiz 5 câu đối chiếu since/for và mốc thời gian xác định.", "count": 8 },
+    { "id": "ci3", "priority": "low", "tag": "Phát âm (IPA)", "title": "6 SV ngại phát âm âm /θ/ và /ð/ trước lớp", "ratio": "23% cả lớp", "suggestion": "Giao bài luyện tập riêng trên AI Speaking Coach (không chấm điểm công khai).", "count": 6 }
+  ],
+  "quizzes": [
+    {
+      "id": "q1",
+      "title": "Quiz Unit 3 — Từ vựng Oxford 3000 & Ngữ pháp B1",
+      "minSeconds": 15,
+      "questions": [
+        { "q": "I have lived in Hanoi ___ 2022.", "options": ["for", "since", "during", "from"], "answer": 1 },
+        { "q": "Which word means 'hoàn thành mục tiêu' (Oxford 3000 B1)?", "options": ["accomplish", "hesitate", "postpone", "abandon"], "answer": 0 },
+        { "q": "May I see your ___ and boarding pass, please?", "options": ["salary", "passport", "receipt", "agenda"], "answer": 1 },
+        { "q": "Choose the correct pronunciation stress for 'architecture':", "options": ["ar-CHI-tec-ture", "AR-chi-tec-ture", "ar-chi-TEC-ture", "ar-chi-tec-TURE"], "answer": 1 },
+        { "q": "She ___ her presentation before the meeting started.", "options": ["finishes", "has finished", "had finished", "finishing"], "answer": 2 }
+      ]
+    }
+  ],
+  "submissions": [
+    { "id": "sub1", "student": "Đoàn Văn Tuấn Anh", "classCode": "LF-67TTNT1", "type": "Speaking", "title": "Giới thiệu dự án Web CSE122 (90s)", "submittedAt": "19/12/2026 20:15", "status": "pending", "aiHint": "Phát âm rõ 88%, cần sửa âm /θ/ trong 'through'." },
+    { "id": "sub2", "student": "Nguyễn Minh Thư", "classCode": "LF-67TTNT1", "type": "Writing", "title": "Email xin thực tập Frontend (180 từ)", "submittedAt": "19/12/2026 19:40", "status": "graded", "score": 9.2, "aiHint": "Cấu trúc trang trọng chuẩn Cambridge B2." }
+  ]
+}

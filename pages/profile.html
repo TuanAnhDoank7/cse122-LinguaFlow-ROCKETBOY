@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Hồ sơ &amp; Cài đặt Hệ thống — LinguaFlow</title>
+  <title>Hồ sơ &amp; Mã Lớp Học — LinguaFlow</title>
   <link rel="stylesheet" href="../css/style.css" />
   <link rel="stylesheet" href="../css/motion.css" />
   <link rel="stylesheet" href="../css/responsive.css" />
@@ -13,32 +13,34 @@
     <aside class="sidebar" id="app-sidebar"></aside>
     <div class="main-area">
       <header class="topbar" id="app-topbar"></header>
-      <main class="page-content" style="max-width:980px;">
+      <main class="page-content" style="max-width:1020px;">
         <div class="grid-2">
           <section class="card" data-reveal>
-            <h1 class="card-title" style="font-size:20px;margin-bottom:14px;">👤 Hồ sơ Cá nhân</h1>
+            <div class="card-header">
+              <h1 class="card-title" style="font-size:20px;">👤 Hồ sơ &amp; Chế độ Lớp học</h1>
+              <span id="prof-mode-badge"></span>
+            </div>
             <form id="prof-form">
-              <div class="form-group"><label class="form-label">Họ và tên</label><input class="input" id="p-name" /></div>
+              <div class="form-group"><label class="form-label">Họ và tên</label><input class="input" id="p-name" required /></div>
               <div class="form-group"><label class="form-label">Email</label><input class="input" id="p-email" disabled /></div>
-              <div class="form-group"><label class="form-label">Mã lớp học (để trống nếu học tự do)</label><input class="input" id="p-class" /></div>
-              <button class="btn btn-primary" type="submit">Cập nhật hồ sơ</button>
+              <div class="form-group">
+                <label class="form-label">Mã lớp học từ Giảng viên (Để trống = Người học Tự do)</label>
+                <input class="input mono" id="p-class" placeholder="vd: LF-67TTNT1 (hoặc xóa trống để học Tự do)" />
+                <small style="color:var(--text-muted);font-size:12px;">• Nhập <strong>LF-67TTNT1</strong> để nhận bài tập riêng từ GV. Trần Thị Bích.<br/>• Để trống để học hoàn toàn trên <strong>Kho học liệu Công khai chuẩn CEFR</strong>.</small>
+              </div>
+              <div style="display:flex;gap:10px;flex-wrap:wrap;">
+                <button class="btn btn-primary" type="submit">Lưu Hồ sơ &amp; Mã lớp</button>
+                <button class="btn btn-secondary" type="button" id="btn-free-mode">🌐 Chuyển về Học Tự do</button>
+              </div>
             </form>
           </section>
 
           <section class="card" data-reveal data-reveal-delay="1">
-            <h2 class="card-title" style="margin-bottom:14px;">⚙️ Cài đặt &amp; Nhắc nhở Học tập</h2>
-            <div style="display:flex;justify-content:space-between;align-items:center;padding:12px 0;border-bottom:1px solid var(--border-subtle);">
+            <h2 class="card-title" style="margin-bottom:14px;">⚙️ Quyền lợi Học liệu Hiện tại</h2>
+            <div id="prof-access-summary" style="display:flex;flex-direction:column;gap:10px;margin-bottom:18px;"></div>
+            <div style="display:flex;justify-content:space-between;align-items:center;padding:12px 0;border-top:1px solid var(--border-subtle);">
               <div><strong>Giao diện Sáng / Tối</strong><div style="font-size:12.5px;color:var(--text-muted);">Đồng bộ trên toàn hệ thống</div></div>
               <button class="btn btn-secondary btn-sm" data-theme-toggle>Đổi giao diện</button>
-            </div>
-            <div style="display:flex;justify-content:space-between;align-items:center;padding:12px 0;border-bottom:1px solid var(--border-subtle);">
-              <div><strong>Nhắc học hằng ngày (20:00)</strong><div style="font-size:12.5px;color:var(--text-muted);">Giữ vững chuỗi Streak và Sao Nỗ Lực</div></div>
-              <input type="checkbox" id="rem-toggle" checked style="width:18px;height:18px;" />
-            </div>
-            <div style="margin-top:16px;">
-              <strong>🔔 Thông báo gần đây</strong>
-              <p style="font-size:13px;color:var(--text-muted);margin-top:8px;">• GV. Trần Thị Bích vừa đăng tài liệu bổ trợ Nghe nối âm Bài 3.</p>
-              <p style="font-size:13px;color:var(--text-muted);margin-top:4px;">• Bạn đang giữ vị trí Top 3 Sao Nỗ Lực tuần này!</p>
             </div>
           </section>
         </div>
@@ -49,24 +51,67 @@
   <script src="../js/config.js"></script>
   <script src="../js/app.js"></script>
   <script>
-    const session = LinguaFlowApp.getSession();
-    const role = session?.role || 'student';
-    const { store, user } = LinguaFlowApp.renderShell({ role, active: 'profile.html', pageTitle: 'Hồ sơ & Cài đặt' });
-    document.getElementById('p-name').value = user.name;
-    document.getElementById('p-email').value = user.email;
-    document.getElementById('p-class').value = user.classCode || '';
+    function renderProfile() {
+      const session = LinguaFlowApp.getSession();
+      const role = session?.role || 'student';
+      const { store, user } = LinguaFlowApp.renderShell({ role, active: 'profile.html', pageTitle: 'Hồ sơ & Mã lớp' });
+      document.getElementById('p-name').value = user.name;
+      document.getElementById('p-email').value = user.email;
+      document.getElementById('p-class').value = user.classCode || '';
+
+      const badge = document.getElementById('prof-mode-badge');
+      const sum = document.getElementById('prof-access-summary');
+      if (role !== 'student') {
+        badge.innerHTML = `<span class="badge badge-indigo">${role.toUpperCase()}</span>`;
+        sum.innerHTML = `<div class="task-item"><span>Tài khoản vận hành hệ thống (${user.classCode || 'ALL'})</span><span class="badge badge-green">Đầy đủ quyền</span></div>`;
+        document.getElementById('btn-free-mode').style.display = 'none';
+        return;
+      }
+
+      if (user.classCode) {
+        badge.innerHTML = `<span class="badge badge-indigo">🏫 SV Lớp ${user.classCode}</span>`;
+        sum.innerHTML = `
+          <div class="task-item done"><span>🌐 Kho Học liệu Công khai (CEFR A1–C1 • Oxford 3000™)</span><span class="badge badge-green">Đã mở</span></div>
+          <div class="task-item done"><span>🏫 Từ vựng, Audio &amp; Bài tập riêng Lớp ${user.classCode}</span><span class="badge badge-indigo">Đã mở</span></div>
+          <div class="task-item done"><span>✅ Giảng viên chấm bài Nói/Viết &amp; nhận Insight ẩn danh</span><span class="badge badge-teal">Đã kết nối</span></div>
+        `;
+      } else {
+        badge.innerHTML = `<span class="badge badge-green">🌐 Người học Tự do</span>`;
+        sum.innerHTML = `
+          <div class="task-item done"><span>🌐 Kho Học liệu Công khai (CEFR A1–C1 • Oxford 3000™)</span><span class="badge badge-green">Đã mở</span></div>
+          <div class="task-item done"><span>🤖 AI Chấm tự động bài Nói / Viết &amp; Game Word Shooter</span><span class="badge badge-teal">Đã mở</span></div>
+          <div class="task-item"><span>🏫 Bài tập riêng của Lớp Giảng viên</span><span class="badge badge-muted">Chưa nhập mã lớp</span></div>
+        `;
+      }
+    }
 
     document.getElementById('prof-form').addEventListener('submit', (e) => {
       e.preventDefault();
-      const target = store.users.find(u => u.id === user.id);
+      const store = LinguaFlowApp.getStore();
+      const session = LinguaFlowApp.getSession();
+      const target = store.users.find(u => u.id === (session?.id || 'u-sv1'));
       if (target) {
         target.name = document.getElementById('p-name').value.trim() || target.name;
-        target.classCode = document.getElementById('p-class').value.trim() || null;
         LinguaFlowApp.saveStore(store);
         LinguaFlowApp.setSession(target);
+      }
+      if (!session || session.role === 'student') {
+        const res = LinguaFlowApp.joinClassByCode(document.getElementById('p-class').value);
+        LinguaFlowApp.toast(res.message, res.ok ? 'gold' : 'error');
+      } else {
         LinguaFlowApp.toast('✅ Đã lưu thông tin hồ sơ!');
       }
+      renderProfile();
     });
+
+    document.getElementById('btn-free-mode').addEventListener('click', () => {
+      document.getElementById('p-class').value = '';
+      const res = LinguaFlowApp.joinClassByCode('');
+      LinguaFlowApp.toast(res.message);
+      renderProfile();
+    });
+
+    renderProfile();
   </script>
 </body>
 </html>

@@ -14,30 +14,34 @@
     <div class="main-area">
       <header class="topbar" id="app-topbar"></header>
       <main class="page-content">
-        <section class="card" data-reveal>
-          <div class="card-header">
-            <div>
-              <h1 class="card-title" style="font-size:20px;">👥 Quản lý Tài khoản Người dùng</h1>
-              <p class="card-sub">Tìm kiếm theo tên/email, lọc vai trò và khóa/mở khóa tài khoản</p>
+        <div class="bento-body">
+          <section class="card" data-reveal>
+            <div class="card-header" style="flex-wrap:wrap;">
+              <div>
+                <h1 class="card-title" style="font-size:20px;">👥 Quản lý Tài khoản (SV Lớp • Người học Tự do • GV • Admin)</h1>
+                <p class="card-sub">Phân tách rõ Sinh viên thuộc lớp Giảng viên và Người học Tự do sử dụng Kho Công khai</p>
+              </div>
+              <div style="display:flex;gap:10px;flex-wrap:wrap;">
+                <input class="input" id="u-search" placeholder="Tìm tên hoặc email..." style="width:210px;" />
+                <select class="select" id="u-role" style="width:190px;">
+                  <option value="all">Tất cả đối tượng</option>
+                  <option value="class-student">🏫 Sinh viên có lớp</option>
+                  <option value="free-student">🌐 Người học Tự do</option>
+                  <option value="teacher">Giảng viên</option>
+                  <option value="admin">Admin</option>
+                </select>
+              </div>
             </div>
-            <div style="display:flex;gap:10px;flex-wrap:wrap;">
-              <input class="input" id="u-search" placeholder="Tìm tên hoặc email..." style="width:220px;" />
-              <select class="select" id="u-role" style="width:150px;">
-                <option value="all">Tất cả vai trò</option>
-                <option value="student">Sinh viên</option>
-                <option value="teacher">Giảng viên</option>
-                <option value="admin">Admin</option>
-              </select>
-            </div>
-          </div>
 
-          <div class="table-wrap">
-            <table class="table">
-              <thead><tr><th>Họ tên</th><th>Email</th><th>Vai trò</th><th>Lớp / CEFR</th><th>Trạng thái</th><th>Thao tác</th></tr></thead>
-              <tbody id="u-body"></tbody>
-            </table>
-          </div>
-        </section>
+            <div class="table-wrap">
+              <table class="table">
+                <thead><tr><th>Họ tên</th><th>Email</th><th>Vai trò</th><th>Phân nhóm / Lớp</th><th>Trạng thái</th><th>Thao tác</th></tr></thead>
+                <tbody id="u-body"></tbody>
+              </table>
+            </div>
+          </section>
+          <aside class="right-panel" id="app-right-panel"></aside>
+        </div>
       </main>
     </div>
   </div>
@@ -52,17 +56,24 @@
     function renderUsers() {
       const store = LinguaFlowApp.getStore();
       const q = searchEl.value.trim().toLowerCase();
-      const role = roleEl.value;
-      const list = store.users.filter(u =>
-        (role === 'all' || u.role === role) &&
-        (!q || u.name.toLowerCase().includes(q) || u.email.toLowerCase().includes(q))
-      );
+      const filter = roleEl.value;
+      const list = store.users.filter(u => {
+        const matchRole =
+          filter === 'all' ||
+          (filter === 'class-student' && u.role === 'student' && Boolean(u.classCode)) ||
+          (filter === 'free-student' && u.role === 'student' && !u.classCode) ||
+          u.role === filter;
+        const matchQ = !q || u.name.toLowerCase().includes(q) || u.email.toLowerCase().includes(q);
+        return matchRole && matchQ;
+      });
       document.getElementById('u-body').innerHTML = list.map(u => `
         <tr>
           <td><strong>${u.name}</strong></td>
           <td class="mono" style="font-size:12.5px;">${u.email}</td>
           <td><span class="badge badge-indigo">${u.role}</span></td>
-          <td>${u.classCode || 'Tự do'} • ${u.level}</td>
+          <td>${u.role === 'student'
+            ? (u.classCode ? `<span class="badge badge-indigo">🏫 ${u.classCode}</span>` : '<span class="badge badge-green">🌐 Tự do (Public)</span>')
+            : `<span class="badge badge-muted">${u.classCode || 'Hệ thống'}</span>`} • ${u.level}</td>
           <td>${u.status === 'disabled' ? '<span class="badge badge-coral">Đã khóa</span>' : '<span class="badge badge-green">Hoạt động</span>'}</td>
           <td><button class="btn btn-secondary btn-sm btn-toggle-u" data-id="${u.id}">${u.status === 'disabled' ? 'Mở khóa' : 'Khóa'}</button></td>
         </tr>

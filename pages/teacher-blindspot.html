@@ -7,6 +7,88 @@
   <link rel="stylesheet" href="../css/style.css" />
   <link rel="stylesheet" href="../css/motion.css" />
   <link rel="stylesheet" href="../css/responsive.css" />
+  <style>
+    .bs-chart-shell {
+      background: var(--bg-surface-2);
+      border: 1px solid var(--border-subtle);
+      border-radius: 16px;
+      padding: 20px 18px 14px;
+      margin-bottom: 20px;
+    }
+    .bs-chart-legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-bottom: 16px;
+    }
+    .bs-legend-dot {
+      display: inline-block;
+      width: 10px;
+      height: 10px;
+      border-radius: 3px;
+      margin-right: 5px;
+      vertical-align: middle;
+    }
+    .bs-bar-plot {
+      display: grid;
+      grid-template-columns: repeat(6, minmax(84px, 1fr));
+      gap: 14px;
+      align-items: end;
+      height: 240px;
+      padding-top: 26px;
+      border-bottom: 1px solid var(--border-strong);
+      overflow-x: auto;
+    }
+    .bs-bar-col {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-end;
+      height: 100%;
+      gap: 6px;
+      cursor: pointer;
+    }
+    .bs-bar-track {
+      width: 100%;
+      max-width: 56px;
+      height: 170px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-end;
+    }
+    .bs-bar-val {
+      font-size: 13px;
+      font-weight: 800;
+      margin-bottom: 4px;
+    }
+    .bs-bar-fill {
+      width: 100%;
+      border-radius: 10px 10px 4px 4px;
+      transition: height 0.45s cubic-bezier(0.22, 1, 0.36, 1), transform 0.16s ease, filter 0.16s ease;
+      min-height: 14px;
+      position: relative;
+    }
+    .bs-bar-col:hover .bs-bar-fill {
+      transform: translateY(-3px);
+      filter: brightness(1.06);
+    }
+    .bs-bar-sub {
+      font-size: 11px;
+      color: var(--text-muted);
+      text-align: center;
+      line-height: 1.25;
+      min-height: 30px;
+      font-weight: 600;
+    }
+    .bs-bar-count {
+      font-size: 10.5px;
+      color: var(--text-muted);
+      font-weight: 700;
+    }
+  </style>
 </head>
 <body>
   <div class="app-shell">
@@ -15,36 +97,107 @@
       <header class="topbar" id="app-topbar"></header>
       <main class="page-content">
         <div class="bento-body">
-          <section class="card" data-reveal>
-            <div class="card-header">
-              <div>
-                <span class="badge badge-coral">🔥 Bản đồ Nhiệt Điểm mù • Lớp LF-67TTNT1</span>
-                <h1 class="card-title" style="font-size:22px;margin-top:8px;">Phân tích Lỗ hổng Kiến thức &amp; Bơm Mini-Test 3 phút</h1>
+          <div style="display:flex;flex-direction:column;gap:20px;">
+            <section class="card" data-reveal>
+              <div class="card-header">
+                <div>
+                  <span class="badge badge-coral" id="bs-class-badge">🔥 Bản đồ Điểm mù • Tất cả 2 lớp (87 SV)</span>
+                  <h1 class="card-title" style="font-size:21px;margin-top:8px;">Biểu đồ Cột Lỗ hổng Kiến thức &amp; Bơm Mini-Test 3 phút</h1>
+                  <p class="card-sub">Cột càng cao biểu thị tỷ lệ sinh viên đang yếu / hay sai ở mảng kiến thức đó càng lớn — sắp xếp từ yếu nhất đến tốt nhất.</p>
+                </div>
+                <a href="teacher-insight.html" class="btn btn-secondary btn-sm">Xem Insight Chatbot AI →</a>
               </div>
-              <a href="teacher-insight.html" class="btn btn-secondary btn-sm">Xem Insight Chatbot AI →</a>
-            </div>
-            <div class="grid-2">
-              <article class="card" style="background:var(--alert-coral-bg);border-color:rgba(244,63,94,.25);">
-                <span class="badge badge-coral">68% SV hay sai</span>
-                <h3 class="card-title" style="margin:10px 0 6px;">Câu điều kiện loại 3 (Ngữ pháp B1)</h3>
-                <p class="card-sub" style="margin-bottom:14px;">31/45 sinh viên nhầm cấu trúc `had + V3` và `would have + V3`.</p>
-                <button class="btn btn-primary btn-sm" onclick="LinguaFlowApp.toast('⚡ Đã bơm Mini-Test 3 phút tới 31 sinh viên!', 'gold')">⚡ Bơm Mini-Test 3 phút ngay</button>
-              </article>
-              <article class="card" style="background:var(--effort-gold-bg);border-color:rgba(245,158,11,.3);">
-                <span class="badge badge-gold">54% SV hay sai</span>
-                <h3 class="card-title" style="margin:10px 0 6px;">Phát âm âm đuôi /ed/ và /s/</h3>
-                <p class="card-sub" style="margin-bottom:14px;">19 sinh viên cần bài tập AI Speaking Coach chuyên biệt.</p>
-                <button class="btn btn-gold btn-sm" onclick="LinguaFlowApp.toast('🎙️ Đã giao bài luyện AI Speaking tới 19 sinh viên!', 'gold')">🎙️ Giao bài Speaking bổ trợ</button>
-              </article>
-            </div>
-          </section>
+
+              <!-- Vertical Bar Chart: Taller bar = weaker skill -->
+              <div class="bs-chart-shell">
+                <div class="bs-chart-legend">
+                  <span><i class="bs-legend-dot" style="background:#f43f5e;"></i>Báo động đỏ (≥ 60% SV yếu)</span>
+                  <span><i class="bs-legend-dot" style="background:#f59e0b;"></i>Cần ưu tiên (45–59% SV yếu)</span>
+                  <span><i class="bs-legend-dot" style="background:#4f46e5;"></i>Cần ôn tập (30–44% SV yếu)</span>
+                  <span><i class="bs-legend-dot" style="background:#0d9488;"></i>Ổn định (&lt; 30% SV yếu)</span>
+                </div>
+                <div class="bs-bar-plot" id="bs-bar-plot"></div>
+              </div>
+
+              <!-- Actionable Blindspot Cards -->
+              <div class="grid-2" id="bs-cards-grid"></div>
+            </section>
+          </div>
           <aside class="right-panel" id="app-right-panel"></aside>
         </div>
       </main>
     </div>
   </div>
+
   <script src="../js/config.js"></script>
   <script src="../js/app.js"></script>
-  <script>LinguaFlowApp.renderShell({ role: 'teacher', active: 'teacher-blindspot.html', pageTitle: 'Bản đồ Điểm mù Lớp' });</script>
+  <script>
+    LinguaFlowApp.renderShell({ role: 'teacher', active: 'teacher-blindspot.html', pageTitle: 'Bản đồ Điểm mù Lớp' });
+
+    function getBarStyle(pct) {
+      if (pct >= 60) return { color: '#f43f5e', bg: 'linear-gradient(180deg, #fb7185 0%, #e11d48 100%)', badge: 'badge-coral', cardBg: 'var(--alert-coral-bg)', cardBorder: 'rgba(244,63,94,.28)', btnCls: 'btn-primary' };
+      if (pct >= 45) return { color: '#d97706', bg: 'linear-gradient(180deg, #fbbf24 0%, #d97706 100%)', badge: 'badge-gold', cardBg: 'var(--effort-gold-bg)', cardBorder: 'rgba(245,158,11,.3)', btnCls: 'btn-gold' };
+      if (pct >= 30) return { color: '#4f46e5', bg: 'linear-gradient(180deg, #818cf8 0%, #4f46e5 100%)', badge: 'badge-indigo', cardBg: 'var(--quiz-indigo-bg)', cardBorder: 'rgba(79,70,229,.25)', btnCls: 'btn-secondary' };
+      return { color: '#0d9488', bg: 'linear-gradient(180deg, #2dd4bf 0%, #0d9488 100%)', badge: 'badge-teal', cardBg: 'var(--bg-surface-2)', cardBorder: 'var(--border-subtle)', btnCls: 'btn-secondary' };
+    }
+
+    function renderBlindSpots(data) {
+      document.getElementById('bs-class-badge').textContent = `🔥 Bản đồ Điểm mù • ${data.label}`;
+      const sorted = [...data.blindSpots].sort((a, b) => b.weakPct - a.weakPct);
+
+      // Render vertical columns (taller = weaker)
+      const plot = document.getElementById('bs-bar-plot');
+      plot.innerHTML = sorted.map(b => {
+        const st = getBarStyle(b.weakPct);
+        const hPct = Math.max(14, Math.min(100, b.weakPct));
+        return `
+          <div class="bs-bar-col" data-focus-bs="${b.id}" title="${b.topic}: ${b.weakPct}% (${b.weakCount}/${b.total} SV yếu)">
+            <div class="bs-bar-track">
+              <div class="bs-bar-val" style="color:${st.color};">${b.weakPct}%</div>
+              <div class="bs-bar-fill" style="height:${hPct}%;background:${st.bg};"></div>
+            </div>
+            <div class="bs-bar-count">${b.weakCount}/${b.total} SV</div>
+            <div class="bs-bar-sub">${b.shortTopic}</div>
+          </div>
+        `;
+      }).join('');
+
+      // Render detailed action cards
+      const grid = document.getElementById('bs-cards-grid');
+      grid.innerHTML = sorted.map(b => {
+        const st = getBarStyle(b.weakPct);
+        return `
+          <article class="card" id="card-${b.id}" style="background:${st.cardBg};border-color:${st.cardBorder};padding:18px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+              <span class="badge ${st.badge}">${b.weakPct}% SV hay sai</span>
+              <span class="badge badge-muted">${b.category}</span>
+            </div>
+            <h3 class="card-title" style="margin:10px 0 6px;font-size:16px;">${b.topic}</h3>
+            <p class="card-sub" style="margin-bottom:14px;color:var(--text-secondary);">${b.detail}</p>
+            <button type="button" class="btn ${st.btnCls} btn-sm" data-toast-msg="${b.toastMsg.replace(/"/g, '&quot;')}">${b.cta}</button>
+          </article>
+        `;
+      }).join('');
+
+      plot.querySelectorAll('[data-focus-bs]').forEach(col => {
+        col.addEventListener('click', () => {
+          const target = document.getElementById('card-' + col.dataset.focusBs);
+          if (target) {
+            target.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            target.style.boxShadow = '0 0 0 3px var(--brand-teal)';
+            setTimeout(() => { target.style.boxShadow = ''; }, 1400);
+          }
+        });
+      });
+
+      grid.querySelectorAll('[data-toast-msg]').forEach(btn => {
+        btn.addEventListener('click', () => LinguaFlowApp.toast(btn.dataset.toastMsg, 'gold'));
+      });
+    }
+
+    const initialData = LinguaFlowApp.TEACHER_CLASSES[LinguaFlowApp.getSelectedTeacherClass()];
+    renderBlindSpots(initialData);
+    window.addEventListener('lf:teacher-class-change', (e) => renderBlindSpots(e.detail.data));
+  </script>
 </body>
 </html>

@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Quản lý Ngân hàng Từ vựng — LinguaFlow</title>
+  <title>Quản lý Bài học &amp; Học liệu (CRUD) — LinguaFlow</title>
   <link rel="stylesheet" href="../css/style.css" />
   <link rel="stylesheet" href="../css/motion.css" />
   <link rel="stylesheet" href="../css/responsive.css" />
@@ -18,29 +18,67 @@
           <section class="card" data-reveal>
             <div class="card-header">
               <div>
-                <h1 class="card-title" style="font-size:20px;">📚 Ngân hàng Từ vựng Oxford 3000™</h1>
-                <p class="card-sub">Đồng bộ tự động sang trang Flashcard của Sinh viên</p>
+                <h1 class="card-title" style="font-size:20px;">📚 Quản lý Bài học 4 Kỹ năng (CRUD)</h1>
+                <p class="card-sub">Thêm / Sửa / Xóa trực tiếp vào <code>lessons</code> qua LinguaFlowAPI (REST + localStorage Fallback).</p>
               </div>
-              <span class="badge badge-teal" id="vc-count">5 từ</span>
+              <span class="badge badge-teal" id="ls-count">0 bài học</span>
             </div>
-            <div class="table-wrap">
+            <div class="table-wrap" style="overflow-x:auto;">
               <table class="table">
-                <thead><tr><th>Từ tiếng Anh</th><th>IPA</th><th>Nghĩa tiếng Việt</th><th>Cấp độ</th><th>Thao tác</th></tr></thead>
-                <tbody id="vc-body"></tbody>
+                <thead>
+                  <tr>
+                    <th>Tên bài học &amp; Mô tả</th>
+                    <th>Kỹ năng</th>
+                    <th>CEFR</th>
+                    <th>Thời lượng</th>
+                    <th>Thao tác</th>
+                  </tr>
+                </thead>
+                <tbody id="ls-body"></tbody>
               </table>
             </div>
           </section>
 
           <aside class="card" data-reveal data-reveal-delay="1">
-            <h2 class="card-title" style="margin-bottom:14px;">+ Thêm từ vựng mới</h2>
-            <form id="vc-form">
-              <div class="form-group"><label class="form-label">Từ vựng</label><input class="input" id="w-word" required placeholder="vd: resilience" /></div>
-              <div class="form-group"><label class="form-label">Phiên âm IPA</label><input class="input mono" id="w-ipa" required placeholder="/rɪˈzɪliəns/" /></div>
-              <div class="form-group"><label class="form-label">Nghĩa tiếng Việt</label><input class="input" id="w-mean" required placeholder="khả năng phục hồi, bền bỉ" /></div>
-              <div class="form-group"><label class="form-label">Cấp độ CEFR</label>
-                <select class="select" id="w-lvl"><option>A1</option><option>A2</option><option selected>B1</option><option>B2</option><option>C1</option></select>
+            <h2 class="card-title" style="margin-bottom:14px;">📝 Thêm / Sửa bài học</h2>
+            <form id="ls-form">
+              <input type="hidden" id="ls-edit-id" />
+              <div class="form-group">
+                <label class="form-label" for="ls-title">Tên bài học</label>
+                <input class="input" id="ls-title" required placeholder="VD: Luyện nghe nối âm Unit 4" />
               </div>
-              <button class="btn btn-primary" style="width:100%;" type="submit">Lưu vào Ngân hàng</button>
+              <div class="grid-2">
+                <div class="form-group">
+                  <label class="form-label" for="ls-skill">Kỹ năng</label>
+                  <select class="select" id="ls-skill">
+                    <option>Listening</option>
+                    <option>Reading</option>
+                    <option>Writing</option>
+                    <option>Speaking</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="ls-level">Cấp độ CEFR</label>
+                  <select class="select" id="ls-level">
+                    <option>A1-A2</option>
+                    <option selected>B1</option>
+                    <option>B2</option>
+                    <option>C1</option>
+                  </select>
+                </div>
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="ls-dur">Thời lượng (phút)</label>
+                <input class="input" id="ls-dur" type="number" min="5" max="90" value="15" />
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="ls-desc">Mô tả ngắn</label>
+                <textarea class="textarea" id="ls-desc" rows="3" required placeholder="Mục tiêu và nội dung chính của bài học..."></textarea>
+              </div>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                <button class="btn btn-primary" style="flex:1;" type="submit">+ Thêm bài học mới</button>
+                <button class="btn btn-secondary" id="ls-cancel" type="button" style="display:none;">Hủy</button>
+              </div>
             </form>
           </aside>
         </div>
@@ -50,49 +88,26 @@
 
   <script src="../js/config.js"></script>
   <script src="../js/app.js"></script>
+  <script src="../js/db-fallback.js"></script>
+  <script src="../js/api.js"></script>
+  <script src="../js/main.js"></script>
+  <script src="../js/modules/teacher.js"></script>
   <script>
-    LinguaFlowApp.renderShell({ role: 'teacher', active: 'teacher-vocab.html', pageTitle: 'Quản lý Từ vựng & Bài nghe' });
-    function renderVocab() {
-      const store = LinguaFlowApp.getStore();
-      document.getElementById('vc-count').textContent = store.flashcards.length + ' từ';
-      document.getElementById('vc-body').innerHTML = store.flashcards.map(c => `
-        <tr>
-          <td><strong>${c.word}</strong></td>
-          <td class="mono">${c.ipa}</td>
-          <td>${c.meaning}</td>
-          <td><span class="badge badge-indigo">${c.level}</span></td>
-          <td><button class="btn btn-danger btn-sm btn-del" data-id="${c.id}">Xóa</button></td>
-        </tr>
-      `).join('');
-    }
-    document.getElementById('vc-form').addEventListener('submit', (e) => {
-      e.preventDefault();
-      const store = LinguaFlowApp.getStore();
-      store.flashcards.unshift({
-        id: 'fc-' + Date.now(), topicId: 't1',
-        word: document.getElementById('w-word').value.trim(),
-        ipa: document.getElementById('w-ipa').value.trim(),
-        pos: 'vocab',
-        meaning: document.getElementById('w-mean').value.trim(),
-        example: 'Added by Teacher for class LF-67TTNT1.',
-        level: document.getElementById('w-lvl').value,
-        source: 'Oxford 3000™'
+    LinguaFlowApp.renderShell({ role: 'teacher', active: 'teacher-vocab.html', pageTitle: 'Quản lý Bài học & Học liệu' });
+    LinguaFlowMain.boot({ role: 'teacher' }).then(() => {
+      LinguaFlowTeacher.mountLessonCrud({
+        tbodyEl: document.getElementById('ls-body'),
+        countEl: document.getElementById('ls-count'),
+        formEl: document.getElementById('ls-form'),
+        editIdEl: document.getElementById('ls-edit-id'),
+        titleEl: document.getElementById('ls-title'),
+        skillEl: document.getElementById('ls-skill'),
+        levelEl: document.getElementById('ls-level'),
+        durationEl: document.getElementById('ls-dur'),
+        descEl: document.getElementById('ls-desc'),
+        cancelBtnEl: document.getElementById('ls-cancel')
       });
-      LinguaFlowApp.saveStore(store);
-      e.target.reset();
-      renderVocab();
-      LinguaFlowApp.toast('✅ Đã thêm từ vựng mới vào hệ thống!');
     });
-    document.getElementById('vc-body').addEventListener('click', (e) => {
-      const btn = e.target.closest('.btn-del');
-      if (!btn) return;
-      const store = LinguaFlowApp.getStore();
-      store.flashcards = store.flashcards.filter(c => c.id !== btn.dataset.id);
-      LinguaFlowApp.saveStore(store);
-      renderVocab();
-      LinguaFlowApp.toast('Đã xóa từ vựng khỏi ngân hàng.');
-    });
-    renderVocab();
   </script>
 </body>
 </html>

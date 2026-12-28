@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Flashcard Oxford 3000™ — LinguaFlow</title>
+  <title>Flashcard &amp; Trò chơi Từ vựng Mở CEFR — LinguaFlow</title>
   <link rel="stylesheet" href="../css/style.css" />
   <link rel="stylesheet" href="../css/motion.css" />
   <link rel="stylesheet" href="../css/responsive.css" />
@@ -13,98 +13,251 @@
     <aside class="sidebar" id="app-sidebar"></aside>
     <div class="main-area">
       <header class="topbar" id="app-topbar"></header>
-      <main class="page-content" style="max-width:960px;">
-        <section class="card" data-reveal>
-          <div class="card-header">
+      <main class="page-content">
+        <!-- Top Unified Control Strip (stays visible across Flashcard & both embedded games) -->
+        <section class="card" style="padding:16px 18px;margin-bottom:18px;" data-reveal>
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;">
             <div>
-              <h1 class="card-title" style="font-size:22px;">🃏 Flashcard Từ vựng Chuẩn Oxford 3000™</h1>
-              <p class="card-sub">Chọn chế độ lật thẻ 3D hoặc chuyển sang Game bắn từ vựng Word Shooter</p>
-            </div>
-            <a href="student-word-shooter.html" class="btn btn-gold btn-sm">🚀 Mở Game Word Shooter</a>
-          </div>
-
-          <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px;flex-wrap:wrap;">
-            <span class="badge badge-teal">Thẻ <span id="fc-idx">1</span> / <span id="fc-total">5</span> • Đã thuộc: <span id="fc-known">0</span></span>
-            <span class="badge badge-muted" id="fc-source">Oxford 3000™ • B1</span>
-          </div>
-
-          <div class="progress" style="margin-bottom:20px;"><div class="progress-bar" id="fc-bar" style="width:20%;"></div></div>
-
-          <div class="flashcard-scene">
-            <div class="flashcard-3d" id="fc-card" tabindex="0" role="button" aria-label="Lật thẻ Flashcard">
-              <div class="flashcard-face" style="background:var(--bg-surface-2);border:1px solid var(--border-subtle);">
-                <span class="badge badge-indigo" id="fc-pos">verb</span>
-                <h2 id="fc-word" style="font-size:38px;margin:14px 0 6px;">accomplish</h2>
-                <div class="mono" id="fc-ipa" style="color:var(--text-muted);font-size:16px;">/əˈkʌmplɪʃ/</div>
-                <small style="margin-top:20px;color:var(--text-muted);">Bấm vào thẻ để lật xem nghĩa tiếng Việt &amp; câu ví dụ</small>
+              <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:6px;">
+                <span class="badge badge-green">🌐 Kho Từ vựng Mở 100% — Không giới hạn tài khoản</span>
+                <span class="badge badge-teal" id="ov-count-badge">Đang tải 3,098 từ CEFR...</span>
               </div>
-              <div class="flashcard-face flashcard-back" style="background:var(--flow-gradient);color:#fff;">
-                <span class="badge" style="background:rgba(255,255,255,.2);color:#fff;">Nghĩa tiếng Việt</span>
-                <h2 id="fc-meaning" style="font-size:28px;margin:14px 0 10px;">hoàn thành, đạt được mục tiêu</h2>
-                <p id="fc-example" style="opacity:.92;max-width:520px;">"We accomplished the sprint goals ahead of schedule."</p>
-              </div>
+              <h1 class="card-title" style="font-size:21px;">🃏 Flashcard &amp; 2 Trò chơi Từ vựng CEFR (A1–C1)</h1>
+            </div>
+
+            <div class="hub-tabs" role="tablist" aria-label="Chế độ học từ vựng" id="mode-tabs">
+              <button type="button" class="hub-tab active" data-mode="flashcard" role="tab">🃏 Flashcard 3D</button>
+              <button type="button" class="hub-tab" data-mode="match" role="tab">🧩 Game Word Match</button>
+              <button type="button" class="hub-tab" data-mode="shooter" role="tab">🚀 Game Word Shooter</button>
             </div>
           </div>
 
-          <div style="display:flex;justify-content:space-between;gap:10px;margin-top:20px;flex-wrap:wrap;">
-            <div style="display:flex;gap:8px;">
-              <button class="btn btn-secondary" id="fc-prev">← Trước</button>
-              <button class="btn btn-secondary" id="fc-speak">🔊 Nghe phát âm</button>
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:14px;padding-top:12px;border-top:1px solid var(--border-subtle);flex-wrap:wrap;">
+            <div class="cefr-pills" id="cefr-pills" aria-label="Chọn cấp độ CEFR">
+              <strong style="font-size:13px;color:var(--text-secondary);margin-right:4px;">Cấp độ CEFR:</strong>
+              <button type="button" class="cefr-pill" data-lvl="ALL">Tất cả (A1–C1)</button>
+              <button type="button" class="cefr-pill active" data-lvl="A1">A1</button>
+              <button type="button" class="cefr-pill" data-lvl="A2">A2</button>
+              <button type="button" class="cefr-pill" data-lvl="B1">B1</button>
+              <button type="button" class="cefr-pill" data-lvl="B2">B2</button>
+              <button type="button" class="cefr-pill" data-lvl="C1">C1</button>
             </div>
-            <div style="display:flex;gap:8px;">
-              <button class="btn btn-primary" id="fc-mark">✅ Đánh dấu đã thuộc</button>
-              <button class="btn btn-secondary" id="fc-next">Tiếp →</button>
+            <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;" id="fc-search-wrap">
+              <input class="input" id="fc-search" placeholder="Tìm nhanh từ hoặc nghĩa..." style="width:210px;padding:7px 12px;font-size:13px;" />
+              <button type="button" class="btn btn-secondary btn-sm" id="fc-shuffle">🔀 Trộn thẻ</button>
             </div>
           </div>
         </section>
+
+        <!-- VIEW 1: FLASHCARD 3D (Default) -->
+        <div class="bento-body" id="view-flashcard">
+          <section class="card" data-reveal>
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px;flex-wrap:wrap;">
+              <span class="badge badge-teal">Thẻ <span id="fc-idx">1</span> / <span id="fc-total">0</span> • Đã thuộc: <span id="fc-known">0</span></span>
+              <span class="badge badge-muted" id="fc-lvl-info">CEFR A1 • Oxford 3000™</span>
+            </div>
+
+            <div class="progress" style="margin-bottom:18px;"><div class="progress-bar" id="fc-bar" style="width:1%;"></div></div>
+
+            <div id="fc-empty" class="state-empty" style="display:none;margin-bottom:16px;">
+              <strong>Không tìm thấy từ vựng khớp bộ lọc</strong>
+              <p style="margin-top:6px;font-size:13.5px;">Hãy xóa từ khóa tìm kiếm hoặc chọn cấp độ CEFR khác.</p>
+            </div>
+
+            <div class="flashcard-scene" id="fc-scene">
+              <div class="flashcard-3d" id="fc-card" tabindex="0" role="button" aria-label="Lật thẻ Flashcard">
+                <div class="flashcard-face" style="background:var(--bg-surface-2);border:1px solid var(--border-subtle);">
+                  <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:center;">
+                    <span class="badge badge-indigo" id="fc-pos">n</span>
+                    <span class="badge badge-green" id="fc-level-badge">CEFR A1</span>
+                  </div>
+                  <h2 id="fc-word" style="font-size:40px;margin:14px 0 6px;">...</h2>
+                  <div class="mono" id="fc-ipa" style="color:var(--text-muted);font-size:16px;">/.../</div>
+                  <small style="margin-top:20px;color:var(--text-muted);">Bấm vào thẻ để lật xem nghĩa tiếng Việt</small>
+                </div>
+                <div class="flashcard-face flashcard-back" style="background:var(--flow-gradient);color:#fff;">
+                  <span class="badge" id="fc-source" style="background:rgba(255,255,255,.22);color:#fff;">Kho Mở CEFR • Oxford 3000™</span>
+                  <h2 id="fc-meaning" style="font-size:28px;margin:16px 0 10px;">...</h2>
+                  <p id="fc-sub-word" style="opacity:.9;font-size:14.5px;"></p>
+                </div>
+              </div>
+            </div>
+
+            <div style="display:flex;justify-content:space-between;gap:10px;margin-top:20px;flex-wrap:wrap;" id="fc-controls">
+              <div style="display:flex;gap:8px;">
+                <button class="btn btn-secondary" id="fc-prev">← Trước</button>
+                <button class="btn btn-secondary" id="fc-speak">🔊 Nghe phát âm</button>
+              </div>
+              <div style="display:flex;gap:8px;">
+                <button class="btn btn-primary" id="fc-mark">✅ Đánh dấu đã thuộc</button>
+                <button class="btn btn-secondary" id="fc-next">Tiếp →</button>
+              </div>
+            </div>
+          </section>
+          <aside class="right-panel" id="app-right-panel"></aside>
+        </div>
+
+        <!-- VIEW 2: EMBEDDED GAME CONTAINER (Exact red-frame region inside page-content) -->
+        <section class="embed-game-box" id="view-game" style="display:none;"></section>
       </main>
     </div>
   </div>
 
   <script src="../js/config.js"></script>
   <script src="../js/app.js"></script>
+  <script src="../assets/data/openVocabulary.js"></script>
+  <script src="../js/vocab-games.js"></script>
   <script>
-    const { store } = LinguaFlowApp.renderShell({ role: 'student', active: 'student-flashcard.html', pageTitle: 'Flashcard Oxford 3000™' });
-    const cards = store.flashcards;
-    const known = new Set();
-    let idx = 0;
-    const startTime = Date.now();
-    const cardEl = document.getElementById('fc-card');
+    const { user } = LinguaFlowApp.renderShell({ role: 'student', active: 'student-flashcard.html', pageTitle: 'Flashcard & Game CEFR' });
 
-    function render() {
-      const c = cards[idx];
-      cardEl.classList.remove('flipped');
-      document.getElementById('fc-idx').textContent = idx + 1;
-      document.getElementById('fc-total').textContent = cards.length;
-      document.getElementById('fc-known').textContent = known.size;
-      document.getElementById('fc-source').textContent = `${c.source} • ${c.level}`;
-      document.getElementById('fc-pos').textContent = c.pos;
-      document.getElementById('fc-word').textContent = c.word;
-      document.getElementById('fc-ipa').textContent = c.ipa;
-      document.getElementById('fc-meaning').textContent = c.meaning;
-      document.getElementById('fc-example').textContent = '"' + c.example + '"';
-      document.getElementById('fc-bar').style.width = (((idx + 1) / cards.length) * 100) + '%';
+    let allVocab = [];
+    let filtered = [];
+    let currentLevel = 'A1';
+    let currentMode = new URLSearchParams(location.search).get('mode') || 'flashcard';
+    if (!['flashcard', 'match', 'shooter'].includes(currentMode)) currentMode = 'flashcard';
+
+    let idx = 0;
+    const known = new Set();
+    const startedAt = Date.now();
+    let unmountGame = null;
+
+    const cardEl = document.getElementById('fc-card');
+    const viewFc = document.getElementById('view-flashcard');
+    const viewGame = document.getElementById('view-game');
+    const searchInput = document.getElementById('fc-search');
+
+    function getLevelWords() {
+      const q = searchInput.value.trim().toLowerCase();
+      return allVocab.filter(item => {
+        if (currentLevel !== 'ALL' && item.level !== currentLevel) return false;
+        if (q && !(item.word.toLowerCase().includes(q) || (item.meaningVi || '').toLowerCase().includes(q))) return false;
+        return true;
+      });
     }
 
-    cardEl.addEventListener('click', () => cardEl.classList.toggle('flipped'));
-    document.getElementById('fc-speak').addEventListener('click', () => LinguaFlowApp.speak(cards[idx].word));
-    document.getElementById('fc-prev').addEventListener('click', () => { idx = (idx - 1 + cards.length) % cards.length; render(); });
-    document.getElementById('fc-next').addEventListener('click', () => { idx = (idx + 1) % cards.length; render(); });
-    document.getElementById('fc-mark').addEventListener('click', () => {
-      known.add(cards[idx].id);
-      if (known.size === cards.length) {
-        const elapsed = Math.round((Date.now() - startTime) / 1000);
-        const res = LinguaFlowApp.awardEffortStars('flashcard_ox3000', 100, elapsed, 5);
-        LinguaFlowApp.toast(res.awarded > 0 ? `⭐ +${res.awarded} Sao Nỗ Lực! ${res.reason}` : res.reason, res.awarded > 0 ? 'gold' : 'teal');
-        const stEl = document.getElementById('topbar-stars');
-        if (stEl) stEl.textContent = LinguaFlowApp.getStore().users[0].stars;
-      } else {
-        LinguaFlowApp.toast(`Đã ghi nhớ "${cards[idx].word}" (${known.size}/${cards.length})`);
+    function renderFlashcard() {
+      const emptyEl = document.getElementById('fc-empty');
+      const sceneEl = document.getElementById('fc-scene');
+      const ctrlEl = document.getElementById('fc-controls');
+      if (!filtered.length) {
+        emptyEl.style.display = 'block';
+        sceneEl.style.display = 'none';
+        ctrlEl.style.display = 'none';
+        document.getElementById('fc-idx').textContent = 0;
+        document.getElementById('fc-total').textContent = 0;
+        return;
       }
-      idx = (idx + 1) % cards.length;
-      render();
+      emptyEl.style.display = 'none';
+      sceneEl.style.display = 'block';
+      ctrlEl.style.display = 'flex';
+      if (idx >= filtered.length) idx = 0;
+      const c = filtered[idx];
+      cardEl.classList.remove('flipped');
+      document.getElementById('fc-idx').textContent = idx + 1;
+      document.getElementById('fc-total').textContent = filtered.length;
+      document.getElementById('fc-known').textContent = known.size;
+      document.getElementById('fc-lvl-info').textContent = `CEFR ${c.level} • Kho từ mở Oxford 3000™`;
+      document.getElementById('fc-level-badge').textContent = `CEFR ${c.level}`;
+      document.getElementById('fc-pos').textContent = c.partOfSpeech || 'n';
+      document.getElementById('fc-word').textContent = c.word;
+      document.getElementById('fc-ipa').textContent = c.phonetic || '';
+      document.getElementById('fc-meaning').textContent = c.meaningVi;
+      document.getElementById('fc-sub-word').textContent = `${c.word} (${c.partOfSpeech || 'n'}) ${c.phonetic || ''}`;
+      document.getElementById('fc-bar').style.width = (((idx + 1) / filtered.length) * 100) + '%';
+    }
+
+    function renderCurrentMode() {
+      if (unmountGame) { unmountGame(); unmountGame = null; }
+      document.querySelectorAll('#mode-tabs .hub-tab').forEach(b => b.classList.toggle('active', b.dataset.mode === currentMode));
+      document.getElementById('fc-search-wrap').style.display = currentMode === 'flashcard' ? 'flex' : 'none';
+
+      if (currentMode === 'flashcard') {
+        viewGame.style.display = 'none';
+        viewGame.innerHTML = '';
+        viewFc.style.display = 'grid';
+        renderFlashcard();
+      } else {
+        viewFc.style.display = 'none';
+        viewGame.style.display = 'block';
+        const pool = currentLevel === 'ALL' ? allVocab : allVocab.filter(v => v.level === currentLevel);
+        const label = currentLevel === 'ALL' ? 'CEFR A1–C1' : `CEFR ${currentLevel}`;
+        const onFinish = (stats) => {
+          const pct = stats.accuracy || Math.min(100, (stats.cleared || 0) * 10);
+          const res = LinguaFlowApp.awardEffortStars(`game_${stats.game}_${currentLevel}`, Math.max(60, pct), 15, 5);
+          if (res.awarded > 0) {
+            LinguaFlowApp.toast(`⭐ +${res.awarded} Sao Nỗ Lực từ ${stats.game === 'word_match' ? 'Word Match' : 'Word Shooter'}!`, 'gold');
+            const stEl = document.getElementById('topbar-stars');
+            if (stEl) stEl.textContent = LinguaFlowApp.getActiveUser('student').stars;
+          }
+        };
+        if (currentMode === 'match') {
+          unmountGame = LinguaFlowVocabGames.mountWordMatch(viewGame, pool, label, onFinish);
+        } else {
+          unmountGame = LinguaFlowVocabGames.mountWordShooter(viewGame, pool, label, onFinish);
+        }
+      }
+    }
+
+    document.getElementById('mode-tabs').addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-mode]');
+      if (!btn) return;
+      currentMode = btn.dataset.mode;
+      renderCurrentMode();
     });
-    render();
+
+    document.getElementById('cefr-pills').addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-lvl]');
+      if (!btn) return;
+      currentLevel = btn.dataset.lvl;
+      document.querySelectorAll('#cefr-pills .cefr-pill').forEach(b => b.classList.toggle('active', b === btn));
+      filtered = getLevelWords();
+      idx = 0;
+      renderCurrentMode();
+    });
+
+    searchInput.addEventListener('input', () => {
+      filtered = getLevelWords();
+      idx = 0;
+      renderFlashcard();
+    });
+
+    document.getElementById('fc-shuffle').addEventListener('click', () => {
+      for (let i = filtered.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [filtered[i], filtered[j]] = [filtered[j], filtered[i]];
+      }
+      idx = 0;
+      renderFlashcard();
+      LinguaFlowApp.toast('🔀 Đã trộn ngẫu nhiên bộ thẻ!');
+    });
+
+    cardEl.addEventListener('click', () => cardEl.classList.toggle('flipped'));
+    cardEl.addEventListener('keydown', (e) => { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); cardEl.classList.toggle('flipped'); } });
+    document.getElementById('fc-speak').addEventListener('click', () => filtered[idx] && LinguaFlowApp.speak(filtered[idx].word));
+    document.getElementById('fc-prev').addEventListener('click', () => { if (!filtered.length) return; idx = (idx - 1 + filtered.length) % filtered.length; renderFlashcard(); });
+    document.getElementById('fc-next').addEventListener('click', () => { if (!filtered.length) return; idx = (idx + 1) % filtered.length; renderFlashcard(); });
+    document.getElementById('fc-mark').addEventListener('click', () => {
+      if (!filtered.length) return;
+      known.add(filtered[idx].id);
+      if (known.size % 10 === 0) {
+        const elapsed = Math.round((Date.now() - startedAt) / 1000);
+        const res = LinguaFlowApp.awardEffortStars(`flashcard_${currentLevel}_${known.size}`, 100, elapsed, 5);
+        LinguaFlowApp.toast(res.awarded > 0 ? `⭐ +${res.awarded} Sao Nỗ Lực! Đã thuộc ${known.size} từ!` : `Đã thuộc ${known.size} từ!`, 'gold');
+        const stEl = document.getElementById('topbar-stars');
+        if (stEl) stEl.textContent = LinguaFlowApp.getActiveUser('student').stars;
+      } else {
+        LinguaFlowApp.toast(`Đã đánh dấu thuộc "${filtered[idx].word}" (${known.size} từ)`);
+      }
+      idx = (idx + 1) % filtered.length;
+      renderFlashcard();
+    });
+
+    LinguaFlowApp.loadOpenVocabulary().then(list => {
+      allVocab = list;
+      document.getElementById('ov-count-badge').textContent = `📚 ${allVocab.length.toLocaleString('vi-VN')} từ CEFR A1–C1`;
+      filtered = getLevelWords();
+      renderCurrentMode();
+    });
   </script>
 </body>
 </html>

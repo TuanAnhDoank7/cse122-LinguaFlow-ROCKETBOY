@@ -13,7 +13,7 @@
     <aside class="sidebar" id="app-sidebar"></aside>
     <div class="main-area">
       <header class="topbar" id="app-topbar"></header>
-      <main class="page-content" style="max-width:980px;">
+      <main class="page-content">
         <div class="grid-2">
           <section class="card" data-reveal>
             <h1 class="card-title" style="font-size:20px;margin-bottom:14px;">👤 Hồ sơ Cá nhân</h1>
@@ -21,6 +21,7 @@
               <div class="form-group"><label class="form-label">Họ và tên</label><input class="input" id="p-name" /></div>
               <div class="form-group"><label class="form-label">Email</label><input class="input" id="p-email" disabled /></div>
               <div class="form-group"><label class="form-label">Mã lớp học (để trống nếu học tự do)</label><input class="input" id="p-class" /></div>
+              <div id="p-placement-info" style="margin-bottom:16px;padding:12px 14px;border-radius:12px;background:var(--bg-surface-2);border:1px solid var(--border-subtle);font-size:13px;"></div>
               <button class="btn btn-primary" type="submit">Cập nhật hồ sơ</button>
             </form>
           </section>
@@ -55,6 +56,31 @@
     document.getElementById('p-name').value = user.name;
     document.getElementById('p-email').value = user.email;
     document.getElementById('p-class').value = user.classCode || '';
+
+    const ptInfoEl = document.getElementById('p-placement-info');
+    if (ptInfoEl) {
+      const hist = LinguaFlowApp.getPlacementHistory(user.id);
+      const latest = hist[0];
+      if (latest) {
+        ptInfoEl.innerHTML = `
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+            <div>
+              <strong>🎯 Trình độ khảo thí gần nhất:</strong>
+              <span class="badge badge-teal" style="margin-left:4px;">CEFR ${latest.cefrGrade}</span>
+              <span style="margin-left:6px;color:var(--text-secondary);">${latest.scoreOutOf10.toFixed(1)}/10 • IELTS Band ${latest.ieltsBand.toFixed(1)}</span>
+            </div>
+            <a href="placement-test.html?view=history" style="color:var(--brand-teal);font-weight:700;font-size:12.5px;">Xem lịch sử (${hist.length}) →</a>
+          </div>
+        `;
+      } else {
+        ptInfoEl.innerHTML = `
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+            <div><strong>🎯 Trình độ hiện tại:</strong> <span class="badge badge-muted">CEFR ${user.level || 'B1'}</span> <span style="color:var(--text-muted);">(chưa làm bài khảo thí định vị)</span></div>
+            <a href="placement-test.html" style="color:var(--brand-teal);font-weight:700;font-size:12.5px;">Làm bài test ngay →</a>
+          </div>
+        `;
+      }
+    }
 
     document.getElementById('prof-form').addEventListener('submit', (e) => {
       e.preventDefault();

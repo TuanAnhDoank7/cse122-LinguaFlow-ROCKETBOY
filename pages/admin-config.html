@@ -3,10 +3,32 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Cấu hình Chương trình CEFR — LinguaFlow</title>
+  <title>Kho Công khai &amp; Cấu hình Hệ thống — LinguaFlow Admin</title>
   <link rel="stylesheet" href="../css/style.css" />
   <link rel="stylesheet" href="../css/motion.css" />
   <link rel="stylesheet" href="../css/responsive.css" />
+  <style>
+    .cfg-panel { display: none; }
+    .cfg-panel.active { display: block; }
+    .cfg-row-box {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 12px; flex-wrap: wrap; padding: 14px 16px; border-radius: 14px;
+      background: var(--bg-surface-2); border: 1px solid var(--border-subtle);
+    }
+    .tag-chip {
+      display: inline-flex; align-items: center; gap: 6px; padding: 6px 11px;
+      border-radius: 999px; background: var(--bg-surface-2);
+      border: 1px solid var(--border-strong); font-size: 12.5px; font-weight: 700;
+    }
+    .tag-chip button {
+      border: 0; background: none; color: var(--alert-coral); cursor: pointer;
+      font-weight: 800; padding: 0 2px; font-size: 13px;
+    }
+    .threshold-bar {
+      display: flex; height: 14px; border-radius: 999px; overflow: hidden;
+      margin: 12px 0 8px; border: 1px solid var(--border-subtle);
+    }
+  </style>
 </head>
 <body>
   <div class="app-shell">
@@ -15,28 +37,466 @@
       <header class="topbar" id="app-topbar"></header>
       <main class="page-content">
         <div class="bento-body">
-          <section class="card" data-reveal>
-            <h1 class="card-title" style="font-size:22px;margin-bottom:6px;">⚙️ Cấu hình Chương trình &amp; Kho Từ vựng / Ngữ pháp</h1>
-            <p class="card-sub" style="margin-bottom:18px;">Quản lý danh sách khóa học từ Cơ bản (A1) đến Nâng cao (C1) theo chuẩn Oxford 3000™ &amp; Cambridge English.</p>
-            <div class="table-wrap">
-              <table class="table">
-                <thead><tr><th>Cấp độ</th><th>Khóa học / Ngân hàng</th><th>Nguồn chuẩn</th><th>Số học liệu</th><th>Trạng thái</th></tr></thead>
-                <tbody>
-                  <tr><td><span class="badge badge-green">A1</span></td><td>Từ vựng Nền tảng &amp; Phát âm IPA</td><td>Oxford 3000™</td><td>500 từ • 12 bài</td><td><span class="badge badge-teal">Đang mở</span></td></tr>
-                  <tr><td><span class="badge badge-teal">A2</span></td><td>Giao tiếp Đời sống &amp; Du lịch</td><td>Oxford 3000™</td><td>650 từ • 16 bài</td><td><span class="badge badge-teal">Đang mở</span></td></tr>
-                  <tr><td><span class="badge badge-indigo">B1</span></td><td>Công việc, Phỏng vấn IT &amp; Nghe nối âm</td><td>Cambridge English</td><td>900 từ • 24 bài</td><td><span class="badge badge-teal">Đang mở</span></td></tr>
-                  <tr><td><span class="badge badge-gold">B2–C1</span></td><td>Thuyết trình Học thuật &amp; Đề 4 Kỹ Năng</td><td>Cambridge English</td><td>950 từ • 20 bài</td><td><span class="badge badge-teal">Đang mở</span></td></tr>
-                </tbody>
-              </table>
-            </div>
-          </section>
+          <div style="display:flex;flex-direction:column;gap:18px;">
+            <section class="card" style="padding:18px 20px;" data-reveal>
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;">
+                <div>
+                  <span class="badge badge-teal">⚙️ Trung tâm Cấu hình Quản trị</span>
+                  <h1 class="card-title" style="font-size:21px;margin-top:6px;">Kho Công khai &amp; Cấu hình Hệ thống (4 Tab)</h1>
+                  <p class="card-sub">Mọi thay đổi được lưu trực tiếp vào <code>lf_store_v2</code> và áp dụng ngay cho Khách, Sinh viên và Giảng viên.</p>
+                </div>
+              </div>
+              <div class="hub-tabs" id="cfg-tabs" style="margin-top:14px;" role="tablist">
+                <button type="button" class="hub-tab active" data-tab="t1">1. Kho học liệu công khai</button>
+                <button type="button" class="hub-tab" data-tab="t2">2. Test đầu vào &amp; CEFR</button>
+                <button type="button" class="hub-tab" data-tab="t3">3. Kỹ năng &amp; Điểm mù</button>
+                <button type="button" class="hub-tab" data-tab="t4">4. Điểm sao &amp; Gamification</button>
+              </div>
+            </section>
+
+            <!-- TAB 1: Kho học liệu công khai -->
+            <section class="card cfg-panel active" id="panel-t1" data-reveal>
+              <div class="card-header">
+                <div>
+                  <h2 class="card-title">🌐 1. Quản lý Kho học liệu Công khai &amp; Nguồn học liệu</h2>
+                  <p class="card-sub">Bật/tắt quyền xem thử cho Khách chưa đăng nhập, gắn nhãn nguồn chuẩn (Tự biên soạn, OER, Tatoeba, Free Dictionary API).</p>
+                </div>
+                <span class="badge badge-green" id="pub-count-badge">4/5 mục Công khai</span>
+              </div>
+
+              <div class="cfg-row-box" style="margin-bottom:16px;">
+                <div>
+                  <strong style="font-size:14px;">Cho phép Khách chưa đăng nhập xem thử kho học liệu mẫu trên Trang chủ</strong>
+                  <div style="font-size:12.5px;color:var(--text-muted);margin-top:2px;">Khi tắt, toàn bộ học liệu chuyển sang chế độ Nội bộ (chỉ SV đã đăng nhập mới thấy).</div>
+                </div>
+                <label style="display:inline-flex;align-items:center;gap:8px;font-weight:700;font-size:13px;cursor:pointer;">
+                  <input type="checkbox" id="cfg-guest-try" style="width:18px;height:18px;" />
+                  <span id="cfg-guest-try-lbl">Đang bật Công khai</span>
+                </label>
+              </div>
+
+              <div class="table-wrap" style="overflow-x:auto;">
+                <table class="table">
+                  <thead>
+                    <tr>
+                      <th>Học liệu mẫu (Đề / Từ vựng / Cẩm nang)</th>
+                      <th>Loại &amp; Trình độ</th>
+                      <th>Nhãn nguồn học liệu</th>
+                      <th>Chế độ truy cập</th>
+                    </tr>
+                  </thead>
+                  <tbody id="pub-items-tbody"></tbody>
+                </table>
+              </div>
+
+              <form id="add-pub-form" style="margin-top:18px;padding-top:16px;border-top:1px solid var(--border-subtle);display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end;">
+                <div style="flex:2;min-width:200px;">
+                  <label class="form-label" for="new-pub-title">Thêm học liệu mở mới</label>
+                  <input class="input" id="new-pub-title" placeholder="VD: Bộ đề mẫu TOEIC Part 5 (20 câu)" required />
+                </div>
+                <div style="flex:1;min-width:130px;">
+                  <label class="form-label" for="new-pub-type">Phân loại</label>
+                  <select class="select" id="new-pub-type">
+                    <option>Đề mẫu</option>
+                    <option>Bộ từ vựng</option>
+                    <option>Cẩm nang mất gốc</option>
+                    <option>Listening mẫu</option>
+                  </select>
+                </div>
+                <div style="flex:1;min-width:150px;">
+                  <label class="form-label" for="new-pub-source">Nguồn học liệu</label>
+                  <select class="select" id="new-pub-source">
+                    <option>Tự biên soạn</option>
+                    <option>OER</option>
+                    <option>Tatoeba</option>
+                    <option>Free Dictionary API</option>
+                    <option>Oxford 3000™</option>
+                  </select>
+                </div>
+                <button type="submit" class="btn btn-primary">+ Thêm vào kho</button>
+              </form>
+            </section>
+
+            <!-- TAB 2: Cấu hình Test đầu vào & CEFR -->
+            <section class="card cfg-panel" id="panel-t2">
+              <div class="card-header">
+                <div>
+                  <h2 class="card-title">🎯 2. Cấu hình Test đầu vào &amp; Khung quy đổi CEFR</h2>
+                  <p class="card-sub">Khi SV nộp Test đầu vào, hệ thống đối chiếu đúng ngưỡng % điểm và hiển thị dòng quy đổi tham khảo TOEIC / IELTS.</p>
+                </div>
+              </div>
+
+              <div class="grid-2" style="margin-bottom:18px;">
+                <div class="form-group">
+                  <label class="form-label" for="pt-qcount">Số lượng câu hỏi Test đầu vào chuẩn</label>
+                  <input class="input" id="pt-qcount" type="number" min="10" max="60" />
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="pt-duration">Thời gian làm bài (phút)</label>
+                  <input class="input" id="pt-duration" type="number" min="5" max="60" />
+                </div>
+              </div>
+
+              <div class="table-wrap" style="overflow-x:auto;">
+                <table class="table">
+                  <thead>
+                    <tr>
+                      <th>Mức CEFR</th>
+                      <th>Từ (% điểm)</th>
+                      <th>Đến (% điểm)</th>
+                      <th>Dòng chữ quy đổi tham khảo (TOEIC / IELTS)</th>
+                    </tr>
+                  </thead>
+                  <tbody id="cefr-thresh-tbody"></tbody>
+                </table>
+              </div>
+
+              <div style="margin-top:16px;display:flex;justify-content:flex-end;">
+                <button type="button" class="btn btn-primary" id="btn-save-t2">💾 Lưu cấu hình Test &amp; CEFR</button>
+              </div>
+            </section>
+
+            <!-- TAB 3: Danh mục kỹ năng & Bản đồ điểm mù -->
+            <section class="card cfg-panel" id="panel-t3">
+              <div class="card-header">
+                <div>
+                  <h2 class="card-title">🧭 3. Danh mục Kỹ năng &amp; Ngưỡng màu Bản đồ Điểm mù</h2>
+                  <p class="card-sub">GV chọn đúng danh sách tag khi tạo bài; SV thấy màu cảnh báo điểm yếu cập nhật tự động theo ngưỡng mới.</p>
+                </div>
+              </div>
+
+              <div class="cfg-row-box" style="display:block;margin-bottom:18px;">
+                <strong style="font-size:14px;">Ngưỡng tỷ lệ đạt (%) để đổi màu Node trên Bản đồ điểm mù</strong>
+                <div class="grid-2" style="margin-top:12px;">
+                  <div>
+                    <label class="form-label" for="bs-red-max">🔴 Màu Đỏ (Cần ôn ngay): dưới (%)</label>
+                    <input class="input" id="bs-red-max" type="number" min="10" max="70" />
+                  </div>
+                  <div>
+                    <label class="form-label" for="bs-orange-max">🟠 Màu Cam (Đang cải thiện): từ mức Đỏ đến (%)</label>
+                    <input class="input" id="bs-orange-max" type="number" min="40" max="95" />
+                  </div>
+                </div>
+                <div class="threshold-bar" id="bs-preview-bar"></div>
+                <div style="display:flex;justify-content:space-between;font-size:12px;color:var(--text-muted);flex-wrap:wrap;gap:8px;" id="bs-preview-labels"></div>
+                <div style="margin-top:12px;">
+                  <button type="button" class="btn btn-primary btn-sm" id="btn-save-bs-thresh">💾 Lưu ngưỡng màu Bản đồ điểm mù</button>
+                </div>
+              </div>
+
+              <div>
+                <strong style="font-size:14.5px;display:block;margin-bottom:10px;">🏷️ Danh sách Nhóm chủ đề &amp; Tag chuẩn hệ thống</strong>
+                <div id="bs-tags-wrap" style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px;"></div>
+                <form id="add-tag-form" style="display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end;">
+                  <div style="flex:1;min-width:180px;">
+                    <label class="form-label" for="new-tag-name">Tên Tag mới</label>
+                    <input class="input" id="new-tag-name" placeholder="VD: Mệnh đề quan hệ" required />
+                  </div>
+                  <div style="flex:1;min-width:160px;">
+                    <label class="form-label" for="new-tag-group">Thuộc nhóm kỹ năng</label>
+                    <select class="select" id="new-tag-group">
+                      <option>Ngữ pháp</option>
+                      <option>Từ vựng</option>
+                      <option>Phát âm</option>
+                      <option>Kỹ năng Nghe</option>
+                      <option>Kỹ năng Nói</option>
+                      <option>Kỹ năng Đọc / Viết</option>
+                    </select>
+                  </div>
+                  <button type="submit" class="btn btn-primary">+ Thêm Tag</button>
+                </form>
+              </div>
+            </section>
+
+            <!-- TAB 4: Quy tắc Điểm sao & Gamification -->
+            <section class="card cfg-panel" id="panel-t4">
+              <div class="card-header">
+                <div>
+                  <h2 class="card-title">⭐ 4. Quy tắc Điểm sao, Chuỗi Streak &amp; Gamification</h2>
+                  <p class="card-sub">Điều chỉnh số sao thưởng, điều kiện giữ Streak, mốc huy hiệu và làm mới Bảng xếp hạng tuần/tháng.</p>
+                </div>
+              </div>
+
+              <div class="grid-2" style="margin-bottom:16px;">
+                <div class="form-group">
+                  <label class="form-label" for="gm-quiz">Sao thưởng khi hoàn thành 1 bài Quiz</label>
+                  <input class="input" id="gm-quiz" type="number" min="1" max="20" />
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="gm-found">Sao thưởng khi hoàn thành 1 bài Cẩm nang mất gốc</label>
+                  <input class="input" id="gm-found" type="number" min="1" max="20" />
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="gm-speak">Sao thưởng khi hoàn thành 1 lượt AI Speaking</label>
+                  <input class="input" id="gm-speak" type="number" min="1" max="20" />
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="gm-streak">Điều kiện giữ chuỗi Streak (số bài tối thiểu / ngày)</label>
+                  <input class="input" id="gm-streak" type="number" min="1" max="10" />
+                </div>
+              </div>
+
+              <div style="margin-bottom:16px;">
+                <strong style="font-size:14px;display:block;margin-bottom:10px;">🏅 Các mốc Huy hiệu vinh danh</strong>
+                <div id="gm-badges-list" style="display:flex;flex-direction:column;gap:10px;"></div>
+              </div>
+
+              <div class="cfg-row-box" style="margin-top:16px;border-color:rgba(245,158,11,.35);background:var(--effort-gold-bg);">
+                <div>
+                  <strong style="font-size:14px;color:var(--effort-gold-text);">🔄 Làm mới Bảng xếp hạng Tuần / Tháng</strong>
+                  <div style="font-size:12.5px;color:var(--text-secondary);margin-top:2px;" id="gm-reset-info">Đưa điểm sao tuần của toàn bộ học viên về 0 để mở mùa đua Top mới (vẫn giữ nguyên Tổng sao tích lũy).</div>
+                </div>
+                <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                  <button type="button" class="btn btn-gold btn-sm" id="btn-reset-lb">↻ Làm mới BXH Tuần</button>
+                  <button type="button" class="btn btn-primary btn-sm" id="btn-save-t4">💾 Lưu quy tắc Gamification</button>
+                </div>
+              </div>
+            </section>
+          </div>
           <aside class="right-panel" id="app-right-panel"></aside>
         </div>
       </main>
     </div>
   </div>
+
   <script src="../js/config.js"></script>
   <script src="../js/app.js"></script>
-  <script>LinguaFlowApp.renderShell({ role: 'admin', active: 'admin-config.html', pageTitle: 'Cấu hình Chương trình' });</script>
+  <script>
+    LinguaFlowApp.renderShell({ role: 'admin', active: 'admin-config.html', pageTitle: 'Kho Công khai & Cấu hình' });
+
+    const SOURCE_OPTIONS = ['Tự biên soạn', 'OER', 'Tatoeba', 'Free Dictionary API', 'Oxford 3000™', 'Cambridge English'];
+
+    document.getElementById('cfg-tabs').addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-tab]');
+      if (!btn) return;
+      document.querySelectorAll('#cfg-tabs .hub-tab').forEach(b => b.classList.toggle('active', b === btn));
+      document.querySelectorAll('.cfg-panel').forEach(p => p.classList.toggle('active', p.id === 'panel-' + btn.dataset.tab));
+    });
+
+    function renderTab1() {
+      const cfg = LinguaFlowApp.getSystemConfig();
+      const pl = cfg.publicLibrary;
+      const guestCb = document.getElementById('cfg-guest-try');
+      guestCb.checked = Boolean(pl.guestTryEnabled);
+      document.getElementById('cfg-guest-try-lbl').textContent = pl.guestTryEnabled ? 'Đang bật Công khai' : 'Đang tắt (Chỉ Nội bộ)';
+
+      const pubCount = pl.items.filter(i => i.access === 'public').length;
+      document.getElementById('pub-count-badge').textContent = `${pubCount}/${pl.items.length} mục Công khai`;
+
+      document.getElementById('pub-items-tbody').innerHTML = pl.items.map((item, idx) => `
+        <tr>
+          <td><strong>${item.title}</strong></td>
+          <td><span class="badge badge-muted">${item.type}</span> <span class="badge badge-indigo">${item.level}</span></td>
+          <td>
+            <select class="select" data-pub-src="${idx}" style="padding:6px 10px;font-size:12.5px;min-width:155px;">
+              ${SOURCE_OPTIONS.map(s => `<option ${item.source === s ? 'selected' : ''}>${s}</option>`).join('')}
+            </select>
+          </td>
+          <td>
+            <button type="button" class="btn btn-sm ${item.access === 'public' ? 'btn-primary' : 'btn-secondary'}" data-pub-toggle="${idx}">
+              ${item.access === 'public' ? '🌐 Công khai (Khách & SV)' : '🔒 Nội bộ (Chỉ SV)'}
+            </button>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    document.getElementById('cfg-guest-try').addEventListener('change', (e) => {
+      const cfg = LinguaFlowApp.getSystemConfig();
+      cfg.publicLibrary.guestTryEnabled = e.target.checked;
+      LinguaFlowApp.saveSystemConfig(cfg);
+      renderTab1();
+      LinguaFlowApp.toast(e.target.checked ? '🌐 Đã bật chế độ xem thử cho Khách!' : '🔒 Đã chuyển sang chế độ Nội bộ (chỉ SV có tài khoản).');
+    });
+
+    document.getElementById('pub-items-tbody').addEventListener('change', (e) => {
+      const sel = e.target.closest('[data-pub-src]');
+      if (!sel) return;
+      const cfg = LinguaFlowApp.getSystemConfig();
+      cfg.publicLibrary.items[Number(sel.dataset.pubSrc)].source = sel.value;
+      LinguaFlowApp.saveSystemConfig(cfg);
+      LinguaFlowApp.toast(`🏷️ Đã cập nhật nhãn nguồn học liệu: ${sel.value}`);
+    });
+
+    document.getElementById('pub-items-tbody').addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-pub-toggle]');
+      if (!btn) return;
+      const cfg = LinguaFlowApp.getSystemConfig();
+      const it = cfg.publicLibrary.items[Number(btn.dataset.pubToggle)];
+      it.access = it.access === 'public' ? 'internal' : 'public';
+      LinguaFlowApp.saveSystemConfig(cfg);
+      renderTab1();
+      LinguaFlowApp.toast(it.access === 'public' ? `🌐 Đã mở công khai "${it.title}"` : `🔒 Đã chuyển "${it.title}" sang Nội bộ`);
+    });
+
+    document.getElementById('add-pub-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const cfg = LinguaFlowApp.getSystemConfig();
+      cfg.publicLibrary.items.push({
+        id: 'pub-' + Date.now(),
+        title: document.getElementById('new-pub-title').value.trim(),
+        type: document.getElementById('new-pub-type').value,
+        level: 'A2–B1',
+        source: document.getElementById('new-pub-source').value,
+        access: 'public'
+      });
+      LinguaFlowApp.saveSystemConfig(cfg);
+      document.getElementById('new-pub-title').value = '';
+      renderTab1();
+      LinguaFlowApp.toast('✅ Đã thêm học liệu vào Kho Công khai!');
+    });
+
+    function renderTab2() {
+      const cfg = LinguaFlowApp.getSystemConfig();
+      const pt = cfg.placementConfig;
+      document.getElementById('pt-qcount').value = pt.questionCount;
+      document.getElementById('pt-duration').value = pt.durationMinutes;
+      document.getElementById('cefr-thresh-tbody').innerHTML = pt.thresholds.map((t, idx) => `
+        <tr>
+          <td><span class="badge badge-teal">${t.level}</span></td>
+          <td><input class="input" type="number" min="0" max="100" data-th-min="${idx}" value="${t.minPct}" style="width:82px;padding:6px 8px;" /></td>
+          <td><input class="input" type="number" min="0" max="100" data-th-max="${idx}" value="${t.maxPct}" style="width:82px;padding:6px 8px;" /></td>
+          <td><input class="input" type="text" data-th-ref="${idx}" value="${t.refText}" style="min-width:240px;padding:6px 10px;font-size:13px;" /></td>
+        </tr>
+      `).join('');
+    }
+
+    document.getElementById('btn-save-t2').addEventListener('click', () => {
+      const cfg = LinguaFlowApp.getSystemConfig();
+      cfg.placementConfig.questionCount = Number(document.getElementById('pt-qcount').value) || 30;
+      cfg.placementConfig.durationMinutes = Number(document.getElementById('pt-duration').value) || 18;
+      cfg.placementConfig.thresholds.forEach((t, idx) => {
+        t.minPct = Number(document.querySelector(`[data-th-min="${idx}"]`).value) || 0;
+        t.maxPct = Number(document.querySelector(`[data-th-max="${idx}"]`).value) || 100;
+        t.refText = document.querySelector(`[data-th-ref="${idx}"]`).value.trim();
+      });
+      LinguaFlowApp.saveSystemConfig(cfg);
+      LinguaFlowApp.toast('✅ Đã lưu cấu hình Test đầu vào & ngưỡng quy đổi CEFR!', 'gold');
+    });
+
+    function renderBsPreview(redMax, orangeMax) {
+      const r = Math.max(10, Math.min(70, Number(redMax) || 50));
+      const o = Math.max(r + 5, Math.min(95, Number(orangeMax) || 75));
+      document.getElementById('bs-preview-bar').innerHTML = `
+        <div style="width:${r}%;background:#f43f5e;" title="Đỏ: < ${r}%"></div>
+        <div style="width:${o - r}%;background:#f59e0b;" title="Cam: ${r}%–${o}%"></div>
+        <div style="width:${100 - o}%;background:#10b981;" title="Xanh: > ${o}%"></div>
+      `;
+      document.getElementById('bs-preview-labels').innerHTML = `
+        <span style="color:var(--alert-coral);font-weight:700;">🔴 Đỏ: &lt; ${r}%</span>
+        <span style="color:var(--effort-gold-text);font-weight:700;">🟠 Cam: ${r}% – ${o}%</span>
+        <span style="color:var(--progress-green);font-weight:700;">🟢 Xanh: &gt; ${o}%</span>
+      `;
+    }
+
+    function renderTab3() {
+      const cfg = LinguaFlowApp.getSystemConfig();
+      const bs = cfg.blindspotConfig;
+      document.getElementById('bs-red-max').value = bs.redMax;
+      document.getElementById('bs-orange-max').value = bs.orangeMax;
+      renderBsPreview(bs.redMax, bs.orangeMax);
+
+      document.getElementById('bs-tags-wrap').innerHTML = bs.tags.map((tag, idx) => `
+        <span class="tag-chip">
+          <span>#${tag.name}</span>
+          <small style="color:var(--text-muted);font-weight:600;">(${tag.group})</small>
+          <button type="button" data-del-tag="${idx}" title="Xóa tag">✕</button>
+        </span>
+      `).join('');
+    }
+
+    ['bs-red-max', 'bs-orange-max'].forEach(id => {
+      document.getElementById(id).addEventListener('input', () => {
+        renderBsPreview(document.getElementById('bs-red-max').value, document.getElementById('bs-orange-max').value);
+      });
+    });
+
+    document.getElementById('btn-save-bs-thresh').addEventListener('click', () => {
+      const cfg = LinguaFlowApp.getSystemConfig();
+      const r = Number(document.getElementById('bs-red-max').value) || 50;
+      const o = Math.max(r + 5, Number(document.getElementById('bs-orange-max').value) || 75);
+      cfg.blindspotConfig.redMax = r;
+      cfg.blindspotConfig.orangeMax = o;
+      LinguaFlowApp.saveSystemConfig(cfg);
+      renderTab3();
+      LinguaFlowApp.toast(`✅ Đã lưu ngưỡng Bản đồ điểm mù (<${r}% Đỏ, ${r}–${o}% Cam, >${o}% Xanh)!`, 'gold');
+    });
+
+    document.getElementById('bs-tags-wrap').addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-del-tag]');
+      if (!btn) return;
+      const cfg = LinguaFlowApp.getSystemConfig();
+      cfg.blindspotConfig.tags.splice(Number(btn.dataset.delTag), 1);
+      LinguaFlowApp.saveSystemConfig(cfg);
+      renderTab3();
+      LinguaFlowApp.toast('Đã xóa tag kỹ năng.');
+    });
+
+    document.getElementById('add-tag-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const cfg = LinguaFlowApp.getSystemConfig();
+      cfg.blindspotConfig.tags.push({
+        id: 'tag-' + Date.now(),
+        name: document.getElementById('new-tag-name').value.trim(),
+        group: document.getElementById('new-tag-group').value
+      });
+      LinguaFlowApp.saveSystemConfig(cfg);
+      document.getElementById('new-tag-name').value = '';
+      renderTab3();
+      LinguaFlowApp.toast('✅ Đã thêm tag kỹ năng mới!');
+    });
+
+    function renderTab4() {
+      const cfg = LinguaFlowApp.getSystemConfig();
+      const gm = cfg.gamification;
+      document.getElementById('gm-quiz').value = gm.starsQuiz;
+      document.getElementById('gm-found').value = gm.starsFoundation;
+      document.getElementById('gm-speak').value = gm.starsSpeaking;
+      document.getElementById('gm-streak').value = gm.streakMinLessonsPerDay;
+
+      document.getElementById('gm-badges-list').innerHTML = gm.badges.map((b, idx) => `
+        <div class="cfg-row-box" style="padding:10px 14px;">
+          <input class="input" data-bg-name="${idx}" value="${b.name}" style="flex:2;min-width:180px;padding:7px 10px;" />
+          <div style="display:flex;align-items:center;gap:6px;">
+            <span style="font-size:12.5px;color:var(--text-muted);">Mốc đạt:</span>
+            <input class="input" type="number" data-bg-stars="${idx}" value="${b.minStars}" style="width:90px;padding:7px 10px;" />
+            <span style="font-size:12.5px;font-weight:700;">⭐</span>
+          </div>
+        </div>
+      `).join('');
+
+      if (gm.lastLeaderboardReset) {
+        document.getElementById('gm-reset-info').textContent = `Lần làm mới BXH gần nhất: ${new Date(gm.lastLeaderboardReset).toLocaleString('vi-VN')}.`;
+      }
+    }
+
+    document.getElementById('btn-save-t4').addEventListener('click', () => {
+      const cfg = LinguaFlowApp.getSystemConfig();
+      cfg.gamification.starsQuiz = Number(document.getElementById('gm-quiz').value) || 3;
+      cfg.gamification.starsFoundation = Number(document.getElementById('gm-found').value) || 2;
+      cfg.gamification.starsSpeaking = Number(document.getElementById('gm-speak').value) || 2;
+      cfg.gamification.streakMinLessonsPerDay = Number(document.getElementById('gm-streak').value) || 1;
+      cfg.gamification.badges.forEach((b, idx) => {
+        b.name = document.querySelector(`[data-bg-name="${idx}"]`).value.trim() || b.name;
+        b.minStars = Number(document.querySelector(`[data-bg-stars="${idx}"]`).value) || b.minStars;
+      });
+      LinguaFlowApp.saveSystemConfig(cfg);
+      LinguaFlowApp.toast('✅ Đã lưu quy tắc Điểm sao & Gamification!', 'gold');
+    });
+
+    document.getElementById('btn-reset-lb').addEventListener('click', () => {
+      const store = LinguaFlowApp.getStore();
+      (store.users || []).forEach(u => { if (u.role === 'student') u.weeklyStars = 0; });
+      store.systemConfig.gamification.lastLeaderboardReset = new Date().toISOString();
+      LinguaFlowApp.saveStore(store);
+      renderTab4();
+      LinguaFlowApp.toast('🔄 Đã làm mới Bảng xếp hạng tuần cho toàn bộ học viên!', 'gold');
+    });
+
+    renderTab1();
+    renderTab2();
+    renderTab3();
+    renderTab4();
+  </script>
 </body>
 </html>

@@ -9,7 +9,59 @@
   <link rel="stylesheet" href="../css/responsive.css" />
   <style>
     .auth-wrap { min-height: calc(100vh - 72px); display: grid; place-items: center; padding: 32px 16px; }
-    .auth-card { width: 100%; max-width: 480px; }
+    .auth-card { width: 100%; max-width: 510px; }
+    .role-picker { display: flex; flex-direction: column; gap: 10px; margin-bottom: 18px; }
+    .role-option {
+      display: flex;
+      align-items: flex-start;
+      gap: 14px;
+      width: 100%;
+      text-align: left;
+      padding: 13px 15px;
+      border-radius: 16px;
+      border: 1.5px solid var(--border-strong);
+      background: var(--bg-surface-2);
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+    .role-option:hover { border-color: var(--brand-teal); transform: translateY(-1px); }
+    .role-option.active {
+      border-color: var(--brand-teal);
+      background: rgba(13, 148, 136, 0.10);
+      box-shadow: 0 6px 18px rgba(13, 148, 136, 0.14);
+    }
+    .role-icon-box {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      background: rgba(13, 148, 136, 0.14);
+      display: grid;
+      place-items: center;
+      font-size: 19px;
+      flex-shrink: 0;
+    }
+    .role-option.active .role-icon-box { background: var(--brand-teal); color: #fff; }
+    .role-option strong { display: block; font-size: 14.5px; color: var(--text-primary); margin-bottom: 2px; }
+    .role-option span { display: block; font-size: 12.5px; color: var(--text-secondary); line-height: 1.45; }
+    .teacher-verify-box {
+      display: none;
+      padding: 14px 16px;
+      border-radius: 14px;
+      background: rgba(13, 148, 136, 0.06);
+      border: 1.5px solid rgba(13, 148, 136, 0.28);
+      margin-bottom: 14px;
+    }
+    .pending-notice {
+      display: none;
+      padding: 18px;
+      border-radius: 16px;
+      background: var(--effort-gold-bg);
+      border: 1.5px solid rgba(245, 158, 11, 0.45);
+      color: var(--effort-gold-text);
+      margin-top: 14px;
+      line-height: 1.6;
+      font-size: 13.8px;
+    }
   </style>
 </head>
 <body>
@@ -28,9 +80,27 @@
 
   <main class="auth-wrap">
     <section class="card auth-card" data-reveal>
-      <span class="badge badge-teal">Hỗ trợ cả Sinh viên có lớp &amp; Người học tự do</span>
-      <h1 style="font-size:26px;margin:10px 0 6px;">Tạo tài khoản LinguaFlow</h1>
-      <p style="color:var(--text-muted);font-size:14px;margin-bottom:20px;">Nếu bạn tự học bên ngoài, chỉ cần để trống mục Mã lớp học.</p>
+      <span class="badge badge-teal">CSE122 • LINGUAFLOW</span>
+      <h1 style="font-size:25px;margin:10px 0 6px;">Tạo tài khoản LinguaFlow</h1>
+      <p style="color:var(--text-muted);font-size:13.8px;margin-bottom:14px;">Chọn vai trò phù hợp để hệ thống thiết lập đúng quyền truy cập và không gian làm việc.</p>
+
+      <div style="font-weight:700;font-size:14px;margin-bottom:10px;color:var(--text-primary);">Bạn đăng ký với vai trò nào?</div>
+      <div class="role-picker" id="reg-role-picker" role="radiogroup" aria-label="Chọn vai trò đăng ký">
+        <button type="button" class="role-option active" data-role="student">
+          <span class="role-icon-box">🎓</span>
+          <div>
+            <strong>Sinh viên</strong>
+            <span>Hỗ trợ cả Sinh viên có mã lớp và Người học tự do (để trống Mã lớp).</span>
+          </div>
+        </button>
+        <button type="button" class="role-option" data-role="teacher">
+          <span class="role-icon-box">🖥️</span>
+          <div>
+            <strong>Giảng viên</strong>
+            <span>Soạn học liệu, quản lý lớp, chấm bài &amp; xem Insight AI (có xác thực mã mời hoặc Admin duyệt).</span>
+          </div>
+        </button>
+      </div>
 
       <form id="reg-form">
         <div class="form-group">
@@ -39,63 +109,186 @@
         </div>
         <div class="form-group">
           <label class="form-label" for="r-email">Email</label>
-          <input class="input" id="r-email" type="email" required placeholder="email@domain.com" />
+          <input class="input" id="r-email" type="email" required placeholder="email@linguaflow.edu.vn" />
         </div>
         <div class="form-group">
           <label class="form-label" for="r-pass">Mật khẩu</label>
           <input class="input" id="r-pass" type="password" minlength="3" required placeholder="Tối thiểu 3 ký tự" />
         </div>
-        <div class="grid-2">
+
+        <!-- Khối dành riêng cho Sinh viên -->
+        <div class="grid-2" id="student-fields">
           <div class="form-group">
             <label class="form-label" for="r-class">Mã lớp học (Tùy chọn)</label>
-            <input class="input" id="r-class" placeholder="vd: LF-67TTNT1" />
+            <input class="input" id="r-class" placeholder="vd: LOP01" />
           </div>
           <div class="form-group">
             <label class="form-label" for="r-level">Trình độ CEFR dự kiến</label>
             <select class="select" id="r-level">
-              <option value="A1">A1 — Mới bắt đầu</option>
-              <option value="A2">A2 — Sơ cấp</option>
+              <option value="A1-A2">A1–A2 — Cơ bản</option>
               <option value="B1" selected>B1 — Trung cấp</option>
               <option value="B2">B2 — Khá</option>
               <option value="C1">C1 — Nâng cao</option>
             </select>
           </div>
         </div>
-        <button type="submit" class="btn btn-primary btn-lg" style="width:100%;">Đăng ký &amp; Vào học ngay</button>
+
+        <!-- Khối xác thực dành riêng cho Giảng viên -->
+        <div class="teacher-verify-box" id="teacher-fields">
+          <div style="font-weight:700;font-size:13.5px;color:var(--brand-teal);margin-bottom:10px;">🛡️ Xác thực tài khoản Giảng viên</div>
+          <div class="form-group">
+            <label class="form-label" for="r-org">Đơn vị công tác / Chứng chỉ <span style="color:var(--alert-coral);">*</span></label>
+            <input class="input" id="r-org" placeholder="vd: Bộ môn Tiếng Anh ĐH Thủy Lợi / IELTS 7.5" />
+          </div>
+          <div class="form-group" style="margin-bottom:4px;">
+            <label class="form-label" for="r-invite">Mã mời Giảng viên</label>
+            <input class="input" id="r-invite" placeholder="Nhập mã mời hoặc để trống để chờ Admin duyệt" />
+            <small style="display:block;margin-top:5px;color:var(--text-muted);font-size:12px;">
+              💡 Gợi ý test nhanh: Nhập <code style="font-weight:700;color:var(--brand-teal);">GV-LINGUA-2026</code> để kích hoạt ngay, hoặc <strong>để trống</strong> để gửi yêu cầu chờ Quản trị viên phê duyệt.
+            </small>
+          </div>
+        </div>
+
+        <div id="reg-err" style="color:var(--alert-coral);font-size:13px;font-weight:600;margin-bottom:10px;"></div>
+        <button type="submit" class="btn btn-primary btn-lg" id="reg-submit-btn" style="width:100%;">Đăng ký &amp; Vào học ngay</button>
       </form>
+
+      <div class="pending-notice" id="pending-notice">
+        <div style="font-weight:800;font-size:15px;margin-bottom:6px;">⏳ Tài khoản Giảng viên đang chờ Quản trị viên duyệt</div>
+        <p style="margin:0 0 12px;">Hồ sơ Giảng viên của bạn đã được ghi nhận ở trạng thái <strong>Chờ duyệt (pending)</strong>. Sau khi Quản trị viên bấm <strong>✅ Duyệt GV</strong> trên trang Quản lý Tài khoản, bạn có thể đăng nhập vào hệ thống ngay lập tức.</p>
+        <a href="login.html" class="btn btn-primary btn-sm">Quay lại trang Đăng nhập →</a>
+      </div>
     </section>
   </main>
 
   <script src="../js/config.js"></script>
   <script src="../js/app.js"></script>
+  <script src="../js/db-fallback.js"></script>
+  <script src="../js/api.js"></script>
   <script>
-    document.getElementById('reg-form').addEventListener('submit', (e) => {
+    const VALID_TEACHER_CODE = 'GV-LINGUA-2026';
+    let selectedRole = 'student';
+
+    const studentFields = document.getElementById('student-fields');
+    const teacherFields = document.getElementById('teacher-fields');
+    const orgInput = document.getElementById('r-org');
+    const submitBtn = document.getElementById('reg-submit-btn');
+    const regErr = document.getElementById('reg-err');
+
+    function updateRoleUI(role) {
+      selectedRole = role;
+      document.querySelectorAll('#reg-role-picker .role-option').forEach(b => {
+        b.classList.toggle('active', b.dataset.role === role);
+      });
+      const isTeacher = role === 'teacher';
+      studentFields.style.display = isTeacher ? 'none' : 'grid';
+      teacherFields.style.display = isTeacher ? 'block' : 'none';
+      orgInput.required = isTeacher;
+      submitBtn.textContent = isTeacher ? 'Đăng ký tài khoản Giảng viên' : 'Đăng ký & Vào học ngay';
+      regErr.textContent = '';
+    }
+
+    document.getElementById('reg-role-picker').addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-role]');
+      if (btn) updateRoleUI(btn.dataset.role);
+    });
+
+    document.getElementById('reg-form').addEventListener('submit', async (e) => {
       e.preventDefault();
-      const store = LinguaFlowApp.getStore();
+      regErr.textContent = '';
+
+      const name = document.getElementById('r-name').value.trim();
       const email = document.getElementById('r-email').value.trim().toLowerCase();
-      if (store.users.some(u => u.email.toLowerCase() === email)) {
+      const password = document.getElementById('r-pass').value;
+
+      const store = LinguaFlowApp.getStore();
+      const apiUsers = window.LinguaFlowAPI ? await LinguaFlowAPI.get('users').catch(() => []) : [];
+      const exists = store.users.some(u => String(u.email).toLowerCase() === email)
+        || apiUsers.some(u => String(u.email).toLowerCase() === email);
+      if (exists) {
+        regErr.textContent = 'Email này đã tồn tại trong hệ thống!';
         LinguaFlowApp.toast('Email này đã tồn tại trong hệ thống!', 'error');
         return;
       }
-      const newUser = {
-        id: 'u-' + Date.now(),
-        name: document.getElementById('r-name').value.trim(),
+
+      if (selectedRole === 'teacher') {
+        const org = orgInput.value.trim();
+        const inviteCode = document.getElementById('r-invite').value.trim();
+        if (!org) {
+          regErr.textContent = 'Vui lòng nhập Đơn vị công tác / Chứng chỉ.';
+          orgInput.focus();
+          return;
+        }
+        if (inviteCode && inviteCode.toUpperCase() !== VALID_TEACHER_CODE) {
+          regErr.textContent = 'Mã mời Giảng viên không chính xác. Hãy nhập GV-LINGUA-2026 hoặc để trống để chờ Admin phê duyệt.';
+          return;
+        }
+        const isApproved = inviteCode.toUpperCase() === VALID_TEACHER_CODE;
+        const newTeacher = {
+          id: 'gv-' + Date.now(),
+          name,
+          email,
+          password,
+          role: 'teacher',
+          classId: null,
+          classCode: null,
+          isIndependent: false,
+          organization: org,
+          level: 'C2',
+          stars: 0,
+          weeklyStars: 0,
+          streak: 1,
+          status: isApproved ? 'active' : 'pending',
+          lastActive: 'Vừa xong',
+          createdAt: new Date().toISOString()
+        };
+
+        if (window.LinguaFlowAPI) {
+          try { await LinguaFlowAPI.post('users', newTeacher); } catch (_) {}
+        }
+        store.users.unshift(newTeacher);
+        LinguaFlowApp.saveStore(store);
+
+        if (isApproved) {
+          LinguaFlowApp.setSession(newTeacher);
+          LinguaFlowApp.toast('✅ Xác thực mã mời thành công! Chào mừng Giảng viên mới.', 'gold');
+          location.href = 'teacher-dashboard.html';
+        } else {
+          document.getElementById('reg-form').style.display = 'none';
+          document.getElementById('pending-notice').style.display = 'block';
+          LinguaFlowApp.toast('⏳ Tài khoản Giảng viên đang chờ Quản trị viên duyệt.', 'gold');
+        }
+        return;
+      }
+
+      // Luồng đăng ký Sinh viên
+      const clsCode = document.getElementById('r-class').value.trim() || null;
+      const newStudent = {
+        id: 'sv-' + Date.now(),
+        name,
         email,
-        password: document.getElementById('r-pass').value,
+        password,
         role: 'student',
-        classCode: document.getElementById('r-class').value.trim() || null,
+        classId: clsCode ? clsCode.toLowerCase() : null,
+        classCode: clsCode ? clsCode.toUpperCase() : null,
+        isIndependent: !clsCode,
         level: document.getElementById('r-level').value,
         stars: 0,
         weeklyStars: 0,
         streak: 1,
         streakShields: 1,
         status: 'active',
-        lastActive: 'Vừa xong'
+        placementStatus: 'pending',
+        lastActive: 'Vừa xong',
+        createdAt: new Date().toISOString()
       };
-      store.users.push(newUser);
+      if (window.LinguaFlowAPI) {
+        try { await LinguaFlowAPI.post('users', newStudent); } catch (_) {}
+      }
+      store.users.unshift(newStudent);
       LinguaFlowApp.saveStore(store);
-      LinguaFlowApp.setSession(newUser);
-      location.href = 'placement-test.html';
+      LinguaFlowApp.setSession(newStudent);
+      location.href = 'placement-test.html?mode=onboarding';
     });
   </script>
 </body>

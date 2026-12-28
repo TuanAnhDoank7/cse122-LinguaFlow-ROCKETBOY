@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Nguồn Tài liệu Chuẩn &amp; OER — LinguaFlow</title>
+  <link rel="stylesheet" href="../css/style.css" />
+  <link rel="stylesheet" href="../css/motion.css" />
+  <link rel="stylesheet" href="../css/responsive.css" />
+  <style>
+    .res-group-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+    }
+    @media (max-width: 820px) {
+      .res-group-grid { grid-template-columns: 1fr; }
+    }
+    .res-item-card {
+      padding: 18px;
+      border-radius: 16px;
+      background: var(--bg-surface-2);
+      border: 1px solid var(--border-subtle);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 12px;
+      transition: border-color 0.16s ease, transform 0.16s ease;
+    }
+    .res-item-card:hover {
+      border-color: var(--brand-teal);
+      transform: translateY(-2px);
+    }
+    .res-item-foot {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      padding-top: 10px;
+      border-top: 1px solid var(--border-subtle);
+    }
+    .res-copyright-box {
+      padding: 18px 20px;
+      border-radius: 16px;
+      background: rgba(13, 148, 136, 0.08);
+      border: 1.5px solid rgba(13, 148, 136, 0.32);
+      font-size: 13.5px;
+      line-height: 1.65;
+      color: var(--text-secondary);
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar" id="app-sidebar"></aside>
+    <div class="main-area">
+      <header class="topbar" id="app-topbar"></header>
+      <main class="page-content">
+        <div class="bento-body">
+          <div style="display:flex;flex-direction:column;gap:20px;">
+            <section class="card" data-reveal>
+              <span class="badge badge-teal">📚 Minh bạch Học thuật • Chuẩn CEFR &amp; Tài nguyên Mở (OER)</span>
+              <h1 class="card-title" style="font-size:23px;margin-top:8px;">Nguồn Tài liệu Tham khảo &amp; Hệ thống Học liệu Chuẩn</h1>
+              <p class="card-sub" style="margin-top:6px;">Toàn bộ lộ trình ngữ pháp, danh mục từ vựng, phát âm IPA và khung đề luyện 4 kỹ năng trên LinguaFlow đều được đối chiếu theo các nguồn học thuật uy tín và tài nguyên giáo dục mở dưới đây.</p>
+            </section>
+
+            <!-- Nhóm 1: Lý thuyết & Kiến thức nền tảng -->
+            <section class="card" data-reveal data-reveal-delay="1">
+              <div class="card-header">
+                <div>
+                  <h2 class="card-title" style="font-size:18px;">1️⃣ Nguồn Lý thuyết &amp; Kiến thức Nền tảng</h2>
+                  <p class="card-sub">Khung lộ trình ngữ pháp cốt lõi cho người học tiếng Anh từ A2 đến B2</p>
+                </div>
+                <span class="badge badge-indigo">Grammar &amp; Foundations</span>
+              </div>
+              <div class="res-group-grid">
+                <article class="res-item-card">
+                  <div>
+                    <div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
+                      <span class="badge badge-teal">Tài liệu tham khảo cấu trúc</span>
+                      <span class="badge badge-muted">Cambridge University Press</span>
+                    </div>
+                    <h3 style="font-size:15.5px;margin-bottom:6px;">English Grammar in Use (Fifth Edition) — Raymond Murphy</h3>
+                    <p style="font-size:13px;color:var(--text-secondary);line-height:1.55;">Tài liệu nền tảng tham khảo cấu trúc lộ trình ngữ pháp 16 chuyên đề. LinguaFlow Việt hóa bản chất theo tư duy người Việt và biên soạn mới toàn bộ ví dụ, bài tập thực hành.</p>
+                  </div>
+                  <div class="res-item-foot">
+                    <small style="color:var(--text-muted);">Vai trò: Khung cấu trúc lộ trình</small>
+                    <a href="https://www.cambridge.org/elt/catalogue/subject/project/item3646603/" target="_blank" rel="noopener noreferrer" class="btn btn-secondary btn-sm">Xem trang chính thức ↗</a>
+                  </div>
+                </article>
+
+                <article class="res-item-card">
+                  <div>
+                    <div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
+                      <span class="badge badge-green">Giấy phép mở CC-BY-SA</span>
+                      <span class="badge badge-muted">OER • Wikibooks</span>
+                    </div>
+                    <h3 style="font-size:15.5px;margin-bottom:6px;">Wikibooks — English Grammar</h3>
+                    <p style="font-size:13px;color:var(--text-secondary);line-height:1.55;">Kho tài liệu ngữ pháp tiếng Anh mở do cộng đồng biên soạn theo giấy phép Creative Commons Attribution-ShareAlike, phù hợp để tham khảo mở rộng cấu trúc câu.</p>
+                  </div>
+                  <div class="res-item-foot">
+                    <small style="color:var(--text-muted);">Giấy phép: CC-BY-SA 4.0</small>
+                    <a href="https://en.wikibooks.org/wiki/English_Grammar" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm">Mở Wikibooks ↗</a>
+                  </div>
+                </article>
+              </div>
+            </section>
+
+            <!-- Nhóm 2: Từ vựng & Phát âm IPA -->
+            <section class="card" data-reveal data-reveal-delay="1">
+              <div class="card-header">
+                <div>
+                  <h2 class="card-title" style="font-size:18px;">2️⃣ Nguồn Từ vựng &amp; Phát âm IPA</h2>
+                  <p class="card-sub">Cơ sở phân tầng 3,098 từ vựng mở CEFR A1–C1 và chuẩn phiên âm Anh – Mỹ</p>
+                </div>
+                <span class="badge badge-teal">Vocabulary &amp; IPA</span>
+              </div>
+              <div class="res-group-grid">
+                <article class="res-item-card">
+                  <div>
+                    <div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
+                      <span class="badge badge-teal">Chuẩn phân tầng CEFR</span>
+                      <span class="badge badge-muted">Oxford Learner's Dictionaries</span>
+                    </div>
+                    <h3 style="font-size:15.5px;margin-bottom:6px;">The Oxford 3000™ &amp; The Oxford 5000™</h3>
+                    <p style="font-size:13px;color:var(--text-secondary);line-height:1.55;">Danh mục từ vựng tiếng Anh cốt lõi được các chuyên gia ngôn ngữ Oxford tuyển chọn và gắn nhãn trình độ từ A1 đến C1, làm xương sống cho kho Flashcard &amp; Game từ vựng.</p>
+                  </div>
+                  <div class="res-item-foot">
+                    <small style="color:var(--text-muted);">Vai trò: Phân loại CEFR A1–C1</small>
+                    <a href="https://www.oxfordlearnersdictionaries.com/wordlists/oxford3000-5000" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm">Mở Oxford Wordlists ↗</a>
+                  </div>
+                </article>
+
+                <article class="res-item-card">
+                  <div>
+                    <div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
+                      <span class="badge badge-indigo">Chuẩn IPA Anh – Mỹ</span>
+                      <span class="badge badge-muted">Cambridge Dictionary</span>
+                    </div>
+                    <h3 style="font-size:15.5px;margin-bottom:6px;">Cambridge Dictionary</h3>
+                    <p style="font-size:13px;color:var(--text-secondary);line-height:1.55;">Nguồn đối chiếu phiên âm quốc tế IPA (UK/US), trọng âm từ và ví dụ sử dụng từ vựng tự nhiên trong ngữ cảnh giao tiếp &amp; học thuật.</p>
+                  </div>
+                  <div class="res-item-foot">
+                    <small style="color:var(--text-muted);">Vai trò: Chuẩn IPA &amp; ngữ cảnh</small>
+                    <a href="https://dictionary.cambridge.org/" target="_blank" rel="noopener noreferrer" class="btn btn-secondary btn-sm">Mở Cambridge Dict ↗</a>
+                  </div>
+                </article>
+
+                <article class="res-item-card">
+                  <div>
+                    <div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
+                      <span class="badge badge-green">API Mở miễn phí</span>
+                      <span class="badge badge-muted">Open Source API</span>
+                    </div>
+                    <h3 style="font-size:15.5px;margin-bottom:6px;">Free Dictionary API</h3>
+                    <p style="font-size:13px;color:var(--text-secondary);line-height:1.55;">Giao diện API mở hỗ trợ tra cứu định nghĩa, phiên âm IPA và âm thanh phát âm trực tiếp cho hệ thống Flashcard và tra từ nhanh.</p>
+                  </div>
+                  <div class="res-item-foot">
+                    <small style="color:var(--text-muted);">Nguồn: dictionaryapi.dev</small>
+                    <a href="https://dictionaryapi.dev/" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm">Mở Free Dictionary API ↗</a>
+                  </div>
+                </article>
+              </div>
+            </section>
+
+            <!-- Nhóm 3: Đề luyện 4 Kỹ năng & Khung đánh giá CEFR -->
+            <section class="card" data-reveal data-reveal-delay="2">
+              <div class="card-header">
+                <div>
+                  <h2 class="card-title" style="font-size:18px;">3️⃣ Nguồn Đề luyện 4 Kỹ năng &amp; Khung Đánh giá CEFR</h2>
+                  <p class="card-sub">Khung tham chiếu cho mục Quiz &amp; Kho Đề 4 Kỹ năng và hệ thống Test định vị đầu vào</p>
+                </div>
+                <span class="badge badge-gold">4 Skills &amp; CEFR</span>
+              </div>
+              <div class="res-group-grid">
+                <article class="res-item-card">
+                  <div>
+                    <div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
+                      <span class="badge badge-teal">Khung 4 Kỹ năng A1–C1</span>
+                      <span class="badge badge-muted">British Council</span>
+                    </div>
+                    <h3 style="font-size:15.5px;margin-bottom:6px;">British Council — LearnEnglish</h3>
+                    <p style="font-size:13px;color:var(--text-secondary);line-height:1.55;">Hệ thống khung luyện tập chuẩn hóa cho 4 kỹ năng Listening, Speaking, Reading, Writing phân theo từng bậc CEFR A1 đến C1.</p>
+                  </div>
+                  <div class="res-item-foot">
+                    <small style="color:var(--text-muted);">Vai trò: Khung luyện 4 kỹ năng</small>
+                    <a href="https://learnenglish.britishcouncil.org/" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm">Mở LearnEnglish ↗</a>
+                  </div>
+                </article>
+
+                <article class="res-item-card">
+                  <div>
+                    <div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
+                      <span class="badge badge-indigo">Tiêu chí chấm chuẩn</span>
+                      <span class="badge badge-muted">Cambridge Assessment</span>
+                    </div>
+                    <h3 style="font-size:15.5px;margin-bottom:6px;">Cambridge English Assessment</h3>
+                    <p style="font-size:13px;color:var(--text-secondary);line-height:1.55;">Chuẩn đề thi mẫu quốc tế (KET, PET, FCE, CAE, IELTS) và tiêu chí đánh giá Speaking / Writing làm căn cứ quy đổi điểm CEFR &amp; Band.</p>
+                  </div>
+                  <div class="res-item-foot">
+                    <small style="color:var(--text-muted);">Vai trò: Tiêu chí khảo thí</small>
+                    <a href="https://www.cambridgeenglish.org/" target="_blank" rel="noopener noreferrer" class="btn btn-secondary btn-sm">Mở Cambridge English ↗</a>
+                  </div>
+                </article>
+
+                <article class="res-item-card">
+                  <div>
+                    <div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
+                      <span class="badge badge-green">Nghe + Transcript miễn phí</span>
+                      <span class="badge badge-muted">ELLLO</span>
+                    </div>
+                    <h3 style="font-size:15.5px;margin-bottom:6px;">ELLLO — English Listening Lesson Library Online</h3>
+                    <p style="font-size:13px;color:var(--text-secondary);line-height:1.55;">Thư viện hội thoại luyện nghe tiếng Anh trực tuyến miễn phí kèm Transcript song song và bài tập trắc nghiệm đa giọng đọc toàn cầu.</p>
+                  </div>
+                  <div class="res-item-foot">
+                    <small style="color:var(--text-muted);">Vai trò: Tham khảo cấu trúc Listening</small>
+                    <a href="https://www.elllo.org/" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm">Mở ELLLO ↗</a>
+                  </div>
+                </article>
+
+                <article class="res-item-card">
+                  <div>
+                    <div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
+                      <span class="badge badge-green">Luyện đề &amp; OER mở</span>
+                      <span class="badge badge-muted">Test-English &amp; OER Commons</span>
+                    </div>
+                    <h3 style="font-size:15.5px;margin-bottom:6px;">Test-English &amp; OER Commons</h3>
+                    <p style="font-size:13px;color:var(--text-secondary);line-height:1.55;">Hệ thống bài kiểm tra trực tuyến theo trình độ CEFR kết hợp thư viện tài nguyên giáo dục mở (Open Educational Resources) phục vụ tự học và giảng dạy.</p>
+                  </div>
+                  <div class="res-item-foot">
+                    <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                      <a href="https://test-english.com/" target="_blank" rel="noopener noreferrer" class="btn btn-secondary btn-sm">Test-English ↗</a>
+                      <a href="https://oercommons.org/" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm">OER Commons ↗</a>
+                    </div>
+                  </div>
+                </article>
+              </div>
+            </section>
+
+            <!-- Hộp ghi chú học thuật & Bản quyền -->
+            <section class="res-copyright-box" data-reveal data-reveal-delay="2">
+              <strong style="color:var(--brand-teal);font-size:15px;display:block;margin-bottom:6px;">🛡️ Cam kết Học thuật &amp; Tuân thủ Bản quyền (Academic Integrity &amp; OER Notice)</strong>
+              Dự án <strong>LinguaFlow</strong> tuân thủ nghiêm túc các quy định về bản quyền và liêm chính học thuật: hệ thống chỉ tham chiếu khung chuẩn năng lực châu Âu (<strong>CEFR A1–C1</strong>), cấu trúc phân loại kỹ năng và các tài nguyên giáo dục mở (<strong>OER / CC-BY-SA / Free API</strong>). Toàn bộ phần giải thích tiếng Việt, câu ví dụ gần gũi đời sống, đề luyện 4 kỹ năng và hệ thống câu hỏi Quiz đều được đội ngũ biên soạn mới phục vụ riêng cho mục đích học tập, tự ôn luyện và nghiên cứu giáo dục phi thương mại.
+            </section>
+          </div>
+          <aside class="right-panel" id="app-right-panel"></aside>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <script src="../js/config.js"></script>
+  <script src="../js/app.js"></script>
+  <script src="../js/db-fallback.js"></script>
+  <script src="../js/api.js"></script>
+  <script src="../js/main.js"></script>
+  <script>
+    LinguaFlowApp.renderShell({ role: 'student', active: 'student-resources.html', pageTitle: 'Nguồn tài liệu chuẩn' });
+    LinguaFlowMain.boot({ role: 'student' });
+  </script>
+</body>
+</html>

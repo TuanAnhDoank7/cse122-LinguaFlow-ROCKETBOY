@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Quản lý Giao diện &amp; Sự kiện — LinguaFlow Admin</title>
+  <link rel="stylesheet" href="../css/style.css" />
+  <link rel="stylesheet" href="../css/motion.css" />
+  <link rel="stylesheet" href="../css/responsive.css" />
+  <style>
+    .ui-row {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 12px; flex-wrap: wrap; padding: 13px 15px; border-radius: 13px;
+      background: var(--bg-surface-2); border: 1px solid var(--border-subtle);
+    }
+    .accent-dot {
+      width: 32px; height: 32px; border-radius: 50%; border: 2px solid transparent;
+      cursor: pointer; transition: transform .15s;
+    }
+    .accent-dot:hover { transform: scale(1.08); }
+    .accent-dot.active { border-color: var(--text-primary); box-shadow: 0 0 0 3px var(--bg-surface); }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar" id="app-sidebar"></aside>
+    <div class="main-area">
+      <header class="topbar" id="app-topbar"></header>
+      <main class="page-content">
+        <div class="bento-body">
+          <div style="display:flex;flex-direction:column;gap:20px;">
+            <!-- Event Banner Manager -->
+            <section class="card" data-reveal>
+              <div class="card-header">
+                <div>
+                  <span class="badge badge-teal">🎨 Quản lý Giao diện &amp; Trải nghiệm</span>
+                  <h1 class="card-title" style="font-size:21px;margin-top:6px;">Banner Sự kiện (Trang chủ &amp; Dashboard SV)</h1>
+                </div>
+                <label style="display:inline-flex;align-items:center;gap:8px;font-weight:700;font-size:13px;cursor:pointer;">
+                  <input type="checkbox" id="ap-banner-on" style="width:18px;height:18px;" />
+                  <span>Hiển thị Banner</span>
+                </label>
+              </div>
+
+              <div class="grid-2" style="margin-bottom:12px;">
+                <div class="form-group">
+                  <label class="form-label" for="ap-banner-title">Tiêu đề Banner</label>
+                  <input class="input" id="ap-banner-title" />
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="ap-banner-cta">Chữ trên nút CTA</label>
+                  <input class="input" id="ap-banner-cta" />
+                </div>
+              </div>
+              <div class="grid-2" style="margin-bottom:14px;">
+                <div class="form-group">
+                  <label class="form-label" for="ap-banner-desc">Mô tả ngắn</label>
+                  <input class="input" id="ap-banner-desc" />
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="ap-banner-url">Đường dẫn đích (Link)</label>
+                  <select class="select" id="ap-banner-url">
+                    <option value="placement-test.html">placement-test.html (Test đầu vào)</option>
+                    <option value="student-foundations.html">student-foundations.html (Kiến thức nền tảng)</option>
+                    <option value="student-flashcard.html">student-flashcard.html (Flashcard &amp; Game)</option>
+                    <option value="student-quiz.html">student-quiz.html (Quiz &amp; Kho đề)</option>
+                  </select>
+                </div>
+              </div>
+
+              <div id="ap-banner-preview" style="padding:16px 18px;border-radius:14px;background:var(--flow-gradient);color:#fff;margin-bottom:14px;"></div>
+
+              <div style="display:flex;justify-content:flex-end;">
+                <button type="button" class="btn btn-primary" id="btn-save-banner">💾 Lưu Banner sự kiện</button>
+              </div>
+            </section>
+
+            <!-- Pinned Content & Widget Toggles -->
+            <div class="grid-2" data-reveal data-reveal-delay="1">
+              <section class="card">
+                <h2 class="card-title" style="margin-bottom:6px;">📌 Ghim Nội dung Nổi bật</h2>
+                <p class="card-sub" style="margin-bottom:14px;">Chọn khóa học, đề thi hoặc bài Cẩm nang mất gốc hiển thị ưu tiên trên Dashboard SV.</p>
+                <div class="form-group">
+                  <label class="form-label" for="ap-pin-select">Nội dung đang ghim ưu tiên</label>
+                  <select class="select" id="ap-pin-select">
+                    <option value="student-foundations.html|Cẩm nang Mất gốc — 10 Bài Kiến thức nền tảng (A2–B2)">🧱 Cẩm nang Mất gốc — 10 Bài Kiến thức nền tảng</option>
+                    <option value="student-flashcard.html|Kho 3,098 Từ vựng Mở CEFR & 2 Trò chơi">🃏 Kho 3,098 Từ vựng Mở CEFR &amp; 2 Trò chơi</option>
+                    <option value="student-quiz.html|Bộ đề mẫu 4 Kỹ năng & Quiz Chuẩn B1–B2">📝 Bộ đề mẫu 4 Kỹ năng &amp; Quiz Chuẩn B1–B2</option>
+                    <option value="placement-test.html|Bài Kiểm tra Định vị Trình độ CEFR (30 câu)">🎯 Bài Kiểm tra Định vị Trình độ CEFR (30 câu)</option>
+                  </select>
+                </div>
+                <button type="button" class="btn btn-primary btn-sm" id="btn-save-pin">📌 Cập nhật nội dung ghim</button>
+              </section>
+
+              <section class="card">
+                <h2 class="card-title" style="margin-bottom:6px;">🏷️ Khẩu hiệu Sự kiện &amp; Màu nhấn</h2>
+                <p class="card-sub" style="margin-bottom:14px;">Đổi khẩu hiệu dưới Logo (VD: Ôn thi cuối kỳ) và màu nhấn chủ đạo toàn hệ thống.</p>
+                <div class="form-group">
+                  <label class="form-label" for="ap-slogan">Khẩu hiệu dưới Logo</label>
+                  <input class="input" id="ap-slogan" placeholder="ENGLISH LEARNING" />
+                </div>
+                <div style="display:flex;align-items:center;gap:10px;margin-bottom:14px;flex-wrap:wrap;" id="ap-color-swatches">
+                  <span style="font-size:12.5px;font-weight:700;color:var(--text-muted);">Màu nhấn:</span>
+                  <button type="button" class="accent-dot" data-color="#0D9488" style="background:#0D9488;" title="Xanh ngọc mặc định"></button>
+                  <button type="button" class="accent-dot" data-color="#0284C7" style="background:#0284C7;" title="Xanh dương"></button>
+                  <button type="button" class="accent-dot" data-color="#4F46E5" style="background:#4F46E5;" title="Tím Indigo"></button>
+                  <button type="button" class="accent-dot" data-color="#D97706" style="background:#D97706;" title="Vàng cam sự kiện"></button>
+                </div>
+                <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                  <button type="button" class="btn btn-primary btn-sm" id="btn-save-brand">💾 Áp dụng giao diện</button>
+                  <button type="button" class="btn btn-secondary btn-sm" id="btn-reset-brand">Khôi phục mặc định</button>
+                </div>
+              </section>
+            </div>
+
+            <!-- Widget Visibility & Maintenance Mode -->
+            <section class="card" data-reveal data-reveal-delay="2">
+              <div class="card-header">
+                <div>
+                  <h2 class="card-title">🧩 Bật / Tắt Khối hiển thị (Widgets) &amp; Thông báo Bảo trì</h2>
+                  <p class="card-sub">Bật hoặc ẩn tức thì các khu vực trên giao diện Học viên &amp; Giảng viên.</p>
+                </div>
+              </div>
+              <div style="display:flex;flex-direction:column;gap:10px;">
+                <label class="ui-row" style="cursor:pointer;">
+                  <span><strong>🏆 Bảng xếp hạng (Đua Top Vinh Danh)</strong><br/><small style="color:var(--text-muted);">Hiển thị ở cột phải trên Dashboard và các trang học tập</small></span>
+                  <input type="checkbox" id="wg-leaderboard" style="width:18px;height:18px;" />
+                </label>
+                <label class="ui-row" style="cursor:pointer;">
+                  <span><strong>🔥 Chuỗi Streak &amp; Mục tiêu Sao Tuần</strong><br/><small style="color:var(--text-muted);">Hiển thị chuỗi ngày học liên tiếp và thanh tiến độ sao tuần</small></span>
+                  <input type="checkbox" id="wg-streak" style="width:18px;height:18px;" />
+                </label>
+                <label class="ui-row" style="cursor:pointer;">
+                  <span><strong>🤖 Khối Gợi ý AI &amp; Luyện Nói nhanh</strong><br/><small style="color:var(--text-muted);">Hiển thị nút gợi ý AI Coach trên Dashboard học viên</small></span>
+                  <input type="checkbox" id="wg-ai" style="width:18px;height:18px;" />
+                </label>
+                <div class="ui-row" style="border-color:rgba(245,158,11,.35);background:var(--effort-gold-bg);">
+                  <div style="flex:1;min-width:220px;">
+                    <strong style="color:var(--effort-gold-text);">🛠️ Chế độ Thông báo Bảo trì toàn hệ thống</strong>
+                    <input class="input" id="ap-maint-msg" style="margin-top:8px;font-size:13px;" placeholder="Nội dung thông báo bảo trì..." />
+                  </div>
+                  <label style="display:inline-flex;align-items:center;gap:8px;font-weight:700;cursor:pointer;">
+                    <input type="checkbox" id="wg-maint" style="width:18px;height:18px;" />
+                    <span>Bật bảo trì</span>
+                  </label>
+                </div>
+              </div>
+              <div style="margin-top:14px;display:flex;justify-content:flex-end;">
+                <button type="button" class="btn btn-primary" id="btn-save-widgets">💾 Lưu cấu hình Widget</button>
+              </div>
+            </section>
+          </div>
+          <aside class="right-panel" id="app-right-panel"></aside>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <script src="../js/config.js"></script>
+  <script src="../js/app.js"></script>
+  <script src="../js/db-fallback.js"></script>
+  <script src="../js/api.js"></script>
+  <script src="../js/main.js"></script>
+  <script>
+    LinguaFlowApp.renderShell({ role: 'admin', active: 'admin-appearance.html', pageTitle: 'Quản lý Giao diện' });
+    LinguaFlowMain.boot({ role: 'admin' });
+    let pickedColor = '#0D9488';
+
+    function syncAppearanceToApi(ap) {
+      if (!window.LinguaFlowAPI) return;
+      LinguaFlowAPI.patch('systemSettings', {
+        eventBanner: {
+          enabled: Boolean(ap.eventBannerEnabled),
+          title: ap.eventTitle || '',
+          description: ap.eventDesc || '',
+          ctaText: ap.eventCtaText || 'Khám phá ngay',
+          ctaUrl: ap.eventCtaUrl || 'placement-test.html'
+        },
+        brand: {
+          slogan: ap.brandSlogan || 'ENGLISH LEARNING',
+          accentColor: ap.accentColor || '#0D9488'
+        },
+        widgets: {
+          showLeaderboard: !(ap.widgets && ap.widgets.leaderboard === false),
+          showStreak: !(ap.widgets && ap.widgets.streak === false),
+          showAiSuggestions: !(ap.widgets && ap.widgets.aiSuggestions === false),
+          maintenanceMode: Boolean(ap.widgets && ap.widgets.maintenanceMode)
+        }
+      }).catch(() => {});
+    }
+
+    function updateBannerPreview() {
+      const on = document.getElementById('ap-banner-on').checked;
+      const t = document.getElementById('ap-banner-title').value || 'Tiêu đề sự kiện';
+      const d = document.getElementById('ap-banner-desc').value || '';
+      const cta = document.getElementById('ap-banner-cta').value || 'Xem ngay';
+      const box = document.getElementById('ap-banner-preview');
+      box.style.opacity = on ? '1' : '0.45';
+      box.innerHTML = `
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;">
+          <div>
+            <div style="font-size:11px;font-weight:700;opacity:.85;">${on ? 'XEM TRƯỚC BANNER (ĐANG BẬT)' : 'XEM TRƯỚC BANNER (ĐANG ẨN)'}</div>
+            <strong style="font-size:16px;display:block;margin-top:4px;">${t}</strong>
+            <div style="font-size:13px;opacity:.9;margin-top:3px;">${d}</div>
+          </div>
+          <span class="btn btn-gold btn-sm">${cta} →</span>
+        </div>
+      `;
+    }
+
+    function loadAppearance() {
+      const ap = LinguaFlowApp.getSystemConfig().appearance;
+      document.getElementById('ap-banner-on').checked = Boolean(ap.eventBannerEnabled);
+      document.getElementById('ap-banner-title').value = ap.eventTitle || '';
+      document.getElementById('ap-banner-desc').value = ap.eventDesc || '';
+      document.getElementById('ap-banner-cta').value = ap.eventCtaText || '';
+      document.getElementById('ap-banner-url').value = ap.eventCtaUrl || 'placement-test.html';
+      updateBannerPreview();
+
+      const pinSel = document.getElementById('ap-pin-select');
+      const matchOpt = Array.from(pinSel.options).find(o => o.value.startsWith((ap.pinnedContentUrl || '') + '|'));
+      if (matchOpt) pinSel.value = matchOpt.value;
+
+      document.getElementById('ap-slogan').value = ap.brandSlogan || 'ENGLISH LEARNING';
+      pickedColor = ap.accentColor || '#0D9488';
+      document.querySelectorAll('.accent-dot').forEach(d => d.classList.toggle('active', d.dataset.color.toLowerCase() === pickedColor.toLowerCase()));
+
+      const w = ap.widgets || {};
+      document.getElementById('wg-leaderboard').checked = w.leaderboard !== false;
+      document.getElementById('wg-streak').checked = w.streak !== false;
+      document.getElementById('wg-ai').checked = w.aiSuggestions !== false;
+      document.getElementById('wg-maint').checked = Boolean(w.maintenanceMode);
+      document.getElementById('ap-maint-msg').value = ap.maintenanceMessage || '';
+    }
+
+    ['ap-banner-on', 'ap-banner-title', 'ap-banner-desc', 'ap-banner-cta'].forEach(id => {
+      document.getElementById(id).addEventListener('input', updateBannerPreview);
+      document.getElementById(id).addEventListener('change', updateBannerPreview);
+    });
+
+    document.getElementById('ap-color-swatches').addEventListener('click', (e) => {
+      const dot = e.target.closest('.accent-dot');
+      if (!dot) return;
+      pickedColor = dot.dataset.color;
+      document.querySelectorAll('.accent-dot').forEach(d => d.classList.toggle('active', d === dot));
+    });
+
+    document.getElementById('btn-save-banner').addEventListener('click', () => {
+      const cfg = LinguaFlowApp.getSystemConfig();
+      cfg.appearance.eventBannerEnabled = document.getElementById('ap-banner-on').checked;
+      cfg.appearance.eventTitle = document.getElementById('ap-banner-title').value.trim();
+      cfg.appearance.eventDesc = document.getElementById('ap-banner-desc').value.trim();
+      cfg.appearance.eventCtaText = document.getElementById('ap-banner-cta').value.trim() || 'Khám phá ngay';
+      cfg.appearance.eventCtaUrl = document.getElementById('ap-banner-url').value;
+      LinguaFlowApp.saveSystemConfig(cfg);
+      syncAppearanceToApi(cfg.appearance);
+      LinguaFlowApp.toast('✅ Đã lưu Banner sự kiện!', 'gold');
+    });
+
+    document.getElementById('btn-save-pin').addEventListener('click', () => {
+      const [url, title] = document.getElementById('ap-pin-select').value.split('|');
+      const cfg = LinguaFlowApp.getSystemConfig();
+      cfg.appearance.pinnedContentUrl = url;
+      cfg.appearance.pinnedContentTitle = title;
+      LinguaFlowApp.saveSystemConfig(cfg);
+      syncAppearanceToApi(cfg.appearance);
+      LinguaFlowApp.toast(`📌 Đã ghim "${title}" lên Dashboard Học viên!`, 'gold');
+    });
+
+    document.getElementById('btn-save-brand').addEventListener('click', () => {
+      const cfg = LinguaFlowApp.getSystemConfig();
+      cfg.appearance.brandSlogan = document.getElementById('ap-slogan').value.trim() || 'ENGLISH LEARNING';
+      cfg.appearance.accentColor = pickedColor;
+      LinguaFlowApp.saveSystemConfig(cfg);
+      syncAppearanceToApi(cfg.appearance);
+      LinguaFlowApp.toast('🎨 Đã áp dụng khẩu hiệu sự kiện & màu nhấn mới!', 'gold');
+    });
+
+    document.getElementById('btn-reset-brand').addEventListener('click', () => {
+      const cfg = LinguaFlowApp.getSystemConfig();
+      cfg.appearance.brandSlogan = 'ENGLISH LEARNING';
+      cfg.appearance.accentColor = '#0D9488';
+      LinguaFlowApp.saveSystemConfig(cfg);
+      syncAppearanceToApi(cfg.appearance);
+      loadAppearance();
+      LinguaFlowApp.toast('Đã khôi phục màu xanh ngọc & khẩu hiệu mặc định.');
+    });
+
+    document.getElementById('btn-save-widgets').addEventListener('click', () => {
+      const cfg = LinguaFlowApp.getSystemConfig();
+      cfg.appearance.widgets = {
+        leaderboard: document.getElementById('wg-leaderboard').checked,
+        streak: document.getElementById('wg-streak').checked,
+        aiSuggestions: document.getElementById('wg-ai').checked,
+        maintenanceMode: document.getElementById('wg-maint').checked
+      };
+      cfg.appearance.maintenanceMessage = document.getElementById('ap-maint-msg').value.trim();
+      LinguaFlowApp.saveSystemConfig(cfg);
+      syncAppearanceToApi(cfg.appearance);
+      LinguaFlowApp.toast('✅ Đã cập nhật hiển thị Widgets & chế độ bảo trì!', 'gold');
+    });
+
+    loadAppearance();
+  </script>
+</body>
+</html>

@@ -1,24 +1,20 @@
-# LinguaFlow — Nền tảng Học Tiếng Anh Chuẩn CEFR & Oxford 3000™
+﻿# LinguaFlow — Nền tảng Học Tiếng Anh Chuẩn CEFR & Oxford 3000™
 
 Đồ án môn **CSE122 — Phát triển Ứng dụng Web Cơ bản** (Nhóm **ROCKETBOY**).
 
 ## 1. Thành viên & Phân công
 | Thành viên | Vai trò | Nhánh Git | Phạm vi phụ trách |
 |---|---|---|---|
-| **Đoàn Văn Tuấn Anh** (SV1) | Leader | `feature/sv1-guest-student` | Design System (`css/`), Apple Motion, Core JS (`js/`), Guest/Auth (`index.html`, `preview`, `login`, `register`), toàn bộ phân hệ **Sinh viên** (Dashboard 8 trạm, Flashcard Oxford 3000™, Game **Word Shooter**, Nghe + Transcript, AI Speaking Coach, Bản đồ Điểm mù, Chatbot Ẩn danh, Quiz Anti-Cheat, Bảng Xếp Hạng). |
-| **Lê Đình Đức** (SV2) | Member | `feature/sv2-teacher` | Phân hệ **Giảng viên** (`teacher-dashboard.html` với Insight AI từ Chatbot ẩn danh + biểu đồ 6 tuần, `teacher-vocab.html`, `teacher-grading.html`) và dữ liệu chuẩn **`db.json`**. |
-| **Lê Thiên Ân** (SV3) | Member | `feature/sv3-admin-shared` | Phân hệ **Quản trị** (`admin-dashboard.html`, `admin-users.html`) và các trang dùng chung (`profile.html`, `403.html`, `404.html`). |
+| **Đoàn Văn Tuấn Anh** (SV1) | Leader | `feature/sv1-guest-student` | Design System (`css/`), Core JS & Bộ lọc 2 tầng học liệu (`js/`), Tài liệu `docs/`, Guest/Auth (`index.html`, `preview`, `login`, `register`, `forgot-password`, `placement-test`) và 16 trang **Sinh viên**. |
+| **Lê Đình Đức** (SV2) | Member | `feature/sv2-teacher` | 10 trang **Giảng viên** (`teacher-*.html`, chọn đăng học liệu `Riêng lớp` hoặc `Công khai`, quản lý & chấm riêng lớp `LF-67TTNT1`) và cơ sở dữ liệu 10 thực thể **`db.json`**. |
+| **Lê Thiên An** (SV3) | Member | `feature/sv3-admin-shared` | 4 trang **Quản trị** (`admin-*.html`, quản trị Kho Công khai CEFR cho người học tự do) và 5 trang dùng chung (`profile.html` nhập/rời mã lớp, `settings`, `notifications`, `403`, `404`). |
 
-## 2. Nguồn học liệu & Chuẩn giáo trình
-- **Khung trình độ:** CEFR (`A1` → `C1`).
-- **Nguồn từ vựng & hội thoại tham khảo:** **Oxford 3000™** và **Cambridge English**.
+## 2. Cơ chế Học liệu 2 Tầng (Người học Tự do vs Sinh viên trong Lớp)
+- **Kho Học liệu Công khai (`visibility: "public"`):** Do **Admin** quản trị theo chuẩn **CEFR (A1–C1) • Oxford 3000™ & Cambridge English** cùng các bài do **Giảng viên** mở công khai → **Người học Tự do (`classCode: null`)** học đầy đủ 100% mà không cần mã lớp.
+- **Học liệu & Bài tập Riêng của Lớp (`visibility: "class"`, `classCode: "LF-67TTNT1"`):** Chỉ sinh viên nhập mã lớp `LF-67TTNT1` mới thấy bài giao riêng và nộp bài vào danh sách chấm của Giảng viên phụ trách lớp đó.
 
-## 3. Hướng dẫn chạy thử
-Mở trực tiếp `index.html` trên trình duyệt (hoặc chạy bằng VS Code **Live Server**).
-
-### Tài khoản kiểm thử (`js/config.js` → `DEMO_MODE: true`)
-- **Sinh viên:** `student@linguaflow.edu.vn` / mật khẩu `123`
-- **Giảng viên:** `teacher@linguaflow.edu.vn` / mật khẩu `123`
-- **Admin:** `admin@linguaflow.edu.vn` / mật khẩu `123`
-
-> **Lưu ý bảo mật:** Trước khi mở cho nhiều người dùng thật, đổi `DEMO_MODE: false` trong `js/config.js` để ẩn khung tài khoản kiểm thử trên `pages/login.html`.
+## 3. Tài khoản Kiểm thử (`js/config.js` → `DEMO_MODE: true`, mật khẩu đều là `123`)
+- **SV thuộc lớp (`LF-67TTNT1`):** `student@linguaflow.edu.vn`
+- **Người học Tự do (không thuộc lớp):** `free@linguaflow.edu.vn`
+- **Giảng viên quản lý lớp:** `teacher@linguaflow.edu.vn`
+- **Admin (Kho Công khai):** `admin@linguaflow.edu.vn`

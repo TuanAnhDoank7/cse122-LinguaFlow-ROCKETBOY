@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kiến thức Nền tảng — LinguaFlow</title>
+  <link rel="stylesheet" href="../css/style.css" />
+  <link rel="stylesheet" href="../css/motion.css" />
+  <link rel="stylesheet" href="../css/responsive.css" />
+  <style>
+    .fl-layout { display:grid; grid-template-columns:300px minmax(0, 1fr); gap:18px; align-items:start; }
+    .fl-sidebar-panel { position:sticky; top:88px; max-height:calc(100vh - 110px); overflow-y:auto; }
+    #fl-detail { min-width:0; }
+    @media (max-width: 980px) {
+      .fl-layout { grid-template-columns:1fr; }
+      .fl-sidebar-panel { position:static; max-height:none; }
+    }
+    .fl-mod-title { font-size:12px; font-weight:800; text-transform:uppercase; letter-spacing:.04em; color:var(--text-muted); margin:12px 0 6px; }
+    .fl-lesson-btn { width:100%; text-align:left; padding:11px 13px; border-radius:12px; border:1px solid var(--border-subtle); background:var(--bg-surface-2); margin-bottom:8px; cursor:pointer; display:flex; justify-content:space-between; align-items:center; gap:8px; transition:all .16s; }
+    .fl-lesson-btn:hover { border-color:var(--brand-teal); }
+    .fl-lesson-btn.active { border-color:var(--brand-teal); background:rgba(13,148,136,.12); }
+    .fl-block { padding:16px; border-radius:14px; background:var(--bg-surface-2); border:1px solid var(--border-subtle); margin-bottom:14px; }
+    .fl-block h3 { font-size:15.5px; margin-bottom:10px; display:flex; align-items:center; gap:8px; }
+    .mistake-row { padding:11px 13px; border-radius:12px; background:var(--bg-surface); border:1px solid var(--border-subtle); margin-bottom:9px; font-size:13.5px; }
+    .ex-card { padding:14px; border-radius:12px; background:var(--bg-surface); border:1px solid var(--border-subtle); margin-bottom:12px; }
+    .ex-opt { width:100%; text-align:left; justify-content:flex-start; padding:9px 13px; margin-top:6px; font-size:13.5px; }
+    .ex-opt.selected { border-color:var(--brand-teal); background:rgba(13,148,136,.13); color:var(--brand-teal); }
+    .ex-opt.right { border-color:var(--progress-green) !important; background:var(--progress-green-bg) !important; color:var(--progress-green) !important; }
+    .ex-opt.wrong { border-color:var(--alert-coral) !important; background:var(--alert-coral-bg) !important; color:var(--alert-coral) !important; }
+    .ex-exp { display:none; margin-top:10px; padding:10px 12px; border-radius:10px; background:var(--bg-surface-2); border-left:4px solid var(--brand-teal); font-size:13px; color:var(--text-secondary); }
+    .ex-exp.show { display:block; }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar" id="app-sidebar"></aside>
+    <div class="main-area">
+      <header class="topbar" id="app-topbar"></header>
+      <main class="page-content">
+        <section class="card" style="padding:16px 18px;margin-bottom:18px;" data-reveal>
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;">
+            <div>
+              <span class="badge badge-teal">🧱 Hệ thống Ngữ pháp &amp; Kiến thức Cốt lõi cho Người Việt</span>
+              <h1 class="card-title" style="font-size:21px;margin-top:6px;">Kiến thức Nền tảng (A2 • B1 • B2)</h1>
+            </div>
+            <div class="cefr-pills" id="fl-lvl-filter">
+              <strong style="font-size:13px;color:var(--text-secondary);">Trình độ:</strong>
+              <button type="button" class="cefr-pill active" data-lvl="ALL">Tất cả</button>
+              <button type="button" class="cefr-pill" data-lvl="A2">A2</button>
+              <button type="button" class="cefr-pill" data-lvl="B1">B1</button>
+              <button type="button" class="cefr-pill" data-lvl="B2">B2</button>
+            </div>
+          </div>
+        </section>
+
+        <div class="fl-layout">
+          <!-- Left: Lesson list grouped by module -->
+          <aside class="card fl-sidebar-panel" style="padding:16px;" data-reveal>
+            <strong style="font-size:15px;">📚 Chuyên đề &amp; Bài học</strong>
+            <div id="fl-sidebar-list" style="margin-top:8px;"></div>
+          </aside>
+
+          <!-- Right: 4 Theory Blocks + Practice Exercises -->
+          <section class="card" id="fl-detail" data-reveal data-reveal-delay="1"></section>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <script src="../js/config.js"></script>
+  <script src="../assets/data/foundationalLessons.js"></script>
+  <script src="../js/app.js"></script>
+  <script>
+    const { store } = LinguaFlowApp.renderShell({ role: 'student', active: 'student-foundations.html', pageTitle: 'Kiến thức nền tảng' });
+    let lessons = store.foundationalLessons || [];
+    let activeLevel = 'ALL';
+    let selectedId = lessons[0]?.id || null;
+    let mcqState = {};
+    let startedAt = Date.now();
+
+    function esc(s) {
+      return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    }
+
+    function getFiltered() {
+      return activeLevel === 'ALL' ? lessons : lessons.filter(l => l.level === activeLevel);
+    }
+
+    function renderSidebar() {
+      const list = getFiltered();
+      const wrap = document.getElementById('fl-sidebar-list');
+      if (!list.length) {
+        wrap.innerHTML = '<div class="state-empty" style="padding:18px;">Chưa có bài học cho cấp độ này.</div>';
+        document.getElementById('fl-detail').innerHTML = '<div class="state-empty">Chọn cấp độ khác để xem bài học.</div>';
+        return;
+      }
+      if (!list.some(l => l.id === selectedId)) selectedId = list[0].id;
+
+      // Group by module
+      const byMod = {};
+      list.forEach(l => {
+        if (!byMod[l.module]) byMod[l.module] = [];
+        byMod[l.module].push(l);
+      });
+
+      wrap.innerHTML = Object.entries(byMod).map(([mod, items]) => `
+        <div class="fl-mod-title">${esc(mod)}</div>
+        ${items.map(l => `
+          <button type="button" class="fl-lesson-btn ${l.id === selectedId ? 'active' : ''}" data-lid="${esc(l.id)}">
+            <span style="font-weight:700;font-size:13.5px;">${esc(l.title)}</span>
+            <span class="badge badge-indigo" style="flex-shrink:0;">${esc(l.level)}</span>
+          </button>
+        `).join('')}
+      `).join('');
+
+      renderLessonDetail(list.find(l => l.id === selectedId));
+    }
+
+    function renderLessonDetail(lesson) {
+      const el = document.getElementById('fl-detail');
+      if (!lesson) return;
+      mcqState = {};
+      startedAt = Date.now();
+
+      const formulas = (lesson.theory?.formulasAndSignals || []).map(f => `
+        <tr>
+          <td><strong>${esc(f.type)}</strong></td>
+          <td><code style="font-weight:700;color:var(--brand-teal);">${esc(f.formula)}</code></td>
+          <td style="color:var(--text-secondary);">${esc(f.signals)}</td>
+        </tr>
+      `).join('');
+
+      const examples = (lesson.theory?.bilingualExamples || []).map(ex => `
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;padding:10px 12px;border-radius:10px;background:var(--bg-surface);border:1px solid var(--border-subtle);margin-bottom:8px;">
+          <div>
+            <div style="font-weight:700;">${esc(ex.en)}</div>
+            <div style="font-size:13px;color:var(--text-muted);margin-top:2px;">→ ${esc(ex.vi)}</div>
+          </div>
+          <button type="button" class="btn btn-secondary btn-sm" data-say="${esc(ex.en)}" title="Nghe câu ví dụ">🔊</button>
+        </div>
+      `).join('');
+
+      const mistakes = (lesson.commonMistakes || []).map(m => `
+        <div class="mistake-row">
+          <div><span style="color:var(--alert-coral);font-weight:800;">✗ Sai:</span> <span style="text-decoration:line-through;color:var(--alert-coral);">${esc(m.wrong)}</span></div>
+          <div style="margin-top:4px;"><span style="color:var(--progress-green);font-weight:800;">✓ Đúng:</span> <strong style="color:var(--progress-green);">${esc(m.right)}</strong></div>
+          <div style="margin-top:4px;color:var(--text-secondary);">💡 Lý do: ${esc(m.reason)}</div>
+        </div>
+      `).join('');
+
+      const exercises = (lesson.exercises || []).map((ex, i) => {
+        if (ex.type === 'mcq') {
+          return `
+            <div class="ex-card" data-ex-idx="${i}">
+              <div style="font-weight:700;margin-bottom:6px;">Câu ${i + 1} (Trắc nghiệm): ${esc(ex.question)}</div>
+              <div>
+                ${(ex.options || []).map((opt, oi) => `
+                  <button type="button" class="btn btn-secondary ex-opt" data-ex="${i}" data-val="${esc(opt)}">${String.fromCharCode(65 + oi)}. ${esc(opt)}</button>
+                `).join('')}
+              </div>
+              <div class="ex-exp" id="fl-exp-${i}"></div>
+            </div>
+          `;
+        }
+        return `
+          <div class="ex-card" data-ex-idx="${i}">
+            <div style="font-weight:700;margin-bottom:8px;">Câu ${i + 1} (Điền từ): ${esc(ex.question)}</div>
+            <input class="input" id="fl-fill-${i}" placeholder="Nhập đáp án chính xác..." style="max-width:340px;" />
+            <div class="ex-exp" id="fl-exp-${i}"></div>
+          </div>
+        `;
+      }).join('');
+
+      el.innerHTML = `
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:14px;">
+          <div>
+            <span class="badge badge-indigo">${esc(lesson.level)}</span>
+            <span class="badge badge-muted" style="margin-left:6px;">${esc(lesson.module)}</span>
+            <h2 style="font-size:22px;margin-top:8px;">${esc(lesson.title)}</h2>
+          </div>
+        </div>
+
+        <!-- Block 1: Bản chất & Cách dùng -->
+        <div class="fl-block">
+          <h3>1️⃣ Bản chất &amp; Cách dùng</h3>
+          <p style="color:var(--text-secondary);font-size:14.5px;line-height:1.65;">${esc(lesson.theory?.essenceAndUsage)}</p>
+        </div>
+
+        <!-- Block 2: Công thức & Dấu hiệu nhận biết -->
+        <div class="fl-block">
+          <h3>2️⃣ Công thức &amp; Dấu hiệu nhận biết</h3>
+          <div style="overflow-x:auto;">
+            <table class="found-table">
+              <thead><tr><th>Dạng / Cấu trúc</th><th>Công thức</th><th>Dấu hiệu nhận biết</th></tr></thead>
+              <tbody>${formulas}</tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Block 3: Ví dụ song ngữ -->
+        <div class="fl-block">
+          <h3>3️⃣ Ví dụ song ngữ</h3>
+          ${examples}
+        </div>
+
+        <!-- Block 4: Lỗi người Việt hay mắc -->
+        <div class="fl-block">
+          <h3>4️⃣ Lỗi người Việt hay mắc (Sai vs. Đúng)</h3>
+          ${mistakes}
+        </div>
+
+        <!-- Practice Exercises -->
+        <div class="fl-block" style="border-color:rgba(13,148,136,.35);">
+          <h3>✍️ Bài tập Thực hành (${(lesson.exercises || []).length} câu — Trắc nghiệm &amp; Điền từ)</h3>
+          <div id="fl-ex-wrap">${exercises}</div>
+          <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:14px;">
+            <button type="button" class="btn btn-primary btn-lg" id="fl-submit-ex">Nộp bài &amp; Chấm điểm tức thì</button>
+            <button type="button" class="btn btn-secondary" id="fl-reset-ex" style="display:none;">Làm lại ↻</button>
+            <span id="fl-score-out" style="font-weight:800;font-size:15px;color:var(--brand-teal);"></span>
+          </div>
+        </div>
+      `;
+
+      el.querySelectorAll('[data-say]').forEach(btn => {
+        btn.addEventListener('click', () => LinguaFlowApp.speak(btn.dataset.say));
+      });
+
+      el.querySelector('#fl-ex-wrap').addEventListener('click', (e) => {
+        const opt = e.target.closest('.ex-opt');
+        if (!opt) return;
+        const ei = Number(opt.dataset.ex);
+        mcqState[ei] = opt.dataset.val;
+        el.querySelectorAll(`.ex-opt[data-ex="${ei}"]`).forEach(b => b.classList.toggle('selected', b === opt));
+      });
+
+      el.querySelector('#fl-submit-ex').addEventListener('click', () => {
+        let right = 0;
+        const total = lesson.exercises.length;
+        lesson.exercises.forEach((ex, i) => {
+          const expEl = el.querySelector(`#fl-exp-${i}`);
+          let isOk = false;
+          if (ex.type === 'mcq') {
+            const picked = mcqState[i] || '';
+            isOk = picked.trim().toLowerCase() === ex.answer.trim().toLowerCase();
+            el.querySelectorAll(`.ex-opt[data-ex="${i}"]`).forEach(b => {
+              const v = b.dataset.val.trim().toLowerCase();
+              if (v === ex.answer.trim().toLowerCase()) b.classList.add('right');
+              else if (v === picked.trim().toLowerCase()) b.classList.add('wrong');
+            });
+          } else {
+            const inp = el.querySelector(`#fl-fill-${i}`);
+            const val = (inp?.value || '').trim().toLowerCase().replace(/\s+/g, ' ');
+            isOk = val === ex.answer.trim().toLowerCase().replace(/\s+/g, ' ');
+            if (inp) {
+              inp.style.borderColor = isOk ? 'var(--progress-green)' : 'var(--alert-coral)';
+            }
+          }
+          if (isOk) right++;
+          if (expEl) {
+            expEl.innerHTML = `<strong style="color:${isOk ? 'var(--progress-green)' : 'var(--alert-coral)'};">${isOk ? '✅ Chính xác!' : '❌ Chưa đúng'} — Đáp án: ${esc(ex.answer)}</strong><br/>💡 ${esc(ex.explanation)}`;
+            expEl.classList.add('show');
+          }
+        });
+        const pct = total ? Math.round((right / total) * 100) : 0;
+        el.querySelector('#fl-score-out').textContent = `Kết quả: ${right}/${total} câu (${pct}%)`;
+        el.querySelector('#fl-reset-ex').style.display = 'inline-flex';
+        const elapsed = Math.round((Date.now() - startedAt) / 1000);
+        const res = LinguaFlowApp.awardEffortStars('foundation_' + lesson.id, pct, elapsed, 5);
+        LinguaFlowApp.toast(res.awarded > 0 ? `⭐ +${res.awarded} Sao Nỗ Lực! ${res.reason}` : `Đạt ${right}/${total} câu (${pct}%)!`, res.awarded > 0 ? 'gold' : 'teal');
+        const stEl = document.getElementById('topbar-stars');
+        if (stEl) stEl.textContent = LinguaFlowApp.getActiveUser('student').stars;
+      });
+
+      el.querySelector('#fl-reset-ex').addEventListener('click', () => renderLessonDetail(lesson));
+    }
+
+    document.getElementById('fl-lvl-filter').addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-lvl]');
+      if (!btn) return;
+      activeLevel = btn.dataset.lvl;
+      document.querySelectorAll('#fl-lvl-filter .cefr-pill').forEach(b => b.classList.toggle('active', b === btn));
+      renderSidebar();
+    });
+
+    document.getElementById('fl-sidebar-list').addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-lid]');
+      if (!btn) return;
+      selectedId = btn.dataset.lid;
+      renderSidebar();
+    });
+
+    renderSidebar();
+
+    if (location.protocol === 'http:' || location.protocol === 'https:') {
+      fetch('../db.json', { cache: 'no-store' })
+        .then(r => (r.ok ? r.json() : null))
+        .then(db => {
+          if (db && Array.isArray(db.foundationalLessons) && db.foundationalLessons.length) {
+            const curIds = lessons.map(l => l.id).join('|');
+            const nextIds = db.foundationalLessons.map(l => l.id).join('|');
+            if (curIds !== nextIds || JSON.stringify(lessons) !== JSON.stringify(db.foundationalLessons)) {
+              lessons = db.foundationalLessons;
+              store.foundationalLessons = db.foundationalLessons;
+              LinguaFlowApp.saveStore(store);
+              renderSidebar();
+            }
+          }
+        })
+        .catch(() => {});
+    }
+  </script>
+</body>
+</html>

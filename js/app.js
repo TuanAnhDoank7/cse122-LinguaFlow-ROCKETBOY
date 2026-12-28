@@ -2,46 +2,66 @@
    LinguaFlow Core Runtime — js/app.js
    Author: SV1 Đoàn Văn Tuấn Anh
    Handles: Theme (Light/Dark), Auth Session, Apple Reveal,
-   Store (db.json + localStorage), Effort Stars Anti-Cheat,
-   and Unified Sidebar/Topbar Shell.
+   Store (db.json + localStorage), 2-Tier Content Visibility
+   (Public Library for Free Learners vs Private Class Code),
+   Effort Stars Anti-Cheat, and Unified 3-Column Bento Shell.
    ========================================================= */
 
 (function () {
   const CFG = window.LINGUAFLOW_CONFIG || {
     DEMO_MODE: true,
-    STORAGE_KEYS: { THEME: 'lf_theme', SESSION: 'lf_session', DATA: 'lf_store_v1' },
+    CURRICULUM: 'CEFR (A1–C1) • Oxford 3000™ & Cambridge English',
+    STORAGE_KEYS: { THEME: 'lf_theme', SESSION: 'lf_session', DATA: 'lf_store_v2' },
     ROLE_HOME: { student: 'student-dashboard.html', teacher: 'teacher-dashboard.html', admin: 'admin-dashboard.html' }
   };
 
   const DEFAULT_DB = {
-    meta: { project: 'LinguaFlow', curriculum: 'CEFR (A1–C1) • Oxford 3000™ & Cambridge English', classCode: 'LF-67TTNT1' },
+    meta: {
+      project: 'LinguaFlow',
+      curriculum: 'CEFR (A1–C1) • Oxford 3000™ & Cambridge English',
+      defaultClassCode: 'LF-67TTNT1'
+    },
+    classes: [
+      { id: 'cls-1', code: 'LF-67TTNT1', name: 'Tiếng Anh Học thuật & CNTT — Lớp 67TTNT1', teacherId: 'u-gv1', teacherName: 'GV. Trần Thị Bích', semester: 'HK1 2026-2027', studentCount: 87 }
+    ],
     users: [
-      { id: 'u-sv1', name: 'Đoàn Văn Tuấn Anh', email: 'student@linguaflow.edu.vn', password: '123', role: 'student', classCode: 'LF-67TTNT1', level: 'B1', stars: 216, weeklyStars: 51, streak: 12, streakShields: 2, status: 'active', lastActive: 'Hôm nay' },
-      { id: 'u-sv2', name: 'Nguyễn Minh Thư', email: 'minhthu@linguaflow.edu.vn', password: '123', role: 'student', classCode: 'LF-67TTNT1', level: 'B2', stars: 284, weeklyStars: 62, streak: 19, streakShields: 3, status: 'active', lastActive: 'Hôm nay' },
-      { id: 'u-sv3', name: 'Lê Hoàng Nam', email: 'hoangnam@linguaflow.edu.vn', password: '123', role: 'student', classCode: null, level: 'B1', stars: 241, weeklyStars: 58, streak: 15, streakShields: 1, status: 'active', lastActive: 'Hôm qua' },
-      { id: 'u-gv1', name: 'GV. Trần Thị Bích', email: 'teacher@linguaflow.edu.vn', password: '123', role: 'teacher', classCode: 'LF-67TTNT1', level: 'C2', stars: 0, weeklyStars: 0, streak: 18, status: 'active', lastActive: 'Hôm nay' },
-      { id: 'u-ad1', name: 'Quản trị viên Hệ thống', email: 'admin@linguaflow.edu.vn', password: '123', role: 'admin', classCode: 'ALL', level: 'C2', stars: 0, weeklyStars: 0, streak: 0, status: 'active', lastActive: 'Hôm nay' }
+      { id: 'sv-001', name: 'Đoàn Văn Tuấn Anh', email: 'studentdvta@linguaflow.edu.vn', password: 'doanvantuananh', role: 'student', classId: 'cls-01', classCode: 'LOP01', isIndependent: false, level: 'B1', learnedCount: 142, stars: 216, weeklyStars: 51, streak: 12, streakShields: 2, status: 'active', lastActive: 'Hôm nay' },
+      { id: 'u-sv2', name: 'Nguyễn Minh Thư', email: 'minhthu@linguaflow.edu.vn', password: '123', role: 'student', classCode: 'LOP01', level: 'B2', learnedCount: 198, stars: 284, weeklyStars: 62, streak: 19, streakShields: 3, status: 'active', lastActive: 'Hôm nay' },
+      { id: 'u-sv3', name: 'Lê Hoàng Nam', email: 'free@linguaflow.edu.vn', password: '123', role: 'student', classCode: null, isIndependent: true, level: 'B1', learnedCount: 128, stars: 241, weeklyStars: 58, streak: 15, streakShields: 1, status: 'active', lastActive: 'Hôm nay' },
+      { id: 'u-sv4', name: 'Phạm Khánh Linh', email: 'khanhlinh@gmail.com', password: '123', role: 'student', classCode: null, isIndependent: true, level: 'A2', learnedCount: 76, stars: 135, weeklyStars: 34, streak: 7, streakShields: 1, status: 'active', lastActive: 'Hôm qua' },
+      { id: 'gv-01', name: 'GV. Lê Đình Đức', email: 'teacherldd@linguaflow.edu.vn', password: 'ledinhduc', role: 'teacher', classId: 'cls-01', classCode: 'LOP01', level: 'C2', learnedCount: 0, stars: 0, weeklyStars: 0, streak: 18, status: 'active', lastActive: 'Hôm nay' },
+      { id: 'admin-01', name: 'Lê Thiên An (Admin)', email: 'adminlta@linguaflow.edu.vn', password: 'lethienan', role: 'admin', classCode: 'ALL', level: 'C2', learnedCount: 0, stars: 0, weeklyStars: 0, streak: 0, status: 'active', lastActive: 'Hôm nay' }
     ],
     topics: [
-      { id: 't1', title: 'Công việc & Phỏng vấn IT', level: 'B1', source: 'Oxford 3000™', wordCount: 24, progress: 88 },
-      { id: 't2', title: 'Giao tiếp Sân bay & Du lịch', level: 'A2', source: 'Oxford 3000™', wordCount: 20, progress: 75 },
-      { id: 't3', title: 'Thuyết trình Học thuật', level: 'B2', source: 'Cambridge English', wordCount: 18, progress: 52 },
-      { id: 't4', title: 'Công nghệ & Trí tuệ nhân tạo', level: 'B2', source: 'Oxford 3000™', wordCount: 22, progress: 64 }
+      { id: 't1', title: 'Giao tiếp Nền tảng & Đời sống', level: 'A1', source: 'Oxford 3000™', visibility: 'public', classCode: null, authorRole: 'admin', wordCount: 30, progress: 92 },
+      { id: 't2', title: 'Giao tiếp Sân bay & Du lịch', level: 'A2', source: 'Oxford 3000™', visibility: 'public', classCode: null, authorRole: 'admin', wordCount: 24, progress: 75 },
+      { id: 't3', title: 'Công việc & Phỏng vấn IT', level: 'B1', source: 'Oxford 3000™', visibility: 'public', classCode: null, authorRole: 'admin', wordCount: 28, progress: 88 },
+      { id: 't4', title: 'Thuyết trình Học thuật', level: 'B2', source: 'Cambridge English', visibility: 'public', classCode: null, authorRole: 'teacher', wordCount: 20, progress: 52 },
+      { id: 't5', title: 'Học thuật & Nghiên cứu AI', level: 'C1', source: 'Cambridge English', visibility: 'public', classCode: null, authorRole: 'admin', wordCount: 22, progress: 40 },
+      { id: 't6', title: 'Chuyên đề Ôn thi Giữa kỳ Lớp 67TTNT1', level: 'B1', source: 'GV. Trần Thị Bích', visibility: 'class', classCode: 'LF-67TTNT1', authorRole: 'teacher', wordCount: 18, progress: 64 }
+    ],
+    vocabSets: [
+      { id: 'vs1', topicId: 't1', title: '500 Từ Oxford 3000™ Cốt lõi (A1)', level: 'A1', cardCount: 25, source: 'Oxford 3000™', visibility: 'public', classCode: null, authorRole: 'admin' },
+      { id: 'vs2', topicId: 't2', title: 'Từ vựng Sân bay & Hải quan (A2)', level: 'A2', cardCount: 20, source: 'Oxford 3000™', visibility: 'public', classCode: null, authorRole: 'admin' },
+      { id: 'vs3', topicId: 't3', title: 'Từ vựng Kỹ thuật Phần mềm & Agile (B1)', level: 'B1', cardCount: 24, source: 'Oxford 3000™', visibility: 'public', classCode: null, authorRole: 'admin' },
+      { id: 'vs4', topicId: 't4', title: 'Từ nối Thuyết trình Cambridge (B2)', level: 'B2', cardCount: 18, source: 'GV. Trần Thị Bích (Mở công khai)', visibility: 'public', classCode: null, authorRole: 'teacher' },
+      { id: 'vs5', topicId: 't6', title: 'Bộ từ Ôn kiểm tra Unit 5 — Riêng lớp 67TTNT1', level: 'B1', cardCount: 15, source: 'GV. Trần Thị Bích', visibility: 'class', classCode: 'LF-67TTNT1', authorRole: 'teacher' }
     ],
     flashcards: [
-      { id: 'fc1', topicId: 't1', word: 'accomplish', ipa: '/əˈkʌmplɪʃ/', pos: 'verb', meaning: 'hoàn thành, đạt được mục tiêu', example: 'We accomplished the sprint goals ahead of schedule.', level: 'B1', source: 'Oxford 3000™' },
-      { id: 'fc2', topicId: 't1', word: 'collaborate', ipa: '/kəˈlæbəreɪt/', pos: 'verb', meaning: 'cộng tác, phối hợp nhóm', example: 'Frontend and backend teams collaborate daily.', level: 'B2', source: 'Oxford 3000™' },
-      { id: 'fc3', topicId: 't1', word: 'architecture', ipa: '/ˈɑːrkɪtektʃər/', pos: 'noun', meaning: 'kiến trúc hệ thống', example: 'I walked through the project architecture with confidence.', level: 'B2', source: 'Oxford 3000™' },
-      { id: 'fc4', topicId: 't2', word: 'itinerary', ipa: '/aɪˈtɪnəreri/', pos: 'noun', meaning: 'lịch trình chuyến đi', example: 'Please check your flight itinerary before boarding.', level: 'B1', source: 'Cambridge English' },
-      { id: 'fc5', topicId: 't2', word: 'boarding pass', ipa: '/ˈbɔːrdɪŋ pæs/', pos: 'noun', meaning: 'thẻ lên máy bay', example: 'May I see your passport and boarding pass, please?', level: 'A2', source: 'Oxford 3000™' }
+      { id: 'fc1', setId: 'vs3', topicId: 't3', word: 'accomplish', ipa: '/əˈkʌmplɪʃ/', pos: 'verb', meaning: 'hoàn thành, đạt được mục tiêu', example: 'We accomplished the sprint goals ahead of schedule.', level: 'B1', source: 'Oxford 3000™', visibility: 'public', classCode: null, authorRole: 'admin' },
+      { id: 'fc2', setId: 'vs3', topicId: 't3', word: 'collaborate', ipa: '/kəˈlæbəreɪt/', pos: 'verb', meaning: 'cộng tác, phối hợp nhóm', example: 'Frontend and backend teams collaborate daily.', level: 'B2', source: 'Oxford 3000™', visibility: 'public', classCode: null, authorRole: 'admin' },
+      { id: 'fc3', setId: 'vs3', topicId: 't3', word: 'architecture', ipa: '/ˈɑːrkɪtektʃər/', pos: 'noun', meaning: 'kiến trúc hệ thống', example: 'I walked through the project architecture with confidence.', level: 'B2', source: 'Oxford 3000™', visibility: 'public', classCode: null, authorRole: 'admin' },
+      { id: 'fc4', setId: 'vs2', topicId: 't2', word: 'itinerary', ipa: '/aɪˈtɪnəreri/', pos: 'noun', meaning: 'lịch trình chuyến đi', example: 'Please check your flight itinerary before boarding.', level: 'B1', source: 'Cambridge English', visibility: 'public', classCode: null, authorRole: 'admin' },
+      { id: 'fc5', setId: 'vs2', topicId: 't2', word: 'boarding pass', ipa: '/ˈbɔːrdɪŋ pæs/', pos: 'noun', meaning: 'thẻ lên máy bay', example: 'May I see your passport and boarding pass, please?', level: 'A2', source: 'Oxford 3000™', visibility: 'public', classCode: null, authorRole: 'admin' },
+      { id: 'fc6', setId: 'vs4', topicId: 't4', word: 'consequently', ipa: '/ˈkɒnsɪkwəntli/', pos: 'adverb', meaning: 'do đó, kết quả là', example: 'The query was unindexed; consequently, latency increased.', level: 'B2', source: 'GV. Trần Thị Bích', visibility: 'public', classCode: null, authorRole: 'teacher' },
+      { id: 'fc7', setId: 'vs5', topicId: 't6', word: 'specification', ipa: '/ˌspesɪfɪˈkeɪʃn/', pos: 'noun', meaning: 'đặc tả yêu cầu phần mềm (ôn tập lớp 67TTNT1)', example: 'Read the CSE122 specification carefully before coding.', level: 'B1', source: 'GV. Trần Thị Bích', visibility: 'class', classCode: 'LF-67TTNT1', authorRole: 'teacher' },
+      { id: 'fc8', setId: 'vs5', topicId: 't6', word: 'deployment', ipa: '/dɪˈplɔɪmənt/', pos: 'noun', meaning: 'triển khai phần mềm lên môi trường chạy thật', example: 'Automated deployment via GitHub Pages takes one minute.', level: 'B2', source: 'GV. Trần Thị Bích', visibility: 'class', classCode: 'LF-67TTNT1', authorRole: 'teacher' }
     ],
     listeningLessons: [
       {
         id: 'ls1',
-        title: 'Bài 3: Đoạn hội thoại ở Sân bay — Nghe nối âm',
-        level: 'B1',
-        source: 'Cambridge English Listening',
-        duration: '02:15',
+        title: 'Bài 1 (Kho Công khai): Hội thoại Sân bay — Nghe nối âm',
+        level: 'B1', source: 'Cambridge English Listening', visibility: 'public', classCode: null, authorRole: 'admin', duration: '02:15',
         transcript: [
           { time: '00:00', speaker: 'Staff', en: 'Good morning! May I see your passport and ticket, please?', vi: 'Chào buổi sáng! Tôi có thể xem hộ chiếu và vé của bạn được không?' },
           { time: '00:08', speaker: 'Traveler', en: 'Sure, here they are. Would it be possible to get a window seat?', vi: 'Chắc chắn rồi, đây ạ. Tôi có thể chọn ghế cạnh cửa sổ không?' },
@@ -53,11 +73,81 @@
           { id: 'b2', before: 'Would it be possible to get a ', answer: 'window', after: ' seat?' },
           { id: 'b3', before: 'Which ', answer: 'gate', after: ' does my flight depart from?' }
         ]
+      },
+      {
+        id: 'ls2',
+        title: 'Bài 2 (Kho Công khai): Daily Standup Meeting trong nhóm IT',
+        level: 'B1', source: 'Oxford 3000™ Workplace', visibility: 'public', classCode: null, authorRole: 'admin', duration: '01:50',
+        transcript: [
+          { time: '00:00', speaker: 'Lead', en: 'What did our team accomplish yesterday?', vi: 'Hôm qua nhóm chúng ta đã hoàn thành được những gì?' },
+          { time: '00:07', speaker: 'Dev', en: 'We fixed the responsive layout and updated the database schema.', vi: 'Chúng tôi đã sửa bố cục responsive và cập nhật lược đồ cơ sở dữ liệu.' }
+        ],
+        blanks: [
+          { id: 'b21', before: 'What did our team ', answer: 'accomplish', after: ' yesterday?' },
+          { id: 'b22', before: 'We fixed the ', answer: 'responsive', after: ' layout.' }
+        ]
+      },
+      {
+        id: 'ls3',
+        title: 'Bài 3 (Riêng lớp 67TTNT1): Audio Bổ trợ 0.75x — Quy tắc nối âm Unit 3',
+        level: 'B1', source: 'GV. Trần Thị Bích', visibility: 'class', classCode: 'LF-67TTNT1', authorRole: 'teacher', duration: '02:40',
+        transcript: [
+          { time: '00:00', speaker: 'GV Bích', en: "Pay attention to how 'check it out' sounds like 'che-ki-tout'.", vi: "Các em chú ý cách nối âm phụ âm cuối sang nguyên âm đầu trong 'check it out'." },
+          { time: '00:10', speaker: 'Sample', en: 'Please hand in your assignment before Friday evening.', vi: 'Vui lòng nộp bài tập của bạn trước tối thứ Sáu.' }
+        ],
+        blanks: [
+          { id: 'b31', before: 'Please hand in your ', answer: 'assignment', after: ' before Friday evening.' }
+        ]
       }
+    ],
+    quizzes: [
+      {
+        id: 'q1',
+        title: 'Quiz Công khai #1 — Từ vựng Oxford 3000™ & Ngữ pháp B1',
+        level: 'B1', visibility: 'public', classCode: null, authorRole: 'admin', minSeconds: 10,
+        questions: [
+          { q: 'I have lived in Hanoi ___ 2022.', options: ['for', 'since', 'during', 'from'], answer: 1, explain: "Dùng 'since' trước mốc thời gian cụ thể (năm 2022); 'for' dùng cho khoảng thời gian (vd: for 4 years)." },
+          { q: "Which word means 'hoàn thành mục tiêu' (Oxford 3000™ B1)?", options: ['accomplish', 'hesitate', 'postpone', 'abandon'], answer: 0, explain: "'accomplish' (/əˈkʌmplɪʃ/) nghĩa là hoàn thành/đạt được; 'hesitate' = do dự, 'postpone' = trì hoãn, 'abandon' = từ bỏ." },
+          { q: 'May I see your ___ and boarding pass, please?', options: ['salary', 'passport', 'receipt', 'agenda'], answer: 1, explain: "Khi làm thủ tục tại sân bay, cụm chuẩn là 'passport and boarding pass' (hộ chiếu và thẻ lên máy bay)." },
+          { q: "Choose the correct primary stress for 'architecture':", options: ['ar-CHI-tec-ture', 'AR-chi-tec-ture', 'ar-chi-TEC-ture', 'ar-chi-tec-TURE'], answer: 1, explain: "'architecture' (/ˈɑːrkɪtektʃər/) có trọng âm chính rơi vào âm tiết thứ nhất: AR-chi-tec-ture." },
+          { q: 'She ___ her presentation before the meeting started.', options: ['finishes', 'has finished', 'had finished', 'finishing'], answer: 2, explain: "Hành động xảy ra và hoàn tất trước một hành động quá khứ khác ('started') chia ở Quá khứ hoàn thành: 'had finished'." }
+        ]
+      },
+      {
+        id: 'q2',
+        title: 'Quiz Lớp 67TTNT1 — Chuyên đề Câu điều kiện loại 3 (GV Giao)',
+        level: 'B1', visibility: 'class', classCode: 'LF-67TTNT1', authorRole: 'teacher', minSeconds: 10,
+        questions: [
+          { q: "If we ___ the code earlier, we wouldn't have missed the deadline.", options: ['tested', 'had tested', 'have tested', 'test'], answer: 1, explain: "Câu điều kiện loại 3 diễn tả giả thuyết trái ngược quá khứ: mệnh đề If chia 'had + V3/ed' (had tested)." },
+          { q: 'Read the software ___ carefully before writing HTML/CSS.', options: ['specification', 'celebration', 'hesitation', 'transportation'], answer: 0, explain: "'specification' (/ˌspesɪfɪˈkeɪʃn/) là tài liệu đặc tả yêu cầu kỹ thuật (từ vựng trọng tâm Unit 5 lớp 67TTNT1)." },
+          { q: 'If she had practiced with AI Speaking Coach, she ___ more confidently.', options: ['will speak', 'spoke', 'would have spoken', 'speaks'], answer: 2, explain: "Mệnh đề chính câu điều kiện loại 3 dùng cấu trúc 'would have + V3/ed' (would have spoken)." }
+        ]
+      }
+    ],
+    quizResults: [
+      { id: 'qr1', userId: 'u-sv1', quizId: 'q1', scorePct: 80, durationSec: 48, starsEarned: 2, createdAt: '2026-12-18T19:10:00Z' },
+      { id: 'qr2', userId: 'u-sv2', quizId: 'q1', scorePct: 100, durationSec: 55, starsEarned: 3, createdAt: '2026-12-18T20:05:00Z' },
+      { id: 'qr3', userId: 'u-sv3', quizId: 'q1', scorePct: 80, durationSec: 62, starsEarned: 2, createdAt: '2026-12-19T10:12:00Z' }
+    ],
+    assignments: [
+      { id: 'as1', title: 'Bài tập Tuần 6: Ôn Câu điều kiện loại 3 & Từ vựng Unit 5', type: 'Quiz', targetUrl: 'student-quiz.html', dueDate: '2026-12-25', maxAttempts: 2, visibility: 'class', classCode: 'LF-67TTNT1', authorName: 'GV. Trần Thị Bích', status: 'open' },
+      { id: 'as2', title: 'Thu âm 90s giới thiệu dự án Web bằng tiếng Anh', type: 'Speaking', targetUrl: 'student-submission.html', dueDate: '2026-12-26', maxAttempts: 3, visibility: 'class', classCode: 'LF-67TTNT1', authorName: 'GV. Trần Thị Bích', status: 'open' },
+      { id: 'as3', title: 'Nghe Audio bổ trợ 0.75x & điền từ nối âm Bài 3', type: 'Listening', targetUrl: 'student-listening.html', dueDate: '2026-12-24', maxAttempts: 5, visibility: 'class', classCode: 'LF-67TTNT1', authorName: 'GV. Trần Thị Bích', status: 'open' },
+      { id: 'as4', title: 'Viết Email xin thực tập Frontend (150–180 từ)', type: 'Writing', targetUrl: 'student-submission.html', dueDate: '2026-12-28', maxAttempts: 2, visibility: 'class', classCode: 'LF-67TTNT1', authorName: 'GV. Trần Thị Bích', status: 'open' },
+      { id: 'as5', title: 'Thử thách Cộng đồng: Chinh phục 20 từ Oxford 3000™ B1', type: 'Flashcard', targetUrl: 'student-flashcard.html', dueDate: '2026-12-31', maxAttempts: 99, visibility: 'public', classCode: null, authorName: 'Kho Công khai LinguaFlow', status: 'open' }
+    ],
+    submissions: [
+      { id: 'sub1', userId: 'u-sv1', student: 'Đoàn Văn Tuấn Anh', classCode: 'LF-67TTNT1', type: 'Speaking', title: 'Giới thiệu dự án Web CSE122 (90s)', submittedAt: '19/12/2026 20:15', status: 'pending', aiHint: "Phát âm rõ 88%, cần sửa âm /θ/ trong 'through'." },
+      { id: 'sub2', userId: 'u-sv2', student: 'Nguyễn Minh Thư', classCode: 'LF-67TTNT1', type: 'Writing', title: 'Email xin thực tập Frontend (180 từ)', submittedAt: '19/12/2026 19:40', status: 'graded', score: 9.2, feedback: 'Cấu trúc trang trọng chuẩn Cambridge B2.', aiHint: 'Cấu trúc trang trọng chuẩn Cambridge B2.' },
+      { id: 'sub3', userId: 'u-sv3', student: 'Lê Hoàng Nam', classCode: null, type: 'Writing', title: 'Tự luyện viết Du lịch (Người học Tự do - AI chấm)', submittedAt: '20/12/2026 18:00', status: 'ai-graded', score: 8.0, aiHint: 'Chế độ Tự do: AI chấm tự động, không đẩy vào danh sách chấm của GV lớp.' }
+    ],
+    progressLogs: [
+      { id: 'pl1', userId: 'u-sv1', activity: 'Hoàn thành Flashcard Oxford 3000™ B1', starsEarned: 2, createdAt: '2026-12-18T19:00:00Z' },
+      { id: 'pl2', userId: 'u-sv3', activity: 'Người học tự do: Hoàn thành Nghe Sân bay B1', starsEarned: 2, createdAt: '2026-12-19T10:00:00Z' }
     ],
     speakingPrompts: [
       {
-        id: 'sp1', topic: 'Phỏng vấn IT', level: 'B1',
+        id: 'sp1', topic: 'Phỏng vấn IT', level: 'B1', visibility: 'public', classCode: null,
         sentence: 'I walked through the project architecture with confidence.',
         words: [
           { w: 'I', ipa: '/aɪ/', ok: true },
@@ -71,7 +161,7 @@
         ]
       },
       {
-        id: 'sp2', topic: 'Thuyết trình học thuật', level: 'B2',
+        id: 'sp2', topic: 'Thuyết trình học thuật', level: 'B2', visibility: 'public', classCode: null,
         sentence: 'Our solution significantly improves student engagement.',
         words: [
           { w: 'Our', ipa: '/ˈaʊər/', ok: true },
@@ -85,47 +175,346 @@
     ],
     knowledgeBlindSpots: [
       { id: 'bs1', skill: 'Nghe nối âm – Bài 3', score: 42, status: 'weak', detail: 'Sai 7/12 câu nối âm phụ âm–nguyên âm trong Quiz gần nhất', targetUrl: 'student-listening.html', cta: 'Luyện Nghe + Transcript (3 phút)' },
-      { id: 'bs2', skill: 'Trọng âm 3 âm tiết (-tion / -sion)', score: 48, status: 'weak', detail: 'Dễ nhầm trọng âm từ dài khi nói', targetUrl: 'student-speaking-ai.html', cta: 'Mở AI Speaking Coach' },
+      { id: 'bs2', skill: 'Trọng âm 3 âm tiết (-tion / -sion)', score: 48, status: 'weak', detail: 'Dễ nhầm trọng âm từ dài khi nói', targetUrl: 'student-ai-coach.html', cta: 'Mở AI Speaking Coach' },
       { id: 'bs3', skill: 'Thì Hiện tại hoàn thành (since / for)', score: 58, status: 'improving', detail: 'Còn nhầm mốc thời gian và khoảng thời gian', targetUrl: 'student-quiz.html', cta: 'Làm Mini-Quiz 3 phút' },
-      { id: 'bs4', skill: 'Từ vựng Công việc (Oxford 3000 B1)', score: 88, status: 'mastered', detail: '142 / 160 từ đã thuộc vững', targetUrl: 'student-flashcard.html', cta: 'Ôn Flashcard & Word Shooter' }
+      { id: 'bs4', skill: 'Từ vựng Công việc (Oxford 3000™ B1)', score: 88, status: 'mastered', detail: '142 / 160 từ đã thuộc vững', targetUrl: 'student-flashcard.html', cta: 'Ôn Flashcard & Word Shooter' }
     ],
     chatbotInsights: [
-      { id: 'ci1', priority: 'high', tag: 'Kỹ năng Nghe • Bài 3', title: '12 SV vướng phần Nghe nối âm (Bài 3)', ratio: '46% cả lớp', suggestion: 'Nên đăng thêm audio tốc độ chậm 0.75x kèm bảng quy tắc nối âm phụ âm–nguyên âm.', count: 12 },
-      { id: 'ci2', priority: 'medium', tag: 'Ngữ pháp B1', title: '8 SV hay nhầm Thì Hiện tại hoàn thành & Quá khứ đơn', ratio: '31% cả lớp', suggestion: 'Tạo Mini-Quiz 5 câu đối chiếu since/for và mốc thời gian xác định.', count: 8 },
-      { id: 'ci3', priority: 'low', tag: 'Phát âm (IPA)', title: '6 SV ngại phát âm âm /θ/ và /ð/ trước lớp', ratio: '23% cả lớp', suggestion: 'Giao bài luyện tập riêng trên AI Speaking Coach (không chấm điểm công khai).', count: 6 }
+      { id: 'ci1', classCode: 'LF-67TTNT1', priority: 'high', tag: 'Kỹ năng Nghe • Bài 3', title: '12 SV vướng phần Nghe nối âm (Bài 3)', ratio: '46% cả lớp', suggestion: 'Nên đăng thêm audio tốc độ chậm 0.75x kèm bảng quy tắc nối âm phụ âm–nguyên âm.', count: 12, status: 'approved' },
+      { id: 'ci2', classCode: 'LF-67TTNT1', priority: 'medium', tag: 'Ngữ pháp B1', title: '8 SV hay nhầm Thì Hiện tại hoàn thành & Quá khứ đơn', ratio: '31% cả lớp', suggestion: 'Tạo Mini-Quiz 5 câu đối chiếu since/for và mốc thời gian xác định.', count: 8, status: 'approved' },
+      { id: 'ci3', classCode: 'LF-67TTNT1', priority: 'low', tag: 'Phát âm (IPA)', title: '6 SV ngại phát âm âm /θ/ và /ð/ trước lớp', ratio: '23% cả lớp', suggestion: 'Giao bài luyện tập riêng trên AI Speaking Coach (không chấm điểm công khai).', count: 6, status: 'approved' },
+      { id: 'ci4', classCode: 'LF-67TTNT2', priority: 'medium', tag: 'Spam / Chờ duyệt', title: 'Tin nhắn lặp lại chứa từ khóa không phù hợp trong kênh ẩn danh', ratio: '2 lượt gắn cờ', suggestion: 'Đã tự động chặn đẩy sang Giảng viên để chờ Admin kiểm duyệt.', count: 2, status: 'pending' }
     ],
-    quizzes: [
-      {
-        id: 'q1',
-        title: 'Quiz Unit 3 — Từ vựng Oxford 3000 & Ngữ pháp B1',
-        minSeconds: 15,
-        questions: [
-          { q: 'I have lived in Hanoi ___ 2022.', options: ['for', 'since', 'during', 'from'], answer: 1 },
-          { q: "Which word means 'hoàn thành mục tiêu' (Oxford 3000 B1)?", options: ['accomplish', 'hesitate', 'postpone', 'abandon'], answer: 0 },
-          { q: 'May I see your ___ and boarding pass, please?', options: ['salary', 'passport', 'receipt', 'agenda'], answer: 1 },
-          { q: "Choose the correct stress for 'architecture':", options: ['ar-CHI-tec-ture', 'AR-chi-tec-ture', 'ar-chi-TEC-ture', 'ar-chi-tec-TURE'], answer: 1 },
-          { q: 'She ___ her presentation before the meeting started.', options: ['finishes', 'has finished', 'had finished', 'finishing'], answer: 2 }
+    foundationalLessons: (Array.isArray(window.FOUNDATIONAL_LESSONS) && window.FOUNDATIONAL_LESSONS.length)
+      ? window.FOUNDATIONAL_LESSONS
+      : [],
+    communityMessages: [
+      { id: 'cm1', channel: 'community', author: 'GV. Trần Thị Bích', role: 'teacher', anonymous: false, text: 'Chào cả lớp! Nhớ ôn kỹ phần Nghe nối âm và thử chơi Word Match ở mục Flashcard & Game nhé.', time: '09:15' },
+      { id: 'cm2', channel: 'community', author: 'Nguyễn Minh Thư', role: 'student', anonymous: false, text: 'Dạ em vừa đạt combo x8 ở bộ từ B1, nhớ nghĩa nhanh hơn hẳn ạ!', time: '09:22' },
+      { id: 'cm3', channel: 'teacher', author: 'Học viên ẩn danh', realAuthor: 'Lê Hoàng Nam', role: 'student', anonymous: true, topic: 'Góp ý bài nghe / tốc độ audio', text: 'Em thấy phần nối âm ở bài 3 hơi nhanh, cô có thể thêm bản đọc chậm 0.75x được không ạ?', time: '10:05' }
+    ],
+    chatWarnings: {},
+    bestScores: {},
+    placementHistoryByUser: {},
+    systemConfig: {
+      publicLibrary: {
+        guestTryEnabled: true,
+        items: [
+          { id: 'pub-vocab-a1', title: 'Kho 3,098 Từ vựng CEFR (A1–C1)', type: 'Bộ từ vựng', level: 'A1–C1', source: 'OER', access: 'public' },
+          { id: 'pub-found-10', title: 'Cẩm nang Mất gốc — 10 Bài Kiến thức nền tảng (A2–B2)', type: 'Cẩm nang mất gốc', level: 'A2–B2', source: 'Tự biên soạn', access: 'public' },
+          { id: 'pub-quiz-1', title: 'Đề mẫu Quiz Công khai #1 (Từ vựng & Ngữ pháp B1)', type: 'Đề mẫu', level: 'B1', source: 'Tự biên soạn', access: 'public' },
+          { id: 'pub-ls-1', title: 'Bài Nghe Hội thoại Sân bay + Transcript đối chiếu', type: 'Listening mẫu', level: 'B1', source: 'Tatoeba', access: 'public' },
+          { id: 'pub-dict-1', title: 'Bộ tra cứu phát âm IPA & Ví dụ song ngữ mở rộng', type: 'Từ điển mở', level: 'A1–C1', source: 'Free Dictionary API', access: 'internal' }
         ]
+      },
+      placementConfig: {
+        questionCount: 30,
+        durationMinutes: 18,
+        thresholds: [
+          { level: 'A1–A2', minPct: 0, maxPct: 49, refText: 'Tham khảo: TOEIC 250–450 • IELTS 3.0–4.5' },
+          { level: 'B1', minPct: 50, maxPct: 69, refText: 'Tham khảo: TOEIC 500–650 • IELTS 5.0–5.5' },
+          { level: 'B2', minPct: 70, maxPct: 84, refText: 'Tham khảo: TOEIC 700–850 • IELTS 6.0–6.5' },
+          { level: 'C1', minPct: 85, maxPct: 100, refText: 'Tham khảo: TOEIC 880–990 • IELTS 7.0–8.5' }
+        ]
+      },
+      blindspotConfig: {
+        redMax: 50,
+        orangeMax: 75,
+        tags: [
+          { id: 'tag-1', name: 'Thì hiện tại', group: 'Ngữ pháp' },
+          { id: 'tag-2', name: 'Từ loại', group: 'Ngữ pháp' },
+          { id: 'tag-3', name: 'Câu điều kiện', group: 'Ngữ pháp' },
+          { id: 'tag-4', name: 'IPA', group: 'Phát âm' },
+          { id: 'tag-5', name: 'Listening', group: 'Kỹ năng Nghe' },
+          { id: 'tag-6', name: 'Speaking', group: 'Kỹ năng Nói' }
+        ]
+      },
+      gamification: {
+        starsQuiz: 3,
+        starsFoundation: 2,
+        starsSpeaking: 2,
+        streakMinLessonsPerDay: 1,
+        badges: [
+          { id: 'bg-1', name: 'Tân binh chăm chỉ', minStars: 50 },
+          { id: 'bg-2', name: 'Chiến binh B1', minStars: 150 },
+          { id: 'bg-3', name: 'Bậc thầy CEFR', minStars: 300 }
+        ],
+        lastLeaderboardReset: null
+      },
+      aiControl: {
+        dailySpeakingLimit: 5,
+        aiCoachEnabled: true,
+        anonymousChatbotEnabled: true,
+        sensitiveKeywords: ['dm', 'vcl', 'ngu', 'chửi', 'bậy', 'spam', 'hack'],
+        dailyUsage: {}
+      },
+      appearance: {
+        eventBannerEnabled: true,
+        eventTitle: '🎯 Tuần lễ Ôn thi Cuối kỳ CEFR — Mở khóa 10 bài Kiến thức nền tảng!',
+        eventDesc: 'Làm bài Test đầu vào để nhận lộ trình vá lỗ hổng cá nhân hóa và nhân đôi Sao Nỗ Lực.',
+        eventCtaText: 'Làm Test đầu vào ngay',
+        eventCtaUrl: 'placement-test.html',
+        pinnedContentTitle: 'Cẩm nang Mất gốc — 10 Bài Kiến thức nền tảng (A2–B2)',
+        pinnedContentUrl: 'student-foundations.html',
+        widgets: {
+          leaderboard: true,
+          streak: true,
+          aiSuggestions: true,
+          maintenanceMode: false
+        },
+        maintenanceMessage: 'Hệ thống đang bảo trì nâng cấp định kỳ. Một số tính năng AI có thể tạm gián đoạn.',
+        brandSlogan: 'ENGLISH LEARNING',
+        accentColor: '#0D9488'
       }
-    ],
-    submissions: [
-      { id: 'sub1', student: 'Đoàn Văn Tuấn Anh', classCode: 'LF-67TTNT1', type: 'Speaking', title: 'Giới thiệu dự án Web CSE122 (90s)', submittedAt: '19/12/2026 20:15', status: 'pending', aiHint: "Phát âm rõ 88%, cần sửa âm /θ/ trong 'through'." },
-      { id: 'sub2', student: 'Nguyễn Minh Thư', classCode: 'LF-67TTNT1', type: 'Writing', title: 'Email xin thực tập Frontend (180 từ)', submittedAt: '19/12/2026 19:40', status: 'graded', score: 9.2, aiHint: 'Cấu trúc trang trọng chuẩn Cambridge B2.' }
-    ],
-    bestScores: {}
+    }
   };
+
+  function syncFoundationalLessons(parsed) {
+    if (!Array.isArray(window.FOUNDATIONAL_LESSONS) || !window.FOUNDATIONAL_LESSONS.length) return false;
+    const DEMO_IDS = new Set(['fl-a2-01', 'fl-b1-01', 'fl-b2-01']);
+    const existing = Array.isArray(parsed.foundationalLessons) ? parsed.foundationalLessons : [];
+    const customOnly = existing.filter(l => l && !DEMO_IDS.has(l.id) && !window.FOUNDATIONAL_LESSONS.some(n => n.id === l.id));
+    const merged = [...JSON.parse(JSON.stringify(window.FOUNDATIONAL_LESSONS)), ...customOnly];
+    if (JSON.stringify(existing) !== JSON.stringify(merged)) {
+      parsed.foundationalLessons = merged;
+      return true;
+    }
+    return false;
+  }
+
+  function hydrateUsersFromApiCache(parsed) {
+    try {
+      const needsUpgrade = !Array.isArray(parsed.users) || parsed.users.length < 316 || !parsed.users.some(u => u.email === 'adminlta@linguaflow.edu.vn');
+      if (!needsUpgrade) return false;
+      const apiRaw = localStorage.getItem('lf_api_db_v3');
+      if (apiRaw) {
+        const apiDb = JSON.parse(apiRaw);
+        if (Array.isArray(apiDb.users) && apiDb.users.length >= 316 && apiDb.users.some(u => u.email === 'adminlta@linguaflow.edu.vn')) {
+          parsed.users = JSON.parse(JSON.stringify(apiDb.users));
+          if (Array.isArray(apiDb.classes) && apiDb.classes.length) {
+            parsed.classes = JSON.parse(JSON.stringify(apiDb.classes));
+          }
+          return true;
+        }
+      }
+      if (window.LINGUAFLOW_FALLBACK_DB && Array.isArray(window.LINGUAFLOW_FALLBACK_DB.users) && window.LINGUAFLOW_FALLBACK_DB.users.length >= 316) {
+        parsed.users = JSON.parse(JSON.stringify(window.LINGUAFLOW_FALLBACK_DB.users));
+        if (Array.isArray(window.LINGUAFLOW_FALLBACK_DB.classes) && window.LINGUAFLOW_FALLBACK_DB.classes.length) {
+          parsed.classes = JSON.parse(JSON.stringify(window.LINGUAFLOW_FALLBACK_DB.classes));
+        }
+        return true;
+      }
+    } catch (_) {}
+    return false;
+  }
+
+  let __dbSyncStarted = false;
+  function ensureDbJsonMigrated(role) {
+    const store = getStore();
+    if (Array.isArray(store.users) && store.users.length >= 316) return;
+    if (__dbSyncStarted) return;
+    __dbSyncStarted = true;
+    const path = window.location.pathname.replace(/\\/g, '/');
+    const url = path.includes('/pages/') ? '../db.json' : './db.json';
+    fetch(url, { cache: 'no-store' })
+      .then(res => (res.ok ? res.json() : null))
+      .then(data => {
+        if (!data || !Array.isArray(data.users) || data.users.length < 316) return;
+        const cur = getStore();
+        cur.users = JSON.parse(JSON.stringify(data.users));
+        if (Array.isArray(data.classes) && data.classes.length) {
+          cur.classes = JSON.parse(JSON.stringify(data.classes));
+        }
+        saveStore(cur);
+        try { localStorage.setItem('lf_api_db_v3', JSON.stringify(data)); } catch (_) {}
+        refreshRightPanel(role || 'student');
+        window.dispatchEvent(new CustomEvent('lf:db-synced', { detail: data }));
+      })
+      .catch(() => {});
+  }
+
+  function refreshRightPanel(role) {
+    const rightPanelEl = document.getElementById('app-right-panel');
+    if (!rightPanelEl) return;
+    const store = getStore();
+    const user = getActiveUser(role || 'student');
+    rightPanelEl.innerHTML = renderRightPanel(role || 'student', user, store);
+  }
 
   function getStore() {
     try {
       const raw = localStorage.getItem(CFG.STORAGE_KEYS.DATA);
-      if (raw) return JSON.parse(raw);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        let dirty = false;
+        if (hydrateUsersFromApiCache(parsed)) dirty = true;
+        ['foundationalLessons', 'communityMessages', 'chatWarnings', 'progressLogs', 'quizResults', 'placementHistoryByUser', 'systemConfig'].forEach(key => {
+          if (parsed[key] === undefined) {
+            parsed[key] = JSON.parse(JSON.stringify(DEFAULT_DB[key]));
+            dirty = true;
+          }
+        });
+        if (parsed.systemConfig) {
+          ['publicLibrary', 'placementConfig', 'blindspotConfig', 'gamification', 'aiControl', 'appearance'].forEach(sub => {
+            if (!parsed.systemConfig[sub]) {
+              parsed.systemConfig[sub] = JSON.parse(JSON.stringify(DEFAULT_DB.systemConfig[sub]));
+              dirty = true;
+            }
+          });
+        }
+        if (syncFoundationalLessons(parsed)) dirty = true;
+        if (Array.isArray(parsed.users)) {
+          parsed.users.forEach((u, i) => {
+            if (!u.createdAt) {
+              const d = new Date(Date.now() - (parsed.users.length - i) * 86400000);
+              u.createdAt = d.toISOString();
+              dirty = true;
+            }
+          });
+        }
+        if (dirty) saveStore(parsed);
+        return parsed;
+      }
     } catch (_) {}
-    localStorage.setItem(CFG.STORAGE_KEYS.DATA, JSON.stringify(DEFAULT_DB));
-    return JSON.parse(JSON.stringify(DEFAULT_DB));
+    const fresh = JSON.parse(JSON.stringify(DEFAULT_DB));
+    hydrateUsersFromApiCache(fresh);
+    localStorage.setItem(CFG.STORAGE_KEYS.DATA, JSON.stringify(fresh));
+    return fresh;
   }
 
   function saveStore(data) {
     localStorage.setItem(CFG.STORAGE_KEYS.DATA, JSON.stringify(data));
+  }
+
+  /* =========================================================
+     Per-User Placement Test History & CEFR Sync (lf_store_v2)
+     Strictly isolated by userId — zero cross-account leakage.
+     ========================================================= */
+  function getPlacementHistory(userId) {
+    if (!userId) return [];
+    const store = getStore();
+    const map = store.placementHistoryByUser || {};
+    return Array.isArray(map[userId]) ? map[userId] : [];
+  }
+
+  function savePlacementAttempt(userId, result) {
+    if (!userId || !result) return null;
+    const store = getStore();
+    store.placementHistoryByUser = store.placementHistoryByUser || {};
+    const prev = Array.isArray(store.placementHistoryByUser[userId]) ? store.placementHistoryByUser[userId] : [];
+    store.placementHistoryByUser[userId] = [result, ...prev].slice(0, 50);
+
+    const target = (store.users || []).find(u => u.id === userId);
+    if (target) {
+      target.level = result.cefrGrade;
+      target.placementScore10 = result.scoreOutOf10;
+      target.placementBand = result.ieltsBand;
+      target.placementStatus = 'completed';
+      target.lastPlacementAt = result.completedAt;
+      target.lastActive = 'Vừa xong';
+    }
+
+    store.progressLogs = store.progressLogs || [];
+    store.progressLogs.unshift({
+      id: 'pl-pt-' + Date.now(),
+      userId,
+      activity: `Hoàn thành ${result.shortTitle || result.examTitle}: CEFR ${result.cefrGrade} (${result.scoreOutOf10.toFixed(1)}/10 • Band ${result.ieltsBand.toFixed(1)})`,
+      starsEarned: 0,
+      createdAt: result.completedAt
+    });
+
+    saveStore(store);
+    const session = getSession();
+    if (session && session.id === userId && target) {
+      setSession(target);
+    }
+    return target;
+  }
+
+  function markPlacementSkipped(userId) {
+    if (!userId) return;
+    const store = getStore();
+    const target = (store.users || []).find(u => u.id === userId);
+    if (target && target.placementStatus !== 'completed') {
+      target.placementStatus = 'skipped';
+      saveStore(store);
+      const session = getSession();
+      if (session && session.id === userId) setSession(target);
+    }
+  }
+
+  function clearPlacementHistory(userId) {
+    if (!userId) return;
+    const store = getStore();
+    store.placementHistoryByUser = store.placementHistoryByUser || {};
+    store.placementHistoryByUser[userId] = [];
+    saveStore(store);
+  }
+
+  /* =========================================================
+     2-Tier Content Visibility Engine:
+     - Public items (visibility === 'public' or !classCode):
+       accessible to EVERYONE (Free Learners + Class Students).
+     - Private class items (visibility === 'class' & classCode):
+       ONLY accessible to students/teachers with matching classCode,
+       plus Admin.
+     ========================================================= */
+  function canUserAccess(item, user) {
+    if (!item) return false;
+    const isPublic = !item.visibility || item.visibility === 'public' || !item.classCode;
+    if (!user) return isPublic;
+    if (user.role === 'admin') return true;
+    if (isPublic) return true;
+    return Boolean(user.classCode && item.classCode && user.classCode.toUpperCase() === item.classCode.toUpperCase());
+  }
+
+  function filterForUser(items, user) {
+    return (items || []).filter(it => canUserAccess(it, user));
+  }
+
+  function visibilityBadge(item) {
+    if (!item) return '';
+    if (item.visibility === 'class' && item.classCode) {
+      return `<span class="badge badge-indigo" title="Chỉ học sinh thuộc lớp ${item.classCode} mới thấy">🏫 Riêng lớp ${item.classCode}</span>`;
+    }
+    if (item.authorRole === 'teacher') {
+      return `<span class="badge badge-teal" title="Giảng viên mở công khai cho cả người học tự do">🌐 Công khai (GV đóng góp)</span>`;
+    }
+    return `<span class="badge badge-green" title="Kho học liệu chuẩn hệ thống cho mọi người học">🌐 Kho Công khai (${item.source || 'Hệ thống CEFR'})</span>`;
+  }
+
+  function getActiveUser(role = 'student') {
+    const store = getStore();
+    const session = getSession();
+    if (session) {
+      const fresh = store.users.find(u => u.id === session.id);
+      if (fresh && (!role || fresh.role === role)) return fresh;
+    }
+    return store.users.find(u => u.role === role) || store.users[0];
+  }
+
+  function joinClassByCode(rawCode) {
+    const code = (rawCode || '').trim().toUpperCase();
+    const store = getStore();
+    const session = getSession();
+    const user = store.users.find(u => u.id === (session?.id || 'u-sv1'));
+    if (!user) return { ok: false, message: 'Không tìm thấy phiên đăng nhập.' };
+
+    if (!code) {
+      user.classCode = null;
+      saveStore(store);
+      setSession(user);
+      return { ok: true, classInfo: null, message: 'Đã chuyển sang chế độ Người học Tự do (sử dụng Kho học liệu Công khai).' };
+    }
+
+    const cls = (store.classes || []).find(c => c.code.toUpperCase() === code);
+    if (!cls) {
+      return { ok: false, message: `Mã lớp "${code}" không tồn tại. Gợi ý mã lớp đang mở: LF-67TTNT1.` };
+    }
+    user.classCode = cls.code;
+    saveStore(store);
+    setSession(user);
+    return { ok: true, classInfo: cls, message: `🎉 Đã tham gia lớp ${cls.code} (${cls.teacherName})! Bạn đã mở khóa toàn bộ học liệu & bài tập riêng của lớp.` };
   }
 
   /* Theme */
@@ -133,8 +522,13 @@
     document.documentElement.setAttribute('data-theme', theme);
     localStorage.setItem(CFG.STORAGE_KEYS.THEME, theme);
     document.querySelectorAll('[data-theme-toggle]').forEach(btn => {
-      btn.textContent = theme === 'dark' ? '☀️' : '🌙';
+      if (btn.classList.contains('theme-toggle')) {
+        btn.textContent = theme === 'dark' ? '☀️' : '🌙';
+      }
       btn.setAttribute('aria-label', theme === 'dark' ? 'Chuyển sang giao diện Sáng' : 'Chuyển sang giao diện Tối');
+    });
+    document.querySelectorAll('[data-set-theme]').forEach(btn => {
+      btn.classList.toggle('active', btn.dataset.setTheme === theme);
     });
   }
 
@@ -182,7 +576,7 @@
       el.style.opacity = '0';
       el.style.transform = 'translateY(8px)';
       setTimeout(() => el.remove(), 260);
-    }, 3400);
+    }, 3600);
   }
 
   /* Effort Stars Anti-Cheat Engine */
@@ -213,14 +607,20 @@
     if (prev === undefined || newScorePct > prev) store.bestScores[activityId] = newScorePct;
 
     const session = getSession();
-    if (awarded > 0) {
-      const u = store.users.find(x => x.id === (session?.id || 'u-sv1'));
-      if (u) {
-        u.stars = (u.stars || 0) + awarded;
-        u.weeklyStars = (u.weeklyStars || 0) + awarded;
-        if (session && session.id === u.id) setSession(u);
-      }
+    const u = store.users.find(x => x.id === (session?.id || 'u-sv1'));
+    if (u && awarded > 0) {
+      u.stars = (u.stars || 0) + awarded;
+      u.weeklyStars = (u.weeklyStars || 0) + awarded;
+      if (session && session.id === u.id) setSession(u);
     }
+    store.progressLogs = store.progressLogs || [];
+    store.progressLogs.unshift({
+      id: 'pl-' + Date.now(),
+      userId: u?.id || 'u-sv1',
+      activity: `${activityId} (${newScorePct}%)`,
+      starsEarned: awarded,
+      createdAt: new Date().toISOString()
+    });
     saveStore(store);
     return { awarded, reason };
   }
@@ -250,7 +650,6 @@
     els.forEach(el => io.observe(el));
   }
 
-  /* Unified LinguaFlow Wave Logo SVG */
   const LOGO_SVG = `
     <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true">
       <path d="M4 12.5C6.2 10.2 8.8 10.2 11 12.5C13.2 14.8 15.8 14.8 18 12.5L20 10.5" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>
@@ -261,68 +660,305 @@
   const MENUS = {
     student: [
       { label: 'Tổng quan & 8 Trạm', href: 'student-dashboard.html', icon: '🏠' },
-      { label: 'Luyện Flashcard & Game', href: 'student-flashcard.html', icon: '🃏' },
-      { label: 'Game Word Shooter', href: 'student-word-shooter.html', icon: '🚀', pill: 'GAME' },
-      { label: 'Luyện Nghe + Transcript', href: 'student-listening.html', icon: '🎧', pill: 'NEW', ai: true },
-      { label: 'Nghe Thụ động Video', href: 'student-passive-video.html', icon: '🎬' },
-      { label: 'Luyện Reading (Chatbot 😊)', href: 'student-reading.html', icon: '📖' },
-      { label: 'Luyện Nói AI Coach', href: 'student-speaking-ai.html', icon: '🎙️', pill: 'AI', ai: true },
+      { label: 'Kiến thức nền tảng', href: 'student-foundations.html', icon: '🧱', pill: 'NEW' },
+      { label: 'Flashcard & Game', href: 'student-flashcard.html', icon: '🃏', pill: 'OPEN' },
+      { label: 'Luyện nghe', href: 'student-listening.html', icon: '🎧' },
+      { label: 'Luyện Reading', href: 'student-reading.html', icon: '📖' },
+      { label: 'Học cùng AI Coach', href: 'student-ai-coach.html', icon: '🎙️', pill: 'AI', ai: true },
       { label: 'Bản đồ Điểm mù', href: 'student-blindspot.html', icon: '🧭', pill: 'AI', ai: true },
-      { label: 'Chatbot Ẩn danh', href: 'student-chatbot.html', icon: '🤖', pill: 'AI', ai: true },
-      { label: 'Làm Quiz & Đề Thi', href: 'student-quiz.html', icon: '📝' },
-      { label: 'Kho Đề 4 Kỹ Năng (AI)', href: 'student-mock-exams.html', icon: '📄' },
-      { label: 'AI Chấm Bài Chi Tiết', href: 'student-ai-grading.html', icon: '✨' },
+      { label: 'Quiz & Kho đề', href: 'student-quiz.html', icon: '📝' },
       { label: 'Nộp Bài Nói/Viết', href: 'student-submission.html', icon: '🎤' },
       { label: 'Đua Top Sao', href: 'student-leaderboard.html', icon: '🏆', pill: 'TOP' },
-      { label: 'Chat Bạn học & GV', href: 'student-chat.html', icon: '💬', pill: 'CHAT' },
-      { label: 'Feedback tới Giảng viên', href: 'student-feedback.html', icon: '📩' }
+      { label: 'Cộng đồng & Trao đổi', href: 'student-community.html', icon: '💬', pill: 'CHAT' },
+      { label: 'Nguồn tài liệu', href: 'student-resources.html', icon: '📚', pill: 'OER' }
     ],
     teacher: [
-      { label: 'Tổng quan lớp & Daily Tasks', href: 'teacher-dashboard.html', icon: '📊' },
-      { label: 'Insight AI Chatbot', href: 'teacher-insight.html', icon: '🤖', pill: 'NEW', ai: true },
-      { label: 'Ngân hàng Từ & Đề thi', href: 'teacher-vocab.html', icon: '📚' },
-      { label: 'Dựng Bài Nghe & Quiz', href: 'teacher-build-audio.html', icon: '🎧' },
-      { label: 'Upload Đề & Giao Bài', href: 'teacher-upload-exam.html', icon: '📤' },
-      { label: 'Chấm Bài & Nhận xét', href: 'teacher-grading.html', icon: '✅', pill: '12' },
-      { label: 'Bản đồ điểm mù kiến thức', href: 'teacher-blindspot.html', icon: '🧭', pill: 'AI', ai: true },
-      { label: 'Hồ sơ Tiến độ Lớp', href: 'teacher-class-roster.html', icon: '👥' },
-      { label: 'Chat SV & Đồng nghiệp', href: 'teacher-chat.html', icon: '💬', pill: 'CHAT' },
-      { label: 'Feedback SV & Báo Admin', href: 'teacher-feedback.html', icon: '📩', pill: '3' }
+      {
+        group: 'Quản lý lớp học',
+        items: [
+          { label: 'Tổng quan & Daily Tasks', href: 'teacher-dashboard.html', icon: '📊' },
+          { label: 'Hồ sơ Tiến độ Lớp', href: 'teacher-class-roster.html', icon: '👥' }
+        ]
+      },
+      {
+        group: 'Học liệu & Giao bài',
+        items: [
+          { label: 'Ngân hàng Từ & Đề thi', href: 'teacher-vocab.html', icon: '📚' },
+          { label: 'Dựng Bài Nghe & Quiz', href: 'teacher-build-audio.html', icon: '🎧' },
+          { label: 'Upload Đề & Giao Bài', href: 'teacher-upload-exam.html', icon: '📤' }
+        ]
+      },
+      {
+        group: 'Chấm bài & AI Insight',
+        items: [
+          { label: 'Chấm Bài & Nhận xét', href: 'teacher-grading.html', icon: '✅', pill: '12' },
+          { label: 'Bản đồ điểm mù kiến thức', href: 'teacher-blindspot.html', icon: '🧭', pill: 'AI', ai: true },
+          { label: 'Insight AI Chatbot', href: 'teacher-insight.html', icon: '🤖', pill: 'NEW', ai: true }
+        ]
+      },
+      {
+        group: 'Tương tác',
+        items: [
+          { label: 'Chat SV & Đồng nghiệp', href: 'teacher-chat.html', icon: '💬', pill: 'CHAT' },
+          { label: 'Feedback SV & Báo Admin', href: 'teacher-feedback.html', icon: '📩', pill: '3' }
+        ]
+      }
     ],
     admin: [
       { label: 'Dashboard Quản trị', href: 'admin-dashboard.html', icon: '🛡️' },
       { label: 'Quản lý Tài khoản', href: 'admin-users.html', icon: '👥' },
-      { label: 'Cấu hình Chương trình', href: 'admin-config.html', icon: '⚙️' },
+      { label: 'Kho Công khai & Cấu hình', href: 'admin-config.html', icon: '⚙️', pill: '4 TAB' },
+      { label: 'Kiểm soát AI & Chatbot', href: 'admin-ai-control.html', icon: '🤖', pill: 'AI', ai: true },
+      { label: 'Quản lý Giao diện', href: 'admin-appearance.html', icon: '🎨', pill: 'UI' },
       { label: 'Xử lý Feedback & Báo cáo', href: 'admin-feedback.html', icon: '📩', pill: '3' },
       { label: 'Trung tâm Thông báo', href: 'notifications.html', icon: '🔔' }
     ]
   };
 
+  const TEACHER_CLASS_KEY = 'lf_teacher_selected_class';
+  const TEACHER_CLASSES = {
+    ALL: {
+      code: 'ALL',
+      label: 'Tất cả 2 lớp (87 SV)',
+      shortLabel: 'Tất cả 2 lớp',
+      badgeCode: 'LF-67TTNT1 & LF-67TTNT2',
+      copyCode: 'LF-67TTNT1',
+      studentLabel: 'Tổng sinh viên 2 lớp',
+      studentCount: 87,
+      streak: 18,
+      pendingGrading: 12,
+      urgentSupport: 4,
+      weekTrend: '+13% so với tuần trước',
+      avgCompletion: '88%',
+      avgCompletionSub: '77/87 SV nộp đúng hạn',
+      dailyStudy: '91%',
+      dailyStudySub: '+5% so với Tuần 5',
+      avgHours: '4.6 giờ/tuần',
+      avgHoursSub: 'Đạt mục tiêu B1 chung',
+      weekly: [
+        { label: 'Tuần 1', hw: 64, study: 71 },
+        { label: 'Tuần 2', hw: 70, study: 75 },
+        { label: 'Tuần 3', hw: 76, study: 81 },
+        { label: 'Tuần 4', hw: 73, study: 79 },
+        { label: 'Tuần 5', hw: 83, study: 87 },
+        { label: 'Tuần 6', hw: 88, study: 91, latest: true }
+      ],
+      tasks: [
+        { text: 'Duyệt 15 từ vựng Unit 5 cho cả 2 lớp 67TTNT1 & 67TTNT2', done: true },
+        { text: 'Gửi nhắc nhở nhóm 4 SV nguy cơ mất Streak', done: true },
+        { text: 'Chấm 12 bài Speaking & Writing chờ duyệt', done: false, href: 'teacher-grading.html', cta: 'Chấm ngay →', color: 'var(--brand-teal)' },
+        { text: 'Xem lại 3 điểm mù kiến thức nổi bật tuần này', done: false, href: 'teacher-insight.html', cta: 'Mở →', color: 'var(--quiz-indigo)' }
+      ],
+      blindSpots: [
+        { id: 'bs-c3', topic: 'Câu điều kiện loại 3', shortTopic: 'ĐK loại 3', category: 'Ngữ pháp B1', weakPct: 64, weakCount: 56, total: 87, detail: '56/87 SV nhầm cấu trúc had + V3 và would have + V3.', cta: '⚡ Bơm Mini-Test 3 phút', toastMsg: '⚡ Đã bơm Mini-Test Câu điều kiện loại 3 tới 56 SV cả 2 lớp!' },
+        { id: 'bs-link', topic: 'Nghe nối âm phụ âm–nguyên âm', shortTopic: 'Nghe nối âm', category: 'Listening B1', weakPct: 58, weakCount: 50, total: 87, detail: '50/87 SV bị lỡ từ khóa khi tốc độ đọc 1.0x.', cta: '🎧 Gửi Audio 0.75x bổ trợ', toastMsg: '🎧 Đã gửi Audio chậm 0.75x tới 50 SV cả 2 lớp!' },
+        { id: 'bs-ed', topic: 'Phát âm âm đuôi /ed/ và /s/', shortTopic: 'Đuôi /ed/, /s/', category: 'Speaking IPA', weakPct: 51, weakCount: 44, total: 87, detail: '44/87 SV thường bỏ sót âm cuối khi nói tự nhiên.', cta: '🎙️ Giao bài AI Speaking', toastMsg: '🎙️ Đã giao bài luyện AI Speaking tới 44 SV!' },
+        { id: 'bs-pp', topic: 'Hiện tại hoàn thành vs. Quá khứ đơn', shortTopic: 'HTHT vs QKĐ', category: 'Ngữ pháp B1', weakPct: 45, weakCount: 39, total: 87, detail: '39/87 SV nhầm lẫn giữa since/for và mốc thời gian quá khứ.', cta: '📝 Giao Mini-Quiz 5 câu', toastMsg: '📝 Đã giao Mini-Quiz phân biệt thì tới 39 SV!' },
+        { id: 'bs-con', topic: 'Liên từ nhượng bộ (Although/Despite)', shortTopic: 'Although/Despite', category: 'Writing B2', weakPct: 37, weakCount: 32, total: 87, detail: '32/87 SV hay viết thừa "but" hoặc nhầm "despite of".', cta: '🧱 Gửi bài Kiến thức nền tảng', toastMsg: '🧱 Đã gửi bài Unit 113 tới 32 SV!' },
+        { id: 'bs-str', topic: 'Trọng âm từ 3 âm tiết (-tion/-sion)', shortTopic: 'Trọng âm 3 âm', category: 'Pronunciation', weakPct: 29, weakCount: 25, total: 87, detail: '25/87 SV nhấn sai trọng âm từ học thuật dài.', cta: '🔊 Gửi bộ thẻ phát âm', toastMsg: '🔊 Đã gửi bộ thẻ trọng âm tới 25 SV!' }
+      ]
+    },
+    'LF-67TTNT1': {
+      code: 'LF-67TTNT1',
+      label: 'Lớp LF-67TTNT1 (45 SV)',
+      shortLabel: 'Lớp LF-67TTNT1',
+      badgeCode: 'LF-67TTNT1',
+      copyCode: 'LF-67TTNT1',
+      studentLabel: 'Sĩ số lớp LF-67TTNT1',
+      studentCount: 45,
+      streak: 18,
+      pendingGrading: 7,
+      urgentSupport: 2,
+      weekTrend: '+14% so với tuần trước',
+      avgCompletion: '89%',
+      avgCompletionSub: '40/45 SV nộp đúng hạn',
+      dailyStudy: '92%',
+      dailyStudySub: '+6% so với Tuần 5',
+      avgHours: '4.8 giờ/tuần',
+      avgHoursSub: 'Đạt mục tiêu B1',
+      weekly: [
+        { label: 'Tuần 1', hw: 62, study: 70 },
+        { label: 'Tuần 2', hw: 68, study: 74 },
+        { label: 'Tuần 3', hw: 75, study: 80 },
+        { label: 'Tuần 4', hw: 71, study: 78 },
+        { label: 'Tuần 5', hw: 82, study: 86 },
+        { label: 'Tuần 6', hw: 89, study: 92, latest: true }
+      ],
+      tasks: [
+        { text: 'Duyệt 15 từ vựng Unit 5 cho lớp LF-67TTNT1', done: true },
+        { text: 'Gửi nhắc nhở 2 SV lớp 67TTNT1 nguy cơ mất Streak', done: true },
+        { text: 'Chấm 7 bài Speaking & Writing lớp LF-67TTNT1', done: false, href: 'teacher-grading.html', cta: 'Chấm ngay →', color: 'var(--brand-teal)' },
+        { text: 'Bơm Mini-Test Câu điều kiện loại 3 cho lớp 67TTNT1', done: false, href: 'teacher-blindspot.html', cta: 'Mở →', color: 'var(--quiz-indigo)' }
+      ],
+      blindSpots: [
+        { id: 'bs-c3', topic: 'Câu điều kiện loại 3', shortTopic: 'ĐK loại 3', category: 'Ngữ pháp B1', weakPct: 68, weakCount: 31, total: 45, detail: '31/45 SV lớp 67TTNT1 nhầm cấu trúc had + V3 và would have + V3.', cta: '⚡ Bơm Mini-Test 3 phút', toastMsg: '⚡ Đã bơm Mini-Test 3 phút tới 31 SV lớp LF-67TTNT1!' },
+        { id: 'bs-ed', topic: 'Phát âm âm đuôi /ed/ và /s/', shortTopic: 'Đuôi /ed/, /s/', category: 'Speaking IPA', weakPct: 54, weakCount: 24, total: 45, detail: '24/45 SV cần bài luyện AI Speaking Coach chuyên biệt.', cta: '🎙️ Giao bài AI Speaking', toastMsg: '🎙️ Đã giao bài AI Speaking tới 24 SV lớp LF-67TTNT1!' },
+        { id: 'bs-link', topic: 'Nghe nối âm phụ âm–nguyên âm', shortTopic: 'Nghe nối âm', category: 'Listening B1', weakPct: 49, weakCount: 22, total: 45, detail: '22/45 SV gặp khó ở Bài 3 Hội thoại Sân bay.', cta: '🎧 Gửi Audio 0.75x', toastMsg: '🎧 Đã gửi Audio 0.75x tới 22 SV lớp LF-67TTNT1!' },
+        { id: 'bs-pp', topic: 'Hiện tại hoàn thành vs. Quá khứ đơn', shortTopic: 'HTHT vs QKĐ', category: 'Ngữ pháp B1', weakPct: 42, weakCount: 19, total: 45, detail: '19/45 SV còn nhầm since/for với mốc quá khứ.', cta: '📝 Giao Mini-Quiz', toastMsg: '📝 Đã giao Mini-Quiz tới 19 SV lớp LF-67TTNT1!' },
+        { id: 'bs-con', topic: 'Liên từ nhượng bộ (Although/Despite)', shortTopic: 'Although/Despite', category: 'Writing B2', weakPct: 33, weakCount: 15, total: 45, detail: '15/45 SV hay dùng sai cụm danh từ sau Despite.', cta: '🧱 Gửi bài nền tảng', toastMsg: '🧱 Đã gửi Unit 113 tới 15 SV lớp LF-67TTNT1!' },
+        { id: 'bs-str', topic: 'Trọng âm từ 3 âm tiết (-tion/-sion)', shortTopic: 'Trọng âm 3 âm', category: 'Pronunciation', weakPct: 24, weakCount: 11, total: 45, detail: '11/45 SV cần luyện thêm trọng âm từ dài.', cta: '🔊 Gửi bộ thẻ IPA', toastMsg: '🔊 Đã gửi bộ thẻ IPA tới 11 SV lớp LF-67TTNT1!' }
+      ]
+    },
+    'LF-67TTNT2': {
+      code: 'LF-67TTNT2',
+      label: 'Lớp LF-67TTNT2 (42 SV)',
+      shortLabel: 'Lớp LF-67TTNT2',
+      badgeCode: 'LF-67TTNT2',
+      copyCode: 'LF-67TTNT2',
+      studentLabel: 'Sĩ số lớp LF-67TTNT2',
+      studentCount: 42,
+      streak: 18,
+      pendingGrading: 5,
+      urgentSupport: 2,
+      weekTrend: '+11% so với tuần trước',
+      avgCompletion: '86%',
+      avgCompletionSub: '36/42 SV nộp đúng hạn',
+      dailyStudy: '90%',
+      dailyStudySub: '+4% so với Tuần 5',
+      avgHours: '4.4 giờ/tuần',
+      avgHoursSub: 'Cần đẩy mạnh Nghe B1',
+      weekly: [
+        { label: 'Tuần 1', hw: 66, study: 72 },
+        { label: 'Tuần 2', hw: 72, study: 76 },
+        { label: 'Tuần 3', hw: 77, study: 82 },
+        { label: 'Tuần 4', hw: 75, study: 80 },
+        { label: 'Tuần 5', hw: 84, study: 88 },
+        { label: 'Tuần 6', hw: 86, study: 90, latest: true }
+      ],
+      tasks: [
+        { text: 'Đăng audio tốc độ 0.75x cho bài Nghe nối âm lớp LF-67TTNT2', done: true },
+        { text: 'Nhắc 2 SV lớp 67TTNT2 hoàn thành bài tập tuần 6', done: true },
+        { text: 'Chấm 5 bài Speaking & Writing lớp LF-67TTNT2', done: false, href: 'teacher-grading.html', cta: 'Chấm ngay →', color: 'var(--brand-teal)' },
+        { text: 'Rà soát lỗ hổng Nghe nối âm (69% SV) lớp 67TTNT2', done: false, href: 'teacher-blindspot.html', cta: 'Mở →', color: 'var(--quiz-indigo)' }
+      ],
+      blindSpots: [
+        { id: 'bs-link', topic: 'Nghe nối âm phụ âm–nguyên âm', shortTopic: 'Nghe nối âm', category: 'Listening B1', weakPct: 69, weakCount: 29, total: 42, detail: '29/42 SV lớp 67TTNT2 vướng nối âm tốc độ tự nhiên.', cta: '🎧 Gửi Audio 0.75x ngay', toastMsg: '🎧 Đã gửi Audio 0.75x tới 29 SV lớp LF-67TTNT2!' },
+        { id: 'bs-c3', topic: 'Câu điều kiện loại 3', shortTopic: 'ĐK loại 3', category: 'Ngữ pháp B1', weakPct: 60, weakCount: 25, total: 42, detail: '25/42 SV nhầm mệnh đề điều kiện giả định quá khứ.', cta: '⚡ Bơm Mini-Test 3 phút', toastMsg: '⚡ Đã bơm Mini-Test tới 25 SV lớp LF-67TTNT2!' },
+        { id: 'bs-pp', topic: 'Hiện tại hoàn thành vs. Quá khứ đơn', shortTopic: 'HTHT vs QKĐ', category: 'Ngữ pháp B1', weakPct: 48, weakCount: 20, total: 42, detail: '20/42 SV nhầm thì khi chia động từ có mốc thời gian.', cta: '📝 Giao Mini-Quiz', toastMsg: '📝 Đã giao Mini-Quiz tới 20 SV lớp LF-67TTNT2!' },
+        { id: 'bs-ed', topic: 'Phát âm âm đuôi /ed/ và /s/', shortTopic: 'Đuôi /ed/, /s/', category: 'Speaking IPA', weakPct: 47, weakCount: 20, total: 42, detail: '20/42 SV cần luyện phát âm đuôi trên AI Coach.', cta: '🎙️ Giao bài AI Speaking', toastMsg: '🎙️ Đã giao bài AI Speaking tới 20 SV lớp LF-67TTNT2!' },
+        { id: 'bs-con', topic: 'Liên từ nhượng bộ (Although/Despite)', shortTopic: 'Although/Despite', category: 'Writing B2', weakPct: 41, weakCount: 17, total: 42, detail: '17/42 SV viết sai cấu trúc sau In spite of / Despite.', cta: '🧱 Gửi bài nền tảng', toastMsg: '🧱 Đã gửi Unit 113 tới 17 SV lớp LF-67TTNT2!' },
+        { id: 'bs-str', topic: 'Trọng âm từ 3 âm tiết (-tion/-sion)', shortTopic: 'Trọng âm 3 âm', category: 'Pronunciation', weakPct: 35, weakCount: 15, total: 42, detail: '15/42 SV nhấn nhầm trọng âm từ học thuật.', cta: '🔊 Gửi bộ thẻ IPA', toastMsg: '🔊 Đã gửi bộ thẻ IPA tới 15 SV lớp LF-67TTNT2!' }
+      ]
+    }
+  };
+
+  function getSelectedTeacherClass() {
+    const saved = localStorage.getItem(TEACHER_CLASS_KEY) || 'ALL';
+    return TEACHER_CLASSES[saved] ? saved : 'ALL';
+  }
+
+  function setSelectedTeacherClass(code) {
+    const valid = TEACHER_CLASSES[code] ? code : 'ALL';
+    localStorage.setItem(TEACHER_CLASS_KEY, valid);
+    const chip = document.getElementById('sidebar-role-label');
+    if (chip) {
+      chip.textContent = valid === 'ALL' ? 'GIẢNG VIÊN • TẤT CẢ 2 LỚP' : `GIẢNG VIÊN • ${valid}`;
+    }
+    window.dispatchEvent(new CustomEvent('lf:teacher-class-change', {
+      detail: { classCode: valid, data: TEACHER_CLASSES[valid] }
+    }));
+    return TEACHER_CLASSES[valid];
+  }
+
+  function renderNavItems(items, active) {
+    if (!Array.isArray(items) || !items.length) return '';
+    if (items[0] && items[0].group) {
+      return items.map(grp => `
+        <div class="sidebar-group">
+          <div class="sidebar-group-label">${grp.group}</div>
+          ${grp.items.map(it => `
+            <a class="nav-item ${active === it.href ? 'active' : ''}" href="${it.href}">
+              <span class="nav-item-left"><span>${it.icon}</span><span>${it.label}</span></span>
+              ${it.pill ? `<span class="nav-pill ${it.ai ? 'ai' : ''}">${it.pill}</span>` : ''}
+            </a>
+          `).join('')}
+        </div>
+      `).join('');
+    }
+    return items.map(it => `
+      <a class="nav-item ${active === it.href ? 'active' : ''}" href="${it.href}">
+        <span class="nav-item-left"><span>${it.icon}</span><span>${it.label}</span></span>
+        ${it.pill ? `<span class="nav-pill ${it.ai ? 'ai' : ''}">${it.pill}</span>` : ''}
+      </a>
+    `).join('');
+  }
+
+  function getSystemConfig() {
+    const store = getStore();
+    return store.systemConfig || JSON.parse(JSON.stringify(DEFAULT_DB.systemConfig));
+  }
+
+  function saveSystemConfig(nextConfig) {
+    const store = getStore();
+    store.systemConfig = nextConfig;
+    saveStore(store);
+    applySystemAppearance();
+    return nextConfig;
+  }
+
+  function applySystemAppearance() {
+    const cfg = getSystemConfig();
+    const ap = cfg.appearance || {};
+    if (ap.accentColor) {
+      document.documentElement.style.setProperty('--brand-teal', ap.accentColor);
+    }
+    if (ap.brandSlogan) {
+      document.querySelectorAll('.brand-text small').forEach(el => {
+        if (el.textContent === 'ENGLISH LEARNING' || el.dataset.lfSlogan) {
+          el.textContent = ap.brandSlogan;
+          el.dataset.lfSlogan = '1';
+        }
+      });
+    }
+    const existingMaint = document.getElementById('lf-maintenance-banner');
+    if (ap.widgets && ap.widgets.maintenanceMode) {
+      if (!existingMaint) {
+        const host = document.querySelector('.page-content') || document.querySelector('main');
+        if (host) {
+          const bar = document.createElement('div');
+          bar.id = 'lf-maintenance-banner';
+          bar.style.cssText = 'padding:12px 16px;border-radius:12px;background:var(--effort-gold-bg);border:1px solid rgba(245,158,11,.4);color:var(--effort-gold-text);font-size:13.5px;font-weight:700;display:flex;align-items:center;gap:10px;';
+          bar.innerHTML = `<span>🛠️</span><span>${ap.maintenanceMessage || 'Hệ thống đang bảo trì nâng cấp.'}</span>`;
+          host.prepend(bar);
+        }
+      }
+    } else if (existingMaint) {
+      existingMaint.remove();
+    }
+  }
+
   function renderRightPanel(role, user, store) {
+    const apWidgets = (store.systemConfig && store.systemConfig.appearance && store.systemConfig.appearance.widgets) || { leaderboard: true, streak: true };
     const students = store.users.filter(u => u.role === 'student').sort((a, b) => (b.weeklyStars || 0) - (a.weeklyStars || 0)).slice(0, 3);
     const initials = user.name.split(' ').slice(-2).map(w => w[0]).join('').toUpperCase();
-    const roleSub = role === 'teacher' ? 'Giảng viên Bộ môn Anh' : role === 'admin' ? 'Quản trị Hệ thống' : `Sinh viên • ${user.classCode || 'Tự do'}`;
+    const modeText = role === 'teacher'
+      ? `Giảng viên • Lớp ${user.classCode || 'LF-67TTNT1'}`
+      : role === 'admin'
+        ? 'Quản trị Kho Công khai & Hệ thống'
+        : (user.classCode ? `SV Lớp ${user.classCode}` : '🌐 Người học Tự do (Kho Công khai)');
     const goalCur = role === 'student' ? Math.min(15, user.weeklyStars || 12) : 15;
     return `
       <div class="card" style="padding:16px;">
-        <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px;">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:${apWidgets.streak !== false ? '14px' : '0'};">
           <div style="display:flex;align-items:center;gap:10px;">
             <div style="width:38px;height:38px;border-radius:50%;background:var(--flow-gradient);color:#fff;display:grid;place-items:center;font-weight:800;font-size:13px;">${initials}</div>
-            <div><strong style="font-size:13.5px;display:block;">${user.name}</strong><small style="color:var(--text-muted);font-size:11.5px;">${roleSub}</small></div>
+            <div><strong style="font-size:13.5px;display:block;">${user.name}</strong><small style="color:var(--text-muted);font-size:11.5px;">${modeText}</small></div>
           </div>
           <a href="notifications.html" class="theme-toggle" style="width:32px;height:32px;font-size:14px;" title="Thông báo">🔔</a>
         </div>
+        ${apWidgets.streak !== false ? `
         <div style="padding:12px;border-radius:12px;background:var(--effort-gold-bg);border:1px solid rgba(245,158,11,.25);">
           <div style="display:flex;justify-content:space-between;font-size:12.5px;font-weight:700;margin-bottom:6px;">
             <span>Mục tiêu Sao Tuần</span><span style="color:var(--effort-gold-text);">${goalCur} / 15 ⭐</span>
           </div>
-          <div class="progress" style="height:6px;background:rgba(245,158,11,.2);"><div class="progress-bar" style="width:${Math.round((goalCur/15)*100)}%;background:var(--effort-gold);"></div></div>
+          <div class="progress" style="height:6px;background:rgba(245,158,11,.2);"><div class="progress-bar" style="width:${Math.round((goalCur / 15) * 100)}%;background:var(--effort-gold);"></div></div>
           <div style="display:flex;justify-content:space-between;font-size:11.5px;margin-top:8px;color:var(--text-secondary);">
             <span>Tiến bộ: <strong style="color:var(--progress-green);">+25%</strong></span>
             <span>🛡️ ${user.streakShields || 2} Khiên</span>
           </div>
-        </div>
+        </div>` : ''}
       </div>
+      ${apWidgets.leaderboard !== false ? `
       <div class="card" style="padding:16px;">
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
           <strong style="font-size:13.5px;">🏆 Đua Top Vinh Danh</strong>
@@ -331,63 +967,57 @@
         <div style="display:flex;flex-direction:column;gap:8px;">
           ${students.map((s, idx) => `
             <div style="display:flex;align-items:center;justify-content:space-between;padding:8px 10px;border-radius:10px;background:var(--bg-surface-2);font-size:12.5px;">
-              <div><strong>#${idx + 1} ${s.name}</strong><div style="font-size:11px;color:var(--text-muted);">${s.classCode || 'Tự do'} • ${s.level}</div></div>
+              <div><strong>#${idx + 1} ${s.name}</strong><div style="font-size:11px;color:var(--text-muted);">${s.classCode ? '🏫 ' + s.classCode : '🌐 Tự do'} • ${s.level}</div></div>
               <strong style="color:var(--effort-gold-text);">${s.weeklyStars} ⭐</strong>
             </div>
           `).join('')}
         </div>
-      </div>
-      <a href="${role === 'teacher' ? 'teacher-upload-exam.html' : 'student-quiz.html'}" class="btn btn-lg" style="background:#0A2540;color:#fff;width:100%;border-radius:999px;font-size:13.5px;">
-        ⚡ ${role === 'teacher' ? 'Giao bài mới ngay' : 'Làm Quiz +3 Sao ngay'}
+      </div>` : ''}
+      <a href="${role === 'teacher' ? 'teacher-upload-exam.html' : role === 'admin' ? 'admin-config.html' : 'student-quiz.html'}" class="btn btn-lg" style="background:#0A2540;color:#fff;width:100%;border-radius:999px;font-size:13.5px;">
+        ⚡ ${role === 'teacher' ? 'Giao bài mới cho lớp' : role === 'admin' ? 'Quản lý Kho Công khai' : 'Làm Quiz +3 Sao ngay'}
       </a>
     `;
   }
 
   function renderShell({ role = 'student', active = '', pageTitle = '' }) {
     const store = getStore();
-    const session = getSession();
-    const fallbackUser = store.users.find(u => u.role === role) || store.users[0];
-    const user = (session && session.role === role) ? (store.users.find(u => u.id === session.id) || session) : fallbackUser;
+    const user = getActiveUser(role);
     const curTheme = localStorage.getItem(CFG.STORAGE_KEYS.THEME) || 'light';
 
     const sidebarEl = document.getElementById('app-sidebar');
     const topbarEl = document.getElementById('app-topbar');
+    const selectedTeacherCls = role === 'teacher' ? getSelectedTeacherClass() : null;
     if (sidebarEl) {
       const roleLabel = role === 'student'
-        ? `SINH VIÊN • ${user.classCode || 'TỰ DO'}`
-        : role === 'teacher' ? 'GIẢNG VIÊN • GV. TRẦN THỊ B' : 'QUẢN TRỊ HỆ THỐNG';
+        ? (user.classCode ? `SINH VIÊN • LỚP ${user.classCode}` : 'NGƯỜI HỌC TỰ DO • PUBLIC')
+        : role === 'teacher'
+          ? (selectedTeacherCls === 'ALL' ? 'GIẢNG VIÊN • TẤT CẢ 2 LỚP' : `GIẢNG VIÊN • ${selectedTeacherCls}`)
+          : 'QUẢN TRỊ HỆ THỐNG';
       const items = MENUS[role] || MENUS.student;
+      const isGrouped = Boolean(items[0] && items[0].group);
 
       sidebarEl.innerHTML = `
         <a class="brand" href="../index.html">
           <span class="brand-mark">${LOGO_SVG}</span>
           <span class="brand-text"><strong>Lingua<span>Flow</span></strong><small>ENGLISH LEARNING</small></span>
         </a>
-        <div class="role-chip"><span>${roleLabel}</span><span class="role-dot"></span></div>
-        <div class="sidebar-label">Điều hướng chính</div>
+        <div class="role-chip"><span id="sidebar-role-label">${roleLabel}</span><span class="role-dot"></span></div>
+        ${isGrouped ? '' : '<div class="sidebar-label">Điều hướng chính</div>'}
         <nav class="sidebar-nav" aria-label="Điều hướng chính">
-          ${items.map(it => `
-            <a class="nav-item ${active === it.href ? 'active' : ''}" href="${it.href}">
-              <span class="nav-item-left"><span>${it.icon}</span><span>${it.label}</span></span>
-              ${it.pill ? `<span class="nav-pill ${it.ai ? 'ai' : ''}">${it.pill}</span>` : ''}
-            </a>
-          `).join('')}
+          ${renderNavItems(items, active)}
         </nav>
         <div class="sidebar-footer">
           <div class="theme-segmented" role="group" aria-label="Chọn giao diện">
             <button type="button" class="theme-seg-btn ${curTheme === 'light' ? 'active' : ''}" data-set-theme="light">☀️ Nền Sáng</button>
             <button type="button" class="theme-seg-btn ${curTheme === 'dark' ? 'active' : ''}" data-set-theme="dark">🌙 Nền Tối</button>
           </div>
-          <a class="nav-item ${active === 'profile.html' ? 'active' : ''}" href="profile.html"><span class="nav-item-left"><span>👤</span><span>Hồ sơ cá nhân</span></span></a>
-          <a class="nav-item ${active === 'settings.html' ? 'active' : ''}" href="settings.html"><span class="nav-item-left"><span>⚙️</span><span>Cài đặt &amp; Thông báo</span></span></a>
+          <a class="nav-item ${active === 'profile.html' ? 'active' : ''}" href="profile.html"><span class="nav-item-left"><span>👤</span><span>${role === 'admin' ? 'Hồ sơ Quản trị' : 'Hồ sơ &amp; Mã lớp'}</span></span></a>
+          <a class="nav-item ${active === 'settings.html' ? 'active' : ''}" href="settings.html"><span class="nav-item-left"><span>⚙️</span><span>${role === 'admin' ? 'Cài đặt Hệ thống' : 'Cài đặt &amp; Thông báo'}</span></span></a>
           <a class="nav-item" href="login.html" id="btn-logout" style="color:var(--alert-coral);"><span class="nav-item-left"><span>🚪</span><span>Đăng xuất</span></span></a>
         </div>
       `;
       sidebarEl.querySelectorAll('[data-set-theme]').forEach(btn => {
-        btn.addEventListener('click', () => {
-          applyTheme(btn.dataset.setTheme);
-          sidebarEl.querySelectorAll('[data-set-theme]').forEach(b => b.classList.toggle('active', b === btn));
-        });
+        btn.addEventListener('click', () => applyTheme(btn.dataset.setTheme));
       });
       sidebarEl.querySelector('#btn-logout')?.addEventListener('click', (e) => {
         e.preventDefault();
@@ -396,31 +1026,57 @@
     }
 
     if (topbarEl) {
+      const classSwitcherHtml = role === 'teacher' ? `
+        <label class="class-switcher-wrap" aria-label="Chuyển đổi lớp giảng dạy">
+          <span class="hide-sm" style="font-size:12px;font-weight:700;color:var(--text-muted);">Lớp:</span>
+          <select id="teacher-class-switcher" class="class-switcher">
+            <option value="ALL" ${selectedTeacherCls === 'ALL' ? 'selected' : ''}>📚 Tất cả 2 lớp (87 SV)</option>
+            <option value="LF-67TTNT1" ${selectedTeacherCls === 'LF-67TTNT1' ? 'selected' : ''}>🏫 LF-67TTNT1 (45 SV)</option>
+            <option value="LF-67TTNT2" ${selectedTeacherCls === 'LF-67TTNT2' ? 'selected' : ''}>🏫 LF-67TTNT2 (42 SV)</option>
+          </select>
+        </label>
+      ` : '';
+      const modeBadge = role === 'student'
+        ? (user.classCode
+          ? `<a href="profile.html" class="badge badge-indigo" title="Đang nhận cả Kho Công khai + Tài liệu lớp ${user.classCode}">🏫 Lớp ${user.classCode}</a>`
+          : `<a href="profile.html" class="badge badge-teal" title="Đang dùng Kho học liệu Công khai — Bấm để nhập mã lớp">🌐 Học Tự do</a>`)
+        : role === 'teacher'
+          ? classSwitcherHtml
+          : `<span class="badge badge-teal hide-sm">${CFG.CURRICULUM}</span>`;
       const starBadge = role === 'student'
-        ? `<a href="student-leaderboard.html" class="badge badge-gold">⭐ <span id="topbar-stars">${user.stars || 0}</span> Sao Nỗ Lực</a>`
-        : `<span class="badge badge-teal">${CFG.CURRICULUM}</span>`;
+        ? `<a href="student-leaderboard.html" class="badge badge-gold">⭐ <span id="topbar-stars">${user.stars || 0}</span> Sao</a>`
+        : '';
       topbarEl.innerHTML = `
         <div class="topbar-left">
           <button class="mobile-menu-btn" id="btn-mobile-menu" aria-label="Mở menu">☰</button>
-          <div>
-            <strong style="font-family:var(--font-display);font-size:16px;">${pageTitle}</strong>
+          <div class="topbar-title-wrap">
+            <strong class="topbar-title">${pageTitle}</strong>
           </div>
         </div>
         <div class="topbar-right">
+          ${modeBadge}
           ${starBadge}
           <a href="notifications.html" class="theme-toggle" aria-label="Thông báo">🔔</a>
           <button class="theme-toggle" data-theme-toggle aria-label="Đổi giao diện Sáng/Tối">🌙</button>
           <a href="profile.html" class="badge badge-muted hide-sm">${user.name}</a>
         </div>
       `;
+
+      const switcher = document.getElementById('teacher-class-switcher');
+      if (switcher) {
+        switcher.addEventListener('change', () => {
+          const data = setSelectedTeacherClass(switcher.value);
+          toast(`🏫 Đang xem dữ liệu: ${data.label}`);
+        });
+      }
     }
 
     const rightPanelEl = document.getElementById('app-right-panel');
     if (rightPanelEl) {
       rightPanelEl.innerHTML = renderRightPanel(role, user, store);
     }
+    ensureDbJsonMigrated(role);
 
-    // Mobile drawer wiring
     let overlay = document.querySelector('.sidebar-overlay');
     if (!overlay && sidebarEl) {
       overlay = document.createElement('div');
@@ -436,13 +1092,68 @@
     overlay?.addEventListener('click', () => toggleDrawer(false));
 
     applyTheme(curTheme);
+    applySystemAppearance();
+
+    if (role === 'student') {
+      mountStudentMascot(user, store);
+    }
     return { store, user };
+  }
+
+  function mountStudentMascot(user, store) {
+    if (!document.querySelector('link[href*="mascot-bot.css"]')) {
+      const link = document.createElement('link');
+      link.rel = 'stylesheet';
+      link.href = '../css/mascot-bot.css';
+      document.head.appendChild(link);
+    }
+    if (window.LinguaFlowMascot) {
+      window.LinguaFlowMascot.init(user, store);
+      return;
+    }
+    if (!document.querySelector('script[src*="mascot-bot.js"]')) {
+      const sc = document.createElement('script');
+      sc.src = '../js/mascot-bot.js';
+      sc.onload = () => window.LinguaFlowMascot && window.LinguaFlowMascot.init(user, store);
+      document.body.appendChild(sc);
+    }
   }
 
   document.addEventListener('DOMContentLoaded', () => {
     initTheme();
     initReveal();
   });
+
+  async function loadOpenVocabulary() {
+    if (Array.isArray(window.__OPEN_VOCAB_CACHE) && window.__OPEN_VOCAB_CACHE.length) {
+      return window.__OPEN_VOCAB_CACHE;
+    }
+    if (Array.isArray(window.OPEN_VOCABULARY) && window.OPEN_VOCABULARY.length) {
+      window.__OPEN_VOCAB_CACHE = window.OPEN_VOCABULARY;
+      return window.__OPEN_VOCAB_CACHE;
+    }
+    try {
+      const res = await fetch('../assets/data/openVocabulary.json');
+      if (res.ok) {
+        const json = await res.json();
+        const arr = Array.isArray(json.openVocabulary) ? json.openVocabulary : [];
+        if (arr.length) {
+          window.__OPEN_VOCAB_CACHE = arr;
+          return arr;
+        }
+      }
+    } catch (_) {}
+    const fallback = (getStore().flashcards || []).map((c, idx) => ({
+      id: c.id || `vocab-fb-${idx + 1}`,
+      word: c.word,
+      partOfSpeech: c.pos || 'n',
+      phonetic: c.ipa || '',
+      meaningVi: c.meaning || '',
+      level: c.level || 'B1'
+    }));
+    window.__OPEN_VOCAB_CACHE = fallback;
+    return fallback;
+  }
 
   window.LinguaFlowApp = {
     CFG,
@@ -451,10 +1162,27 @@
     saveStore,
     getSession,
     setSession,
+    getActiveUser,
+    canUserAccess,
+    filterForUser,
+    visibilityBadge,
+    joinClassByCode,
+    loadOpenVocabulary,
+    getPlacementHistory,
+    savePlacementAttempt,
+    markPlacementSkipped,
+    clearPlacementHistory,
+    TEACHER_CLASSES,
+    getSelectedTeacherClass,
+    setSelectedTeacherClass,
+    getSystemConfig,
+    saveSystemConfig,
+    applySystemAppearance,
     logout,
     toast,
     speak,
     awardEffortStars,
+    refreshRightPanel,
     renderShell
   };
 })();

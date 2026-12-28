@@ -1,8 +1,57 @@
 /* =========================================================
    LinguaFlow Responsive Rules — responsive.css
    Author: SV1 Đoàn Văn Tuấn Anh
-   Breakpoints: <= 1024px (Tablet), <= 768px (Mobile), <= 480px
+   Full Mobile & Tablet Support across Student, Teacher, Admin
+   Breakpoints: <= 1180px, <= 960px, <= 680px, <= 440px
    ========================================================= */
+
+html, body {
+  max-width: 100%;
+  overflow-x: hidden;
+}
+
+.page-content,
+.bento-body,
+.bento-body > div,
+.card {
+  min-width: 0;
+}
+
+/* Always allow horizontal scroll on wide tables */
+table {
+  max-width: 100%;
+}
+
+/* Compact sidebar height protection (laptop 768px–820px height) */
+@media (max-height: 820px) {
+  .sidebar {
+    padding: 10px 10px;
+    gap: 6px;
+  }
+  .sidebar .nav-item {
+    padding: 6px 9px;
+    font-size: 12.5px;
+  }
+  .sidebar-group + .sidebar-group {
+    margin-top: 4px;
+    padding-top: 4px;
+  }
+  .sidebar-group-label {
+    padding: 1px 9px 2px;
+  }
+  .sidebar-footer {
+    padding-top: 6px;
+    gap: 1px;
+  }
+  .theme-segmented {
+    padding: 2px;
+    margin-bottom: 2px;
+  }
+  .theme-seg-btn {
+    padding: 5px 6px;
+    font-size: 11.5px;
+  }
+}
 
 @media (max-width: 1180px) {
   .bento-body { grid-template-columns: 1fr; }
@@ -11,30 +60,125 @@
 
 @media (max-width: 1120px) {
   .grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .grid-main-side { grid-template-columns: 1fr; }
+  .grid-main-side { grid-template-columns: 1fr !important; }
 }
 
-@media (max-width: 900px) {
+@media (max-width: 960px) {
   .sidebar {
     position: fixed;
     left: 0;
     top: 0;
     bottom: 0;
+    width: min(280px, 84vw);
     transform: translateX(-100%);
+    transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
     box-shadow: var(--shadow-lg);
+    z-index: 60;
   }
   .sidebar.open { transform: translateX(0); }
-  .mobile-menu-btn { display: grid; place-items: center; }
+  .mobile-menu-btn {
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    flex-shrink: 0;
+  }
   .nav-links { display: none; }
   .grid-3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .grid-2 { grid-template-columns: 1fr; }
 }
 
 @media (max-width: 680px) {
-  .topbar { padding: 0 16px; }
-  .page-content { padding: 18px 16px 36px; gap: 16px; }
-  .grid-2, .grid-3, .grid-4 { grid-template-columns: 1fr; }
-  .hero-banner { flex-direction: column; align-items: flex-start; padding: 22px 20px; }
-  .card { padding: 18px; border-radius: 16px; }
-  .container { padding: 0 16px; }
+  .topbar {
+    height: 60px;
+    padding: 0 12px;
+    gap: 8px;
+  }
+  .topbar-title { font-size: 14.5px; }
+  .topbar-right { gap: 6px; }
+  .theme-toggle {
+    width: 34px;
+    height: 34px;
+    font-size: 14px;
+  }
+  .class-switcher {
+    max-width: 168px;
+    font-size: 11.5px;
+    padding: 5px 8px;
+  }
+
+  .page-content {
+    padding: 14px 12px 32px;
+    gap: 14px;
+  }
+  .container { padding: 0 14px; }
+
+  .grid-2, .grid-3 { grid-template-columns: 1fr; }
+  .grid-4 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  .card {
+    padding: 15px 14px;
+    border-radius: 15px;
+  }
+  .card-header {
+    flex-wrap: wrap;
+    align-items: flex-start;
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+  .card-title { font-size: 15.5px; }
+
+  .stat-card {
+    padding: 13px 12px;
+  }
+  .stat-value {
+    font-size: 22px;
+  }
+
+  .hero-banner {
+    flex-direction: column;
+    align-items: flex-start;
+    padding: 18px 16px;
+    gap: 14px;
+  }
+  .hero-banner h1 { font-size: 20px !important; line-height: 1.3; }
+  .hero-actions { width: 100%; gap: 8px; }
+  .hero-actions .btn { flex: 1 1 auto; justify-content: center; }
+
+  .alert-soft-coral,
+  .alert-soft-gold,
+  .task-item {
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  /* Charts scroll smoothly on small phones instead of squeezing */
+  .dual-bar-chart {
+    overflow-x: auto;
+    padding-bottom: 6px;
+    gap: 10px;
+  }
+  .dual-col {
+    min-width: 44px;
+  }
+
+  /* Landing page header */
+  .glass-nav .nav-inner {
+    height: 60px;
+    gap: 8px;
+  }
+  .glass-nav .brand-text small { display: none; }
+  .glass-nav .nav-actions { gap: 6px; }
+  .glass-nav .btn { padding: 7px 11px; font-size: 12.5px; }
+
   .hide-sm { display: none !important; }
+}
+
+@media (max-width: 420px) {
+  .grid-4 { grid-template-columns: 1fr; }
+  .class-switcher { max-width: 142px; font-size: 11px; }
+  .topbar-title { max-width: 115px; }
 }

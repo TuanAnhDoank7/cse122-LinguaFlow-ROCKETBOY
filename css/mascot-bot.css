@@ -1,0 +1,415 @@
+/* =========================================================
+   LinguaFlow AI Mascot Chatbot ("Lumi") — css/mascot-bot.css
+   100% scoped under #lf-lumi-root | Light/Dark & Mobile Ready
+   ========================================================= */
+
+#lf-lumi-root {
+  position: fixed;
+  right: 22px;
+  bottom: 22px;
+  z-index: 85;
+  font-family: var(--font-body, 'Inter', sans-serif);
+  color: var(--text-primary, #0F172A);
+}
+
+/* Floating Mascot Launcher Button */
+#lf-lumi-root .lumi-fab {
+  position: relative;
+  width: 68px;
+  height: 68px;
+  border-radius: 50%;
+  border: 2px solid rgba(255, 255, 255, 0.85);
+  background: var(--flow-gradient, linear-gradient(135deg, #0F4C81 0%, #0E7C9B 52%, #14B8A6 100%));
+  box-shadow: 0 12px 28px rgba(13, 148, 136, 0.36), 0 4px 10px rgba(10, 37, 64, 0.18);
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  animation: lf-lumi-float 3.2s ease-in-out infinite;
+  transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.2s ease;
+}
+#lf-lumi-root .lumi-fab:hover {
+  transform: scale(1.08) translateY(-2px);
+  box-shadow: 0 16px 34px rgba(13, 148, 136, 0.48), 0 6px 14px rgba(10, 37, 64, 0.22);
+}
+#lf-lumi-root .lumi-fab::before {
+  content: "";
+  position: absolute;
+  inset: -6px;
+  border-radius: 50%;
+  border: 2px solid rgba(20, 184, 166, 0.45);
+  animation: lf-lumi-pulse 2.6s ease-out infinite;
+  pointer-events: none;
+}
+#lf-lumi-root .lumi-status-dot {
+  position: absolute;
+  top: 2px;
+  right: 2px;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: #10B981;
+  border: 2.5px solid var(--bg-surface, #fff);
+  box-shadow: 0 0 0 2px rgba(16, 185, 129, 0.25);
+}
+
+/* Mascot SVG Animations */
+#lf-lumi-root .lumi-svg {
+  width: 50px;
+  height: 50px;
+  overflow: visible;
+}
+#lf-lumi-root .lumi-eye {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: lf-lumi-blink 4.2s infinite;
+}
+#lf-lumi-root .lumi-wing-r {
+  transform-box: fill-box;
+  transform-origin: left center;
+}
+#lf-lumi-root .lumi-fab:hover .lumi-wing-r,
+#lf-lumi-root .lumi-fab.is-waving .lumi-wing-r {
+  animation: lf-lumi-wave 0.65s ease-in-out infinite;
+}
+#lf-lumi-root .lumi-antenna {
+  transform-box: fill-box;
+  transform-origin: bottom center;
+  animation: lf-lumi-antenna 2.4s ease-in-out infinite;
+}
+
+@keyframes lf-lumi-float {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-6px); }
+}
+@keyframes lf-lumi-pulse {
+  0% { transform: scale(0.95); opacity: 0.75; }
+  75%, 100% { transform: scale(1.22); opacity: 0; }
+}
+@keyframes lf-lumi-blink {
+  0%, 92%, 100% { transform: scaleY(1); }
+  95% { transform: scaleY(0.1); }
+}
+@keyframes lf-lumi-wave {
+  0%, 100% { transform: rotate(0deg); }
+  35% { transform: rotate(-22deg); }
+  70% { transform: rotate(10deg); }
+}
+@keyframes lf-lumi-antenna {
+  0%, 100% { transform: rotate(-4deg); }
+  50% { transform: rotate(5deg); }
+}
+@keyframes lf-lumi-pop {
+  from { opacity: 0; transform: translateY(10px) scale(0.95); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+/* Proactive Speech Bubble */
+#lf-lumi-root .lumi-bubble {
+  position: absolute;
+  right: 0;
+  bottom: 82px;
+  width: 300px;
+  max-width: calc(100vw - 32px);
+  background: var(--bg-surface, #fff);
+  border: 1.5px solid rgba(13, 148, 136, 0.38);
+  border-radius: 18px 18px 4px 18px;
+  padding: 14px 16px;
+  box-shadow: 0 16px 36px rgba(10, 37, 64, 0.16);
+  animation: lf-lumi-pop 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+  display: none;
+}
+#lf-lumi-root .lumi-bubble.open { display: block; }
+#lf-lumi-root .lumi-bubble-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+#lf-lumi-root .lumi-bubble-title {
+  font-size: 12px;
+  font-weight: 800;
+  color: var(--brand-teal, #0D9488);
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+#lf-lumi-root .lumi-bubble-close {
+  border: 0;
+  background: transparent;
+  color: var(--text-muted, #64748B);
+  font-size: 14px;
+  cursor: pointer;
+  padding: 2px 5px;
+  border-radius: 6px;
+}
+#lf-lumi-root .lumi-bubble-close:hover { background: var(--bg-surface-2, #F1F5F9); }
+#lf-lumi-root .lumi-bubble-text {
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--text-secondary, #334155);
+  margin: 0 0 10px;
+}
+#lf-lumi-root .lumi-bubble-actions {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+/* Main Chat Panel */
+#lf-lumi-root .lumi-panel {
+  position: absolute;
+  right: 0;
+  bottom: 82px;
+  width: 390px;
+  max-width: calc(100vw - 24px);
+  height: 550px;
+  max-height: calc(100dvh - 115px);
+  background: var(--bg-surface, #fff);
+  border: 1px solid var(--border-strong, rgba(15, 23, 42, 0.14));
+  border-radius: 22px;
+  box-shadow: 0 24px 60px rgba(10, 37, 64, 0.24);
+  display: none;
+  flex-direction: column;
+  overflow: hidden;
+  animation: lf-lumi-pop 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+}
+#lf-lumi-root .lumi-panel.open { display: flex; }
+
+#lf-lumi-root .lumi-panel-header {
+  background: var(--flow-gradient, linear-gradient(135deg, #0F4C81 0%, #0E7C9B 52%, #14B8A6 100%));
+  color: #fff;
+  padding: 14px 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-shrink: 0;
+}
+#lf-lumi-root .lumi-avatar-sm {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.18);
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+#lf-lumi-root .lumi-header-actions {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+#lf-lumi-root .lumi-icon-btn {
+  border: 0;
+  background: rgba(255, 255, 255, 0.16);
+  color: #fff;
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 13px;
+  display: grid;
+  place-items: center;
+}
+#lf-lumi-root .lumi-icon-btn:hover { background: rgba(255, 255, 255, 0.28); }
+
+/* Mode Switcher inside Chat (Chat AI vs Hướng dẫn 4 bước) */
+#lf-lumi-root .lumi-subtabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+  padding: 8px 12px;
+  background: var(--bg-surface-2, #F8FAFC);
+  border-bottom: 1px solid var(--border-subtle, rgba(15, 23, 42, 0.08));
+  flex-shrink: 0;
+}
+#lf-lumi-root .lumi-subtab {
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--text-secondary, #334155);
+  padding: 7px 10px;
+  border-radius: 10px;
+  font-size: 12.5px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+#lf-lumi-root .lumi-subtab.active {
+  background: var(--bg-surface, #fff);
+  color: var(--brand-teal, #0D9488);
+  border-color: rgba(13, 148, 136, 0.3);
+  box-shadow: var(--shadow-xs);
+}
+
+/* Chat Messages Stream */
+#lf-lumi-root .lumi-body {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  background: var(--bg-canvas, #F5F7FA);
+}
+#lf-lumi-root .lumi-msg {
+  max-width: 86%;
+  padding: 10px 13px;
+  border-radius: 14px;
+  font-size: 13px;
+  line-height: 1.55;
+  word-wrap: break-word;
+}
+#lf-lumi-root .lumi-msg.bot {
+  align-self: flex-start;
+  background: var(--bg-surface, #fff);
+  border: 1px solid var(--border-subtle, rgba(15, 23, 42, 0.08));
+  border-bottom-left-radius: 4px;
+  color: var(--text-primary, #0F172A);
+}
+#lf-lumi-root .lumi-msg.user {
+  align-self: flex-end;
+  background: var(--brand-teal, #0D9488);
+  color: #fff;
+  border-bottom-right-radius: 4px;
+}
+#lf-lumi-root .lumi-msg-cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  margin-top: 8px;
+  padding: 5px 10px;
+  border-radius: 8px;
+  background: rgba(13, 148, 136, 0.12);
+  color: var(--brand-teal, #0D9488);
+  font-size: 12px;
+  font-weight: 700;
+  text-decoration: none;
+}
+#lf-lumi-root .lumi-msg-cta:hover { background: rgba(13, 148, 136, 0.2); }
+
+/* Typing indicator */
+#lf-lumi-root .lumi-typing {
+  display: inline-flex;
+  gap: 4px;
+  padding: 8px 12px;
+  align-self: flex-start;
+  background: var(--bg-surface, #fff);
+  border-radius: 12px;
+  border: 1px solid var(--border-subtle);
+}
+#lf-lumi-root .lumi-typing span {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--brand-teal, #0D9488);
+  animation: lf-lumi-dot 1s infinite ease-in-out;
+}
+#lf-lumi-root .lumi-typing span:nth-child(2) { animation-delay: 0.15s; }
+#lf-lumi-root .lumi-typing span:nth-child(3) { animation-delay: 0.3s; }
+@keyframes lf-lumi-dot {
+  0%, 80%, 100% { opacity: 0.3; transform: translateY(0); }
+  40% { opacity: 1; transform: translateY(-3px); }
+}
+
+/* Quick Chips */
+#lf-lumi-root .lumi-chips {
+  display: flex;
+  gap: 6px;
+  padding: 8px 12px 6px;
+  overflow-x: auto;
+  background: var(--bg-surface, #fff);
+  border-top: 1px solid var(--border-subtle);
+  flex-shrink: 0;
+}
+#lf-lumi-root .lumi-chip {
+  flex-shrink: 0;
+  padding: 5px 10px;
+  border-radius: 999px;
+  border: 1px solid rgba(13, 148, 136, 0.32);
+  background: rgba(13, 148, 136, 0.08);
+  color: var(--brand-teal, #0D9488);
+  font-size: 11.5px;
+  font-weight: 700;
+  cursor: pointer;
+}
+#lf-lumi-root .lumi-chip:hover {
+  background: var(--brand-teal, #0D9488);
+  color: #fff;
+}
+
+/* Input Bar */
+#lf-lumi-root .lumi-input-row {
+  display: flex;
+  gap: 8px;
+  padding: 10px 12px;
+  background: var(--bg-surface, #fff);
+  border-top: 1px solid var(--border-subtle);
+  flex-shrink: 0;
+}
+#lf-lumi-root .lumi-input {
+  flex: 1;
+  min-width: 0;
+  padding: 9px 12px;
+  border-radius: 12px;
+  border: 1px solid var(--border-strong, rgba(15, 23, 42, 0.16));
+  background: var(--bg-surface-2, #F8FAFC);
+  color: var(--text-primary, #0F172A);
+  font-size: 13px;
+  outline: none;
+}
+#lf-lumi-root .lumi-input:focus { border-color: var(--brand-teal, #0D9488); }
+
+/* 4-Step Interactive Beginner Guide View */
+#lf-lumi-root .lumi-guide-card {
+  background: var(--bg-surface, #fff);
+  border: 1px solid var(--border-subtle);
+  border-radius: 14px;
+  padding: 12px 13px;
+  display: flex;
+  gap: 11px;
+  align-items: flex-start;
+}
+#lf-lumi-root .lumi-step-num {
+  width: 26px;
+  height: 26px;
+  border-radius: 8px;
+  background: var(--flow-gradient);
+  color: #fff;
+  font-weight: 800;
+  font-size: 12.5px;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+
+@media (max-width: 680px) {
+  #lf-lumi-root {
+    right: 12px;
+    bottom: 14px;
+  }
+  #lf-lumi-root .lumi-fab {
+    width: 56px;
+    height: 56px;
+  }
+  #lf-lumi-root .lumi-svg {
+    width: 40px;
+    height: 40px;
+  }
+  #lf-lumi-root .lumi-panel {
+    bottom: 68px;
+    right: 0;
+    width: calc(100vw - 24px);
+    height: min(500px, calc(100dvh - 96px));
+  }
+  #lf-lumi-root .lumi-bubble {
+    bottom: 68px;
+    width: min(290px, calc(100vw - 28px));
+  }
+}
+
+@media print {
+  #lf-lumi-root { display: none !important; }
+}

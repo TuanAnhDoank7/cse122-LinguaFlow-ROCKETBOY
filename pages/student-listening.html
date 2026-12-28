@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Luyện Nghe + Transcript Tương tác — LinguaFlow</title>
+  <title>Luyện Nghe Hợp nhất (Transcript &amp; Video) — LinguaFlow</title>
   <link rel="stylesheet" href="../css/style.css" />
   <link rel="stylesheet" href="../css/motion.css" />
   <link rel="stylesheet" href="../css/responsive.css" />
@@ -11,7 +11,7 @@
     .tr-line { padding: 12px 14px; border-radius: 12px; border: 1px solid var(--border-subtle); background: var(--bg-surface-2); margin-bottom: 10px; cursor: pointer; }
     .tr-line:hover { border-color: var(--brand-teal); }
     .tr-line.active { border-color: var(--brand-teal); background: rgba(20, 184, 166, 0.1); }
-    .blank-input { width: 130px; padding: 5px 10px; border-radius: 8px; border: 1.5px solid var(--border-strong); background: var(--bg-surface); font-weight: 600; margin: 0 4px; }
+    .blank-input { width: 135px; padding: 5px 10px; border-radius: 8px; border: 1.5px solid var(--border-strong); background: var(--bg-surface); font-weight: 600; margin: 0 4px; }
     .blank-input.ok { border-color: var(--progress-green); color: var(--progress-green); }
     .blank-input.bad { border-color: var(--alert-coral); color: var(--alert-coral); }
   </style>
@@ -22,34 +22,94 @@
     <div class="main-area">
       <header class="topbar" id="app-topbar"></header>
       <main class="page-content">
-        <section class="card" data-reveal>
-          <div class="card-header">
-            <div>
-              <span class="badge badge-teal">Cambridge English • Cấp độ B1</span>
-              <h1 class="card-title" id="ls-title" style="font-size:22px;margin-top:8px;">Bài 3: Đoạn hội thoại ở Sân bay — Nghe nối âm</h1>
-            </div>
-            <div style="display:flex;gap:8px;flex-wrap:wrap;">
-              <button class="btn btn-primary btn-sm" id="btn-play-all">▶ Nghe toàn bài (US)</button>
-              <button class="btn btn-secondary btn-sm" id="btn-toggle-tr">👁️ Transcript: ĐANG BẬT</button>
-            </div>
-          </div>
+        <div class="bento-body">
+          <div style="display:flex;flex-direction:column;gap:18px;">
+            <!-- Unified Listening Mode Switcher -->
+            <section class="card" style="padding:16px 18px;" data-reveal>
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;">
+                <div>
+                  <h1 class="card-title" style="font-size:21px;">🎧 Trung tâm Luyện nghe</h1>
+                  <p class="card-sub">Chuyển đổi mượt mà giữa Luyện nghe + Transcript đối chiếu và Nghe thụ động Video.</p>
+                </div>
+                <div class="hub-tabs" id="listen-tabs" role="tablist">
+                  <button type="button" class="hub-tab active" data-tab="transcript">🎧 Luyện nghe + Transcript</button>
+                  <button type="button" class="hub-tab" data-tab="video">🎬 Nghe thụ động Video</button>
+                </div>
+              </div>
+            </section>
 
-          <div class="grid-2" style="margin-top:14px;">
-            <div>
-              <h3 style="font-size:15px;margin-bottom:12px;">✍️ Bài tập nghe điền từ khuyết</h3>
-              <div id="ls-blanks" style="display:flex;flex-direction:column;gap:14px;"></div>
-              <div style="margin-top:16px;display:flex;gap:10px;align-items:center;">
-                <button class="btn btn-primary" id="btn-check-blanks">Chấm bài điền từ</button>
-                <span id="ls-score" style="font-weight:700;font-size:14px;"></span>
+            <!-- TAB 1: Luyện nghe + Transcript (preserves 100% existing lessons & blanks) -->
+            <section class="card" id="panel-transcript" data-reveal>
+              <div class="card-header" style="flex-wrap:wrap;">
+                <div>
+                  <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+                    <span id="ls-vis-badge"></span>
+                    <span class="badge badge-muted" id="ls-meta">Cấp độ B1</span>
+                  </div>
+                  <h2 class="card-title" id="ls-title" style="font-size:20px;margin-top:8px;">Luyện nghe chủ động</h2>
+                </div>
+                <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                  <select class="select" id="ls-select" style="width:auto;max-width:290px;font-size:13px;padding:7px 10px;"></select>
+                  <button class="btn btn-primary btn-sm" id="btn-play-all">▶ Nghe toàn bài</button>
+                  <button class="btn btn-secondary btn-sm" id="btn-toggle-tr">👁️ Transcript: BẬT</button>
+                </div>
+              </div>
+
+              <div class="grid-2" style="margin-top:14px;">
+                <div>
+                  <h3 style="font-size:15px;margin-bottom:12px;">✍️ Bài tập nghe điền từ khuyết</h3>
+                  <div id="ls-blanks" style="display:flex;flex-direction:column;gap:14px;"></div>
+                  <div style="margin-top:16px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
+                    <button class="btn btn-primary" id="btn-check-blanks">Chấm bài điền từ</button>
+                    <span id="ls-score" style="font-weight:700;font-size:14px;"></span>
+                  </div>
+                </div>
+
+                <div id="tr-panel">
+                  <h3 style="font-size:15px;margin-bottom:12px;">📜 Transcript đối chiếu (Bấm từng câu để nghe)</h3>
+                  <div id="ls-transcript"></div>
+                </div>
+              </div>
+            </section>
+
+            <!-- TAB 2: Nghe thụ động Video (preserves existing video dictation & vocab workflow) -->
+            <div id="panel-video" style="display:none;flex-direction:column;gap:16px;">
+              <section class="card">
+                <span class="badge badge-indigo">🎬 Nghe Thụ động Video &amp; Chép chính tả</span>
+                <h2 class="card-title" style="font-size:20px;margin:10px 0 6px;">Luyện nghe qua Video YouTube &amp; Trích xuất từ vựng</h2>
+                <p class="card-sub">Dán link video tiếng Anh bất kỳ hoặc chọn video của Giảng viên để nghe thụ động, chép chính tả và lưu từ mới vào sổ tay.</p>
+                <div style="display:flex;gap:10px;margin-top:14px;flex-wrap:wrap;">
+                  <input class="input" id="yt-url" style="flex:1;min-width:220px;" value="https://www.youtube.com/watch?v=english-tech-interview" placeholder="Dán link YouTube tiếng Anh..." />
+                  <button class="btn btn-primary" id="btn-vid-extract">📚 Tách từ khóa bài nghe</button>
+                </div>
+              </section>
+
+              <div class="grid-2">
+                <section class="card">
+                  <span class="badge badge-teal">Bước 1 • Dictation</span>
+                  <h3 class="card-title" style="margin:10px 0 8px;">Nghe &amp; Gõ lại từ Video</h3>
+                  <p class="card-sub" style="margin-bottom:12px;">Nghe đoạn hội thoại và gõ lại câu bạn nghe được:</p>
+                  <button class="btn btn-secondary btn-sm" id="btn-vid-speak">🔊 Nghe đoạn mẫu (US)</button>
+                  <textarea class="textarea" rows="4" id="dict-txt" style="margin-top:12px;" placeholder="Gõ lại nội dung bạn nghe được..."></textarea>
+                  <button class="btn btn-primary btn-sm" id="btn-vid-check" style="margin-top:10px;">Kiểm tra chính tả</button>
+                </section>
+
+                <section class="card">
+                  <span class="badge badge-gold">Bước 2 • Từ vựng trích xuất</span>
+                  <h3 class="card-title" style="margin:10px 0 8px;">Từ khóa nổi bật trong Video</h3>
+                  <p class="card-sub" style="margin-bottom:12px;">Bấm vào từng từ để nghe phát âm chuẩn:</p>
+                  <div id="vid-vocab-out" style="display:flex;flex-direction:column;gap:8px;">
+                    <div class="task-item" style="cursor:pointer;" onclick="LinguaFlowApp.speak('continuous')"><span><strong>continuous</strong> <span class="mono">/kənˈtɪn.ju.əs/</span> — liên tục</span><span class="badge badge-teal">B1</span></div>
+                    <div class="task-item" style="cursor:pointer;" onclick="LinguaFlowApp.speak('adapt')"><span><strong>adapt</strong> <span class="mono">/əˈdæpt/</span> — thích nghi</span><span class="badge badge-indigo">B2</span></div>
+                    <div class="task-item" style="cursor:pointer;" onclick="LinguaFlowApp.speak('rapid')"><span><strong>rapid</strong> <span class="mono">/ˈræp.ɪd/</span> — nhanh chóng</span><span class="badge badge-teal">B1</span></div>
+                  </div>
+                  <button class="btn btn-gold btn-sm" style="margin-top:12px;width:100%;" onclick="LinguaFlowApp.toast('⭐ Đã lưu 3 thẻ vào danh sách ôn tập!', 'gold')">Lưu 3 từ vào danh sách ôn tập</button>
+                </section>
               </div>
             </div>
-
-            <div id="tr-panel">
-              <h3 style="font-size:15px;margin-bottom:12px;">📜 Transcript đối chiếu (Bấm từng câu để nghe)</h3>
-              <div id="ls-transcript"></div>
-            </div>
           </div>
-        </section>
+          <aside class="right-panel" id="app-right-panel"></aside>
+        </div>
       </main>
     </div>
   </div>
@@ -57,64 +117,108 @@
   <script src="../js/config.js"></script>
   <script src="../js/app.js"></script>
   <script>
-    const { store } = LinguaFlowApp.renderShell({ role: 'student', active: 'student-listening.html', pageTitle: 'Luyện Nghe + Transcript' });
-    const lesson = store.listeningLessons[0];
-    document.getElementById('ls-title').textContent = lesson.title;
+    const { store, user } = LinguaFlowApp.renderShell({ role: 'student', active: 'student-listening.html', pageTitle: 'Luyện nghe' });
+    const params = new URLSearchParams(location.search);
+    let activeTab = params.get('tab') === 'video' ? 'video' : 'transcript';
 
+    function switchTab(tab) {
+      activeTab = tab;
+      document.querySelectorAll('#listen-tabs .hub-tab').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
+      document.getElementById('panel-transcript').style.display = tab === 'transcript' ? 'block' : 'none';
+      document.getElementById('panel-video').style.display = tab === 'video' ? 'flex' : 'none';
+    }
+    document.getElementById('listen-tabs').addEventListener('click', (e) => {
+      const b = e.target.closest('[data-tab]');
+      if (b) switchTab(b.dataset.tab);
+    });
+    switchTab(activeTab);
+
+    // TAB 1: Active Listening + Transcript
+    const lessons = LinguaFlowApp.filterForUser(store.listeningLessons, user);
+    let curIdx = 0;
+    let startedAt = Date.now();
+    const sel = document.getElementById('ls-select');
+    sel.innerHTML = lessons.map((l, i) => `<option value="${i}">${l.visibility === 'class' ? '🏫 ' : '🌐 '}${l.title}</option>`).join('');
     const trWrap = document.getElementById('ls-transcript');
-    trWrap.innerHTML = lesson.transcript.map((row, idx) => `
-      <div class="tr-line" data-idx="${idx}">
-        <div style="display:flex;justify-content:space-between;font-size:12px;color:var(--text-muted);margin-bottom:4px;">
-          <strong>${row.speaker}</strong><span class="mono">${row.time}</span>
-        </div>
-        <div style="font-weight:600;">${row.en}</div>
-        <div style="font-size:13px;color:var(--text-muted);margin-top:3px;">${row.vi}</div>
-      </div>
-    `).join('');
+    const blanksWrap = document.getElementById('ls-blanks');
 
+    function renderLesson() {
+      const lesson = lessons[curIdx];
+      if (!lesson) return;
+      startedAt = Date.now();
+      document.getElementById('ls-title').textContent = lesson.title;
+      document.getElementById('ls-vis-badge').innerHTML = LinguaFlowApp.visibilityBadge(lesson);
+      document.getElementById('ls-meta').textContent = `${lesson.source} • ${lesson.level} • ${lesson.duration || '02:00'}`;
+      document.getElementById('ls-score').textContent = '';
+
+      trWrap.innerHTML = (lesson.transcript || []).map((row, idx) => `
+        <div class="tr-line" data-idx="${idx}">
+          <div style="display:flex;justify-content:space-between;font-size:12px;color:var(--text-muted);margin-bottom:4px;">
+            <strong>${row.speaker}</strong><span class="mono">${row.time}</span>
+          </div>
+          <div style="font-weight:600;">${row.en}</div>
+          <div style="font-size:13px;color:var(--text-muted);margin-top:3px;">${row.vi}</div>
+        </div>
+      `).join('');
+
+      blanksWrap.innerHTML = (lesson.blanks || []).map((b, i) => `
+        <div class="card" style="padding:14px;">
+          <strong>Câu ${i + 1}:</strong> ${b.before}
+          <input class="blank-input" data-ans="${b.answer}" placeholder="nhập từ..." />
+          ${b.after}
+        </div>
+      `).join('');
+    }
+
+    sel.addEventListener('change', () => { curIdx = Number(sel.value); renderLesson(); });
     trWrap.addEventListener('click', (e) => {
       const line = e.target.closest('.tr-line');
       if (!line) return;
       trWrap.querySelectorAll('.tr-line').forEach(el => el.classList.remove('active'));
       line.classList.add('active');
-      LinguaFlowApp.speak(lesson.transcript[Number(line.dataset.idx)].en);
+      LinguaFlowApp.speak(lessons[curIdx].transcript[Number(line.dataset.idx)].en);
     });
-
     document.getElementById('btn-play-all').addEventListener('click', () => {
-      LinguaFlowApp.speak(lesson.transcript.map(r => r.en).join(' '));
+      LinguaFlowApp.speak(lessons[curIdx].transcript.map(r => r.en).join(' '));
       LinguaFlowApp.toast('Đang phát hội thoại chuẩn giọng Anh–Mỹ...');
     });
-
     let showTr = true;
     document.getElementById('btn-toggle-tr').addEventListener('click', (e) => {
       showTr = !showTr;
       document.getElementById('tr-panel').style.display = showTr ? 'block' : 'none';
-      e.target.textContent = showTr ? '👁️ Transcript: ĐANG BẬT' : '🙈 Transcript: ĐANG TẮT';
+      e.target.textContent = showTr ? '👁️ Transcript: BẬT' : '🙈 Transcript: TẮT';
     });
-
-    const blanksWrap = document.getElementById('ls-blanks');
-    blanksWrap.innerHTML = lesson.blanks.map((b, i) => `
-      <div class="card" style="padding:14px;">
-        <strong>Câu ${i + 1}:</strong> ${b.before}
-        <input class="blank-input" data-ans="${b.answer}" placeholder="nhập từ..." />
-        ${b.after}
-      </div>
-    `).join('');
-
-    const startedAt = Date.now();
     document.getElementById('btn-check-blanks').addEventListener('click', () => {
-      let ok = 0;
-      blanksWrap.querySelectorAll('.blank-input').forEach(inp => {
-        const val = inp.value.trim().toLowerCase();
-        const ans = inp.dataset.ans.toLowerCase();
-        inp.classList.remove('ok', 'bad');
-        if (val === ans) { ok++; inp.classList.add('ok'); }
-        else { inp.classList.add('bad'); }
+      const inputs = [...blanksWrap.querySelectorAll('.blank-input')];
+      let right = 0;
+      inputs.forEach(inp => {
+        const ok = inp.value.trim().toLowerCase() === inp.dataset.ans.toLowerCase();
+        inp.classList.toggle('ok', ok);
+        inp.classList.toggle('bad', !ok);
+        if (ok) right++;
       });
-      const pct = Math.round((ok / lesson.blanks.length) * 100);
-      document.getElementById('ls-score').textContent = `Đúng ${ok}/${lesson.blanks.length} câu (${pct}%)`;
-      const res = LinguaFlowApp.awardEffortStars('listening_unit3', pct, Math.round((Date.now() - startedAt) / 1000), 4);
+      const pct = inputs.length ? Math.round((right / inputs.length) * 100) : 0;
+      document.getElementById('ls-score').textContent = `Đúng ${right}/${inputs.length} câu (${pct}%)`;
+      const elapsed = Math.round((Date.now() - startedAt) / 1000);
+      const res = LinguaFlowApp.awardEffortStars('listening_' + lessons[curIdx].id, pct, elapsed, 5);
       LinguaFlowApp.toast(res.awarded > 0 ? `⭐ +${res.awarded} Sao Nỗ Lực! ${res.reason}` : res.reason, res.awarded > 0 ? 'gold' : 'teal');
+      const stEl = document.getElementById('topbar-stars');
+      if (stEl) stEl.textContent = LinguaFlowApp.getActiveUser('student').stars;
+    });
+    renderLesson();
+
+    // TAB 2: Passive Video Dictation
+    const SAMPLE_SENT = 'Continuous learning helps engineers adapt to rapid changes in technology.';
+    document.getElementById('btn-vid-speak').addEventListener('click', () => LinguaFlowApp.speak(SAMPLE_SENT));
+    document.getElementById('btn-vid-extract').addEventListener('click', () => LinguaFlowApp.toast('📚 Đã tải danh sách từ khóa chuẩn B1–B2 của video!'));
+    document.getElementById('btn-vid-check').addEventListener('click', () => {
+      const txt = document.getElementById('dict-txt').value.trim().toLowerCase();
+      if (!txt) return LinguaFlowApp.toast('Hãy gõ đoạn bạn nghe được trước khi kiểm tra!', 'error');
+      const targetWords = SAMPLE_SENT.toLowerCase().replace(/[^a-z\s]/g, '').split(/\s+/);
+      const userWords = txt.replace(/[^a-z\s]/g, '').split(/\s+/);
+      const matched = targetWords.filter(w => userWords.includes(w)).length;
+      const pct = Math.round((matched / targetWords.length) * 100);
+      LinguaFlowApp.toast(`✅ Độ khớp chép chính tả: ${pct}% (${matched}/${targetWords.length} từ khóa)!`, pct >= 70 ? 'gold' : 'teal');
     });
   </script>
 </body>

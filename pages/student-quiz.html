@@ -3,16 +3,295 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Làm Quiz &amp; Anti-Cheat Sao Nỗ Lực — LinguaFlow</title>
+  <title>Quiz &amp; Kho Đề 4 Kỹ Năng — LinguaFlow</title>
   <link rel="stylesheet" href="../css/style.css" />
   <link rel="stylesheet" href="../css/motion.css" />
   <link rel="stylesheet" href="../css/responsive.css" />
   <style>
-    .q-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; }
-    .q-num { padding: 8px; border-radius: 10px; border: 1px solid var(--border-strong); text-align: center; font-weight: 700; cursor: pointer; background: var(--bg-surface); }
-    .q-num.answered { background: var(--progress-green-bg); border-color: var(--progress-green); color: var(--progress-green); }
-    .opt-btn { width: 100%; text-align: left; justify-content: flex-start; padding: 12px 16px; }
-    .opt-btn.selected { border-color: var(--brand-teal); background: rgba(20, 184, 166, 0.14); color: var(--brand-teal); }
+    /* 4-Skill Equal Horizontal Tab Bar */
+    .skill-tabs-4 {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+      margin-top: 16px;
+    }
+    .skill-tab-btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 13px 14px;
+      border-radius: 14px;
+      border: 1.5px solid var(--border-strong);
+      background: var(--bg-surface-2);
+      color: var(--text-primary);
+      font-weight: 700;
+      font-size: 14px;
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+    .skill-tab-btn:hover {
+      border-color: var(--brand-teal);
+      transform: translateY(-1px);
+    }
+    .skill-tab-btn.active {
+      background: var(--brand-teal);
+      color: #ffffff;
+      border-color: var(--brand-teal);
+      box-shadow: 0 8px 20px rgba(13, 148, 136, 0.24);
+    }
+    .skill-tab-count {
+      font-size: 11.5px;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.08);
+      font-weight: 700;
+    }
+    .skill-tab-btn.active .skill-tab-count {
+      background: rgba(255, 255, 255, 0.22);
+      color: #ffffff;
+    }
+
+    /* CEFR Filter Bar */
+    .cefr-filter-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-top: 14px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border-subtle);
+    }
+    .cefr-pills {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .cefr-pill {
+      padding: 6px 13px;
+      border-radius: 999px;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-surface);
+      color: var(--text-secondary);
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .cefr-pill:hover { border-color: var(--brand-teal); color: var(--brand-teal); }
+    .cefr-pill.active {
+      background: rgba(13, 148, 136, 0.14);
+      border-color: var(--brand-teal);
+      color: var(--brand-teal);
+    }
+
+    /* 2-Column Equal Exam/Quiz Grid */
+    .exam-grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 20px;
+    }
+    .exam-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: 18px;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      box-shadow: var(--shadow-sm);
+      transition: border-color 0.16s ease, transform 0.16s ease, box-shadow 0.16s ease;
+    }
+    .exam-card:hover {
+      border-color: var(--brand-teal);
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-md);
+    }
+    .exam-card-meta {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .exam-card-title {
+      font-size: 16.5px;
+      font-weight: 800;
+      color: var(--text-primary);
+      line-height: 1.4;
+      margin: 2px 0 0;
+    }
+    .exam-card-desc {
+      font-size: 13.5px;
+      color: var(--text-secondary);
+      line-height: 1.55;
+      margin: 0;
+      flex: 1;
+    }
+    .exam-card-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-top: auto;
+      padding-top: 12px;
+      border-top: 1px solid var(--border-subtle);
+    }
+    .exam-source-tag {
+      font-size: 12px;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    /* Interactive Runner Shared Styles */
+    .runner-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 14px;
+      flex-wrap: wrap;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--border-subtle);
+      margin-bottom: 18px;
+    }
+    .reading-split {
+      display: grid;
+      grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+      gap: 20px;
+      align-items: start;
+    }
+    .passage-box {
+      padding: 20px;
+      border-radius: 16px;
+      background: var(--bg-surface-2);
+      border: 1px solid var(--border-subtle);
+      line-height: 1.75;
+      font-size: 14.5px;
+      color: var(--text-primary);
+      max-height: 560px;
+      overflow-y: auto;
+    }
+    .audio-bar {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      padding: 14px 16px;
+      border-radius: 14px;
+      background: rgba(13, 148, 136, 0.08);
+      border: 1.5px solid rgba(13, 148, 136, 0.28);
+      margin-bottom: 16px;
+    }
+    .transcript-panel {
+      display: none;
+      padding: 16px;
+      border-radius: 14px;
+      background: var(--bg-surface-2);
+      border: 1px solid var(--border-subtle);
+      margin-bottom: 18px;
+    }
+    .transcript-panel.show { display: block; }
+    .transcript-line {
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      margin-bottom: 8px;
+      cursor: pointer;
+      transition: border-color 0.15s ease;
+    }
+    .transcript-line:hover { border-color: var(--brand-teal); }
+    .q-card {
+      padding: 16px;
+      border-radius: 14px;
+      background: var(--bg-surface-2);
+      border: 1px solid var(--border-subtle);
+    }
+    .opt-btn {
+      width: 100%;
+      text-align: left;
+      justify-content: flex-start;
+      padding: 11px 14px;
+      font-size: 13.8px;
+      white-space: normal;
+      line-height: 1.45;
+    }
+    .opt-btn.selected {
+      border-color: var(--brand-teal);
+      background: rgba(13, 148, 136, 0.14);
+      color: var(--brand-teal);
+      font-weight: 700;
+    }
+    .opt-btn.right {
+      border-color: var(--progress-green) !important;
+      background: var(--progress-green-bg) !important;
+      color: var(--progress-green) !important;
+      font-weight: 700;
+    }
+    .opt-btn.wrong {
+      border-color: var(--alert-coral) !important;
+      background: var(--alert-coral-bg) !important;
+      color: var(--alert-coral) !important;
+    }
+    .explain-box {
+      display: none;
+      margin-top: 12px;
+      padding: 11px 14px;
+      border-radius: 10px;
+      background: var(--bg-surface);
+      border-left: 4px solid var(--brand-teal);
+      font-size: 13.2px;
+      color: var(--text-secondary);
+      line-height: 1.55;
+    }
+    .explain-box.show { display: block; }
+    .score-banner {
+      padding: 16px 18px;
+      border-radius: 14px;
+      background: rgba(13, 148, 136, 0.1);
+      border: 1.5px solid var(--brand-teal);
+      margin-top: 18px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+    .model-box {
+      margin-top: 16px;
+      padding: 16px;
+      border-radius: 14px;
+      background: var(--bg-surface-2);
+      border: 1px solid var(--border-subtle);
+      line-height: 1.7;
+      font-size: 14px;
+    }
+    .phrase-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 600;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-strong);
+      color: var(--text-secondary);
+    }
+    .phrase-chip.hit {
+      background: var(--progress-green-bg);
+      border-color: var(--progress-green);
+      color: var(--progress-green);
+    }
+
+    @media (max-width: 820px) {
+      .exam-grid-2 { grid-template-columns: 1fr; }
+      .reading-split { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 680px) {
+      .skill-tabs-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
   </style>
 </head>
 <body>
@@ -21,97 +300,804 @@
     <div class="main-area">
       <header class="topbar" id="app-topbar"></header>
       <main class="page-content">
-        <div class="grid-main-side">
-          <section class="card" data-reveal>
-            <div class="card-header">
-              <div>
-                <span class="badge badge-indigo">🔒 Exam Mode • Chatbot đã tự động ẩn</span>
-                <h1 class="card-title" id="qz-title" style="font-size:20px;margin-top:8px;">Quiz Unit 3</h1>
-              </div>
-              <span class="badge badge-muted mono">⏱️ <span id="qz-timer">00:00</span></span>
+        <!-- Header & Dual Mode Switcher + 4-Skill Equal Tabs -->
+        <section class="card" style="padding:18px 20px;margin-bottom:18px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;">
+            <div>
+              <h1 class="card-title" style="font-size:21px;">📝 Quiz &amp; Kho Đề 4 Kỹ Năng</h1>
+              <p class="card-sub">Kho đề luyện chuẩn CEFR (A1–C1) chấm điểm tức thì, kèm đáp án chuẩn và giải thích tiếng Việt chi tiết.</p>
             </div>
-            <div id="qz-list" style="display:flex;flex-direction:column;gap:18px;"></div>
-            <button class="btn btn-primary btn-lg" id="qz-submit" style="margin-top:22px;">Nộp bài &amp; Tính Sao Nỗ Lực</button>
-          </section>
+            <div class="hub-tabs" id="mode-tabs" role="tablist">
+              <button type="button" class="hub-tab active" data-mode="quizzes">📝 Làm Quiz &amp; Đề thi <span class="badge badge-muted" id="count-quizzes" style="margin-left:4px;">32</span></button>
+              <button type="button" class="hub-tab" data-mode="exams">📚 Kho Đề 4 Kỹ năng <span class="badge badge-muted" id="count-exams" style="margin-left:4px;">32</span></button>
+            </div>
+          </div>
 
-          <aside class="card" data-reveal data-reveal-delay="1">
-            <h2 class="card-title" style="margin-bottom:10px;">📋 Bảng câu hỏi</h2>
-            <p class="card-sub" style="margin-bottom:14px;">Xanh: Đã chọn • Trắng: Chưa làm</p>
-            <div class="q-grid" id="qz-grid"></div>
-            <p style="font-size:12.5px;color:var(--text-muted);margin-top:16px;">⚡ Chống gian lận: Cần làm tối thiểu <strong>10 giây</strong> và đạt tiến bộ thực chất để nhận Sao Nỗ Lực.</p>
-          </aside>
-        </div>
+          <!-- 4 Equal Horizontal Skill Tabs -->
+          <div class="skill-tabs-4" id="skill-tabs" role="tablist" aria-label="Chọn kỹ năng">
+            <button type="button" class="skill-tab-btn active" data-skill="Listening">🎧 Listening (Nghe) <span class="skill-tab-count" data-skill-count="Listening">8</span></button>
+            <button type="button" class="skill-tab-btn" data-skill="Speaking">🗣️ Speaking (Nói) <span class="skill-tab-count" data-skill-count="Speaking">8</span></button>
+            <button type="button" class="skill-tab-btn" data-skill="Reading">📖 Reading (Đọc) <span class="skill-tab-count" data-skill-count="Reading">8</span></button>
+            <button type="button" class="skill-tab-btn" data-skill="Writing">✍️ Writing (Viết) <span class="skill-tab-count" data-skill-count="Writing">8</span></button>
+          </div>
+
+          <!-- CEFR Level Quick Filter -->
+          <div class="cefr-filter-bar" id="filter-bar">
+            <div class="cefr-pills" id="cefr-pills">
+              <span style="font-size:12.5px;font-weight:700;color:var(--text-muted);">Cấp độ CEFR:</span>
+              <button type="button" class="cefr-pill active" data-level="ALL">Tất cả</button>
+              <button type="button" class="cefr-pill" data-level="A1-A2">A1–A2</button>
+              <button type="button" class="cefr-pill" data-level="B1">B1</button>
+              <button type="button" class="cefr-pill" data-level="B2">B2</button>
+              <button type="button" class="cefr-pill" data-level="C1">C1</button>
+            </div>
+            <div style="font-size:12.5px;color:var(--text-muted);" id="catalog-summary">Đang hiển thị 4 đề</div>
+          </div>
+        </section>
+
+        <!-- VIEW 1: 2-Column Catalog Grid -->
+        <section id="catalog-view">
+          <div class="exam-grid-2" id="catalog-grid"></div>
+        </section>
+
+        <!-- VIEW 2: Interactive Exam / Quiz Runner -->
+        <section class="card" id="runner-view" style="display:none;padding:22px;"></section>
       </main>
-    </div>
-  </div>
-
-  <div class="modal-backdrop" id="star-modal">
-    <div class="modal-card" style="text-align:center;">
-      <div style="font-size:48px;">⭐</div>
-      <h2 id="m-title" style="margin:10px 0 8px;">Kết quả Quiz</h2>
-      <p id="m-desc" style="color:var(--text-secondary);margin-bottom:20px;"></p>
-      <div style="display:flex;gap:10px;justify-content:center;">
-        <button class="btn btn-secondary" onclick="document.getElementById('star-modal').classList.remove('open')">Đóng</button>
-        <a href="student-leaderboard.html" class="btn btn-gold">Xem Bảng Vinh Danh →</a>
-      </div>
     </div>
   </div>
 
   <script src="../js/config.js"></script>
   <script src="../js/app.js"></script>
+  <script src="../assets/data/examBank.js"></script>
+  <script src="../js/db-fallback.js"></script>
+  <script src="../js/api.js"></script>
+  <script src="../js/main.js"></script>
   <script>
-    const { store } = LinguaFlowApp.renderShell({ role: 'student', active: 'student-quiz.html', pageTitle: 'Làm Quiz & Đề Thi' });
-    const quiz = store.quizzes[0];
-    document.getElementById('qz-title').textContent = quiz.title;
-    const answers = {};
-    let secs = 0;
-    const timer = setInterval(() => {
-      secs++;
-      const m = String(Math.floor(secs / 60)).padStart(2, '0');
-      const s = String(secs % 60).padStart(2, '0');
-      document.getElementById('qz-timer').textContent = `${m}:${s}`;
-    }, 1000);
+    (function () {
+      const { user } = LinguaFlowApp.renderShell({
+        role: 'student',
+        active: 'student-quiz.html',
+        pageTitle: 'Quiz & Kho đề'
+      });
 
-    const listEl = document.getElementById('qz-list');
-    const gridEl = document.getElementById('qz-grid');
+      const params = new URLSearchParams(window.location.search);
+      const initialTabParam = params.get('tab');
+      let activeMode = (initialTabParam === 'bank' || initialTabParam === 'exams') ? 'exams' : 'quizzes';
+      let activeSkill = params.get('skill') || 'Listening';
+      if (!['Listening', 'Speaking', 'Reading', 'Writing'].includes(activeSkill)) activeSkill = 'Listening';
+      let activeLevel = 'ALL';
 
-    function renderGrid() {
-      gridEl.innerHTML = quiz.questions.map((_, i) => `<div class="q-num ${answers[i] !== undefined ? 'answered' : ''}">${i + 1}</div>`).join('');
-    }
+      let skillExams = [];
+      let skillQuizzes = [];
+      let activeTimer = null;
+      let elapsedSec = 0;
+      let activeRecognition = null;
 
-    listEl.innerHTML = quiz.questions.map((item, qi) => `
-      <div class="card" style="background:var(--bg-surface-2);padding:16px;">
-        <p style="font-weight:700;margin-bottom:10px;">Câu ${qi + 1}: ${item.q}</p>
-        <div style="display:flex;flex-direction:column;gap:8px;">
-          ${item.options.map((opt, oi) => `<button type="button" class="btn btn-secondary opt-btn" data-qi="${qi}" data-oi="${oi}">${String.fromCharCode(65 + oi)}. ${opt}</button>`).join('')}
-        </div>
-      </div>
-    `).join('');
-    renderGrid();
+      const SKILL_ICON = {
+        Listening: '🎧',
+        Speaking: '🗣️',
+        Reading: '📖',
+        Writing: '✍️'
+      };
 
-    listEl.addEventListener('click', (e) => {
-      const btn = e.target.closest('.opt-btn');
-      if (!btn) return;
-      const qi = Number(btn.dataset.qi);
-      const oi = Number(btn.dataset.oi);
-      answers[qi] = oi;
-      listEl.querySelectorAll(`.opt-btn[data-qi="${qi}"]`).forEach(b => b.classList.remove('selected'));
-      btn.classList.add('selected');
-      renderGrid();
-    });
+      const LEVEL_BADGE_CLASS = {
+        'A1-A2': 'badge-teal',
+        'B1': 'badge-indigo',
+        'B2': 'badge-amber',
+        'C1': 'badge-coral'
+      };
 
-    document.getElementById('qz-submit').addEventListener('click', () => {
-      clearInterval(timer);
-      let correct = 0;
-      quiz.questions.forEach((q, i) => { if (answers[i] === q.answer) correct++; });
-      const pct = Math.round((correct / quiz.questions.length) * 100);
-      const res = LinguaFlowApp.awardEffortStars('quiz_' + quiz.id, pct, secs, 10);
-      document.getElementById('m-title').textContent = res.awarded > 0 ? `Chúc mừng! +${res.awarded} Sao Nỗ Lực` : `Điểm của bạn: ${pct}%`;
-      document.getElementById('m-desc').textContent = `Đúng ${correct}/${quiz.questions.length} câu (${pct}%) trong ${secs} giây. ${res.reason}`;
-      document.getElementById('star-modal').classList.add('open');
-      const stEl = document.getElementById('topbar-stars');
-      if (stEl) stEl.textContent = LinguaFlowApp.getStore().users[0].stars;
-    });
+      function esc(str) {
+        return String(str == null ? '' : str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      function formatTime(sec) {
+        const m = String(Math.floor(sec / 60)).padStart(2, '0');
+        const s = String(sec % 60).padStart(2, '0');
+        return m + ':' + s;
+      }
+
+      function stopAllMedia() {
+        if (activeTimer) { clearInterval(activeTimer); activeTimer = null; }
+        if (window.speechSynthesis) { try { window.speechSynthesis.cancel(); } catch (_) {} }
+        if (activeRecognition) { try { activeRecognition.stop(); } catch (_) {} activeRecognition = null; }
+      }
+
+      function startTimer(elId) {
+        if (activeTimer) clearInterval(activeTimer);
+        elapsedSec = 0;
+        const tick = () => {
+          const el = document.getElementById(elId);
+          if (el) el.textContent = formatTime(elapsedSec);
+        };
+        tick();
+        activeTimer = setInterval(() => { elapsedSec += 1; tick(); }, 1000);
+      }
+
+      function speakText(text, rate, onEnd) {
+        if (!window.speechSynthesis) {
+          LinguaFlowApp.toast('Trình duyệt không hỗ trợ đọc giọng nói Web Speech API. Hãy bật Transcript để xem nội dung.', 'warning');
+          return false;
+        }
+        window.speechSynthesis.cancel();
+        const utter = new SpeechSynthesisUtterance(text);
+        utter.lang = 'en-US';
+        utter.rate = Number(rate) || 1;
+        if (typeof onEnd === 'function') utter.onend = onEnd;
+        window.speechSynthesis.speak(utter);
+        return true;
+      }
+
+      function countWords(text) {
+        const cleaned = String(text || '').trim();
+        if (!cleaned) return 0;
+        return cleaned.split(/\s+/).filter(Boolean).length;
+      }
+
+      function saveAttempt(meta) {
+        const starsEarned = meta.scorePct >= 80 ? 5 : (meta.scorePct >= 50 ? 3 : 2);
+        if (typeof LinguaFlowApp.awardEffortStars === 'function') {
+          try { LinguaFlowApp.awardEffortStars(starsEarned, meta.title); } catch (_) {}
+        }
+        if (window.LinguaFlowAPI && typeof window.LinguaFlowAPI.post === 'function') {
+          window.LinguaFlowAPI.post('testResults', {
+            id: 'tr-' + Date.now(),
+            userId: (user && user.id) || 'guest',
+            studentName: (user && user.name) || 'Học viên',
+            skill: meta.skill,
+            level: meta.level,
+            title: meta.title,
+            score: meta.scorePct,
+            starsEarned: starsEarned,
+            durationSeconds: elapsedSec,
+            completedAt: new Date().toISOString()
+          }).catch(() => {});
+        }
+        return starsEarned;
+      }
+
+      function getCurrentList() {
+        return activeMode === 'exams' ? skillExams : skillQuizzes;
+      }
+
+      function updateHeaderCounts() {
+        document.getElementById('count-quizzes').textContent = skillQuizzes.length;
+        document.getElementById('count-exams').textContent = skillExams.length;
+
+        const list = getCurrentList();
+        ['Listening', 'Speaking', 'Reading', 'Writing'].forEach(sk => {
+          const n = list.filter(item => item.skill === sk).length;
+          const badge = document.querySelector('[data-skill-count="' + sk + '"]');
+          if (badge) badge.textContent = n;
+        });
+
+        document.querySelectorAll('#mode-tabs .hub-tab').forEach(btn => {
+          btn.classList.toggle('active', btn.dataset.mode === activeMode);
+        });
+        document.querySelectorAll('#skill-tabs .skill-tab-btn').forEach(btn => {
+          btn.classList.toggle('active', btn.dataset.skill === activeSkill);
+        });
+        document.querySelectorAll('#cefr-pills .cefr-pill').forEach(btn => {
+          btn.classList.toggle('active', btn.dataset.level === activeLevel);
+        });
+      }
+
+      function showCatalog() {
+        stopAllMedia();
+        document.getElementById('runner-view').style.display = 'none';
+        document.getElementById('catalog-view').style.display = 'block';
+        document.getElementById('filter-bar').style.display = 'flex';
+        renderCatalog();
+      }
+
+      function renderCatalog() {
+        updateHeaderCounts();
+        const list = getCurrentList();
+        const filtered = list.filter(item => {
+          if (item.skill !== activeSkill) return false;
+          if (activeLevel !== 'ALL' && item.level !== activeLevel) return false;
+          return true;
+        });
+
+        const modeLabel = activeMode === 'exams' ? 'đề luyện kỹ năng' : 'bộ Quiz';
+        document.getElementById('catalog-summary').textContent =
+          'Đang hiển thị ' + filtered.length + ' ' + modeLabel + ' • Kỹ năng ' + activeSkill;
+
+        const grid = document.getElementById('catalog-grid');
+        if (!filtered.length) {
+          grid.innerHTML =
+            '<div class="card" style="grid-column:1/-1;text-align:center;padding:36px;">' +
+            '<p style="color:var(--text-muted);margin:0;">Chưa có đề phù hợp với bộ lọc hiện tại. Hãy chọn "Tất cả" để xem toàn bộ đề.</p>' +
+            '</div>';
+          return;
+        }
+
+        grid.innerHTML = filtered.map(item => {
+          const lvlCls = LEVEL_BADGE_CLASS[item.level] || 'badge-teal';
+          const qCount = item.questionCount || (Array.isArray(item.questions) ? item.questions.length : 1);
+          const unitLabel = item.skill === 'Writing' && activeMode === 'exams'
+            ? ('Tối thiểu ' + (item.minWords || 120) + ' từ')
+            : (item.skill === 'Speaking' && activeMode === 'exams'
+                ? ((item.cueQuestions ? item.cueQuestions.length : 3) + ' câu gợi ý')
+                : (qCount + ' câu hỏi'));
+
+          return (
+            '<article class="exam-card">' +
+              '<div class="exam-card-meta">' +
+                '<span class="badge ' + lvlCls + '">CEFR ' + esc(item.level) + '</span>' +
+                '<span class="badge badge-muted">' + SKILL_ICON[item.skill] + ' ' + esc(unitLabel) + '</span>' +
+                '<span class="badge badge-muted">⏱️ ' + esc(item.durationMinutes || 10) + ' phút</span>' +
+              '</div>' +
+              '<h3 class="exam-card-title">' + esc(item.title) + '</h3>' +
+              '<p class="exam-card-desc">' + esc(item.description) + '</p>' +
+              '<div class="exam-card-footer">' +
+                '<span class="exam-source-tag">📌 ' + esc(item.source || 'Chuẩn CEFR') + '</span>' +
+                '<button type="button" class="btn btn-primary btn-sm" data-open-id="' + esc(item.id) + '">Vào làm bài →</button>' +
+              '</div>' +
+            '</article>'
+          );
+        }).join('');
+      }
+
+      /* =======================================================
+         INTERACTIVE RUNNERS (Listening, Reading, Speaking, Writing, Quiz)
+         ======================================================= */
+      function openItem(id) {
+        const list = getCurrentList();
+        const item = list.find(x => x.id === id);
+        if (!item) return;
+
+        stopAllMedia();
+        document.getElementById('catalog-view').style.display = 'none';
+        document.getElementById('filter-bar').style.display = 'none';
+        const runner = document.getElementById('runner-view');
+        runner.onclick = null;
+        runner.style.display = 'block';
+
+        if (activeMode === 'quizzes') {
+          renderMcqRunner(runner, item, 'quiz');
+        } else if (item.skill === 'Listening') {
+          renderListeningRunner(runner, item);
+        } else if (item.skill === 'Reading') {
+          renderReadingRunner(runner, item);
+        } else if (item.skill === 'Speaking') {
+          renderSpeakingRunner(runner, item);
+        } else if (item.skill === 'Writing') {
+          renderWritingRunner(runner, item);
+        }
+        runner.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+
+      function runnerHeaderHtml(item, badgeText) {
+        const lvlCls = LEVEL_BADGE_CLASS[item.level] || 'badge-teal';
+        return (
+          '<div class="runner-header">' +
+            '<div>' +
+              '<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:8px;">' +
+                '<button type="button" class="btn btn-secondary btn-sm" id="btn-back-catalog">← Quay lại danh sách đề</button>' +
+                '<span class="badge ' + lvlCls + '">CEFR ' + esc(item.level) + '</span>' +
+                '<span class="badge badge-muted">' + esc(badgeText) + '</span>' +
+              '</div>' +
+              '<h2 class="card-title" style="font-size:20px;margin:4px 0 4px;">' + esc(item.title) + '</h2>' +
+              '<p class="card-sub" style="margin:0;">📌 ' + esc(item.source || 'Chuẩn CEFR') + '</p>' +
+            '</div>' +
+            '<div style="display:flex;gap:8px;align-items:center;">' +
+              '<span class="badge badge-muted mono" style="font-size:13px;padding:7px 12px;">⏱️ <span id="runner-timer">00:00</span></span>' +
+            '</div>' +
+          '</div>'
+        );
+      }
+
+      function buildQuestionsHtml(questions) {
+        const letters = ['A', 'B', 'C', 'D'];
+        return questions.map((q, idx) => (
+          '<div class="q-card" data-q-idx="' + idx + '">' +
+            '<div style="font-weight:700;font-size:14.5px;margin-bottom:10px;color:var(--text-primary);">' +
+              'Câu ' + (idx + 1) + ': ' + esc(q.q) +
+            '</div>' +
+            '<div style="display:flex;flex-direction:column;gap:8px;">' +
+              q.options.map((opt, oi) => (
+                '<button type="button" class="btn btn-secondary opt-btn" data-q="' + idx + '" data-opt="' + oi + '">' +
+                  '<strong style="margin-right:8px;">' + letters[oi] + '.</strong> ' + esc(opt) +
+                '</button>'
+              )).join('') +
+            '</div>' +
+            '<div class="explain-box" id="exp-' + idx + '">' +
+              '<strong>💡 Giải thích đáp án chuẩn:</strong> ' + esc(q.explain) +
+            '</div>' +
+          '</div>'
+        )).join('');
+      }
+
+      function bindMcqLogic(runner, item, questions) {
+        const answers = {};
+        let submitted = false;
+
+        runner.onclick = (e) => {
+          const backBtn = e.target.closest('#btn-back-catalog');
+          if (backBtn) { showCatalog(); return; }
+
+          const optBtn = e.target.closest('.opt-btn');
+          if (optBtn && !submitted) {
+            const qi = Number(optBtn.dataset.q);
+            const oi = Number(optBtn.dataset.opt);
+            answers[qi] = oi;
+            runner.querySelectorAll('.opt-btn[data-q="' + qi + '"]').forEach(b => {
+              b.classList.toggle('selected', Number(b.dataset.opt) === oi);
+            });
+          }
+        };
+
+        const submitBtn = runner.querySelector('#btn-submit-mcq');
+        const retryBtn = runner.querySelector('#btn-retry-mcq');
+        const resultArea = runner.querySelector('#mcq-result-area');
+
+        if (submitBtn) {
+          submitBtn.addEventListener('click', () => {
+            if (submitted) return;
+            const answeredCount = Object.keys(answers).length;
+            if (answeredCount < questions.length) {
+              LinguaFlowApp.toast('Bạn mới chọn ' + answeredCount + '/' + questions.length + ' câu. Hãy chọn đủ trước khi nộp bài!', 'warning');
+              return;
+            }
+            submitted = true;
+            if (activeTimer) { clearInterval(activeTimer); activeTimer = null; }
+
+            let correct = 0;
+            questions.forEach((q, qi) => {
+              const chosen = answers[qi];
+              if (chosen === q.answer) correct += 1;
+              runner.querySelectorAll('.opt-btn[data-q="' + qi + '"]').forEach(b => {
+                const oi = Number(b.dataset.opt);
+                b.classList.remove('selected');
+                if (oi === q.answer) b.classList.add('right');
+                else if (oi === chosen && chosen !== q.answer) b.classList.add('wrong');
+              });
+              const exp = runner.querySelector('#exp-' + qi);
+              if (exp) exp.classList.add('show');
+            });
+
+            const pct = Math.round((correct / questions.length) * 100);
+            const score10 = ((correct / questions.length) * 10).toFixed(1);
+            const stars = saveAttempt({
+              skill: item.skill,
+              level: item.level,
+              title: item.title,
+              scorePct: pct
+            });
+
+            resultArea.innerHTML =
+              '<div class="score-banner">' +
+                '<div>' +
+                  '<div style="font-weight:800;font-size:17px;color:var(--brand-teal);">🎉 Kết quả: ' + correct + '/' + questions.length + ' câu đúng (' + score10 + '/10 điểm)</div>' +
+                  '<div style="font-size:13px;color:var(--text-secondary);margin-top:4px;">Đã mở giải thích tiếng Việt chi tiết cho từng câu bên trên • Thời gian: ' + formatTime(elapsedSec) + '</div>' +
+                '</div>' +
+                '<div class="badge badge-amber" style="font-size:14px;padding:8px 14px;">⭐ +' + stars + ' Sao Nỗ Lực</div>' +
+              '</div>';
+            submitBtn.style.display = 'none';
+            if (retryBtn) retryBtn.style.display = 'inline-flex';
+            resultArea.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+          });
+        }
+
+        if (retryBtn) {
+          retryBtn.addEventListener('click', () => openItem(item.id));
+        }
+      }
+
+      /* 1. 5-Question Quiz Runner */
+      function renderMcqRunner(runner, item) {
+        const qs = item.questions || [];
+        runner.innerHTML =
+          runnerHeaderHtml(item, SKILL_ICON[item.skill] + ' Bộ Quiz • ' + qs.length + ' câu') +
+          '<div style="display:flex;flex-direction:column;gap:14px;">' + buildQuestionsHtml(qs) + '</div>' +
+          '<div id="mcq-result-area"></div>' +
+          '<div style="display:flex;gap:10px;margin-top:20px;flex-wrap:wrap;">' +
+            '<button type="button" class="btn btn-primary btn-lg" id="btn-submit-mcq">Nộp bài &amp; Chấm điểm ngay</button>' +
+            '<button type="button" class="btn btn-secondary btn-lg" id="btn-retry-mcq" style="display:none;">Làm lại bộ Quiz ↻</button>' +
+          '</div>';
+        startTimer('runner-timer');
+        bindMcqLogic(runner, item, qs);
+      }
+
+      /* 2. Listening Exam Runner */
+      function renderListeningRunner(runner, item) {
+        const qs = item.questions || [];
+        const lines = Array.isArray(item.transcript) ? item.transcript : [];
+        runner.innerHTML =
+          runnerHeaderHtml(item, '🎧 Listening • ' + qs.length + ' câu hỏi') +
+          '<div class="audio-bar">' +
+            '<button type="button" class="btn btn-primary btn-sm" id="btn-play-audio">▶ Phát đoạn hội thoại</button>' +
+            '<button type="button" class="btn btn-secondary btn-sm" id="btn-stop-audio">⏹ Dừng</button>' +
+            '<label style="display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600;color:var(--text-secondary);">' +
+              'Tốc độ:' +
+              '<select id="audio-rate" class="select" style="width:auto;padding:5px 10px;font-size:12.5px;">' +
+                '<option value="0.85">0.85x (Chậm)</option>' +
+                '<option value="1" selected>1.0x (Chuẩn)</option>' +
+                '<option value="1.15">1.15x (Nhanh)</option>' +
+              '</select>' +
+            '</label>' +
+            '<button type="button" class="btn btn-secondary btn-sm" id="btn-toggle-transcript" style="margin-left:auto;">📄 Hiện Transcript đối chiếu</button>' +
+          '</div>' +
+          '<div class="transcript-panel" id="transcript-panel">' +
+            '<div style="font-weight:700;font-size:13.5px;margin-bottom:10px;color:var(--brand-teal);">📜 Transcript song ngữ (Bấm vào từng câu để nghe riêng)</div>' +
+            lines.map((ln, i) => (
+              '<div class="transcript-line" data-line-idx="' + i + '">' +
+                '<div style="font-size:12px;font-weight:700;color:var(--brand-teal);">' + esc(ln.speaker || 'Speaker') + ' 🔊</div>' +
+                '<div style="font-size:14px;color:var(--text-primary);margin-top:2px;">' + esc(ln.en) + '</div>' +
+                '<div style="font-size:12.8px;color:var(--text-muted);margin-top:2px;">' + esc(ln.vi) + '</div>' +
+              '</div>'
+            )).join('') +
+          '</div>' +
+          '<div style="display:flex;flex-direction:column;gap:14px;">' + buildQuestionsHtml(qs) + '</div>' +
+          '<div id="mcq-result-area"></div>' +
+          '<div style="display:flex;gap:10px;margin-top:20px;flex-wrap:wrap;">' +
+            '<button type="button" class="btn btn-primary btn-lg" id="btn-submit-mcq">Nộp bài Nghe &amp; Xem giải thích</button>' +
+            '<button type="button" class="btn btn-secondary btn-lg" id="btn-retry-mcq" style="display:none;">Nghe &amp; Làm lại ↻</button>' +
+          '</div>';
+
+        startTimer('runner-timer');
+        bindMcqLogic(runner, item, qs);
+
+        const playBtn = runner.querySelector('#btn-play-audio');
+        const stopBtn = runner.querySelector('#btn-stop-audio');
+        const rateSel = runner.querySelector('#audio-rate');
+        const toggleBtn = runner.querySelector('#btn-toggle-transcript');
+        const panel = runner.querySelector('#transcript-panel');
+
+        playBtn.addEventListener('click', () => {
+          playBtn.textContent = '🔊 Đang phát...';
+          speakText(item.audioScript || lines.map(l => l.en).join(' '), rateSel.value, () => {
+            playBtn.textContent = '▶ Phát lại hội thoại';
+          });
+        });
+        stopBtn.addEventListener('click', () => {
+          if (window.speechSynthesis) window.speechSynthesis.cancel();
+          playBtn.textContent = '▶ Phát đoạn hội thoại';
+        });
+        toggleBtn.addEventListener('click', () => {
+          const open = panel.classList.toggle('show');
+          toggleBtn.textContent = open ? '🙈 Ẩn Transcript' : '📄 Hiện Transcript đối chiếu';
+        });
+        panel.addEventListener('click', (e) => {
+          const row = e.target.closest('.transcript-line');
+          if (!row) return;
+          const idx = Number(row.dataset.lineIdx);
+          if (lines[idx]) speakText(lines[idx].en, rateSel.value);
+        });
+      }
+
+      /* 3. Reading Exam Runner */
+      function renderReadingRunner(runner, item) {
+        const qs = item.questions || [];
+        const paragraphs = String(item.passageText || '').split(/\n+/).filter(Boolean);
+        runner.innerHTML =
+          runnerHeaderHtml(item, '📖 Reading • ' + qs.length + ' câu hỏi') +
+          '<div class="reading-split">' +
+            '<article class="passage-box">' +
+              '<span class="badge badge-teal" style="margin-bottom:10px;">📄 Bài đọc học thuật</span>' +
+              '<h3 style="font-size:17px;font-weight:800;margin:4px 0 12px;color:var(--text-primary);">' + esc(item.passageTitle || item.title) + '</h3>' +
+              paragraphs.map(p => '<p style="margin:0 0 12px;">' + esc(p) + '</p>').join('') +
+            '</article>' +
+            '<div style="display:flex;flex-direction:column;gap:14px;">' +
+              buildQuestionsHtml(qs) +
+              '<div id="mcq-result-area"></div>' +
+              '<div style="display:flex;gap:10px;margin-top:6px;flex-wrap:wrap;">' +
+                '<button type="button" class="btn btn-primary btn-lg" id="btn-submit-mcq">Nộp bài Đọc &amp; Chấm điểm</button>' +
+                '<button type="button" class="btn btn-secondary btn-lg" id="btn-retry-mcq" style="display:none;">Làm lại bài Đọc ↻</button>' +
+              '</div>' +
+            '</div>' +
+          '</div>';
+
+        startTimer('runner-timer');
+        bindMcqLogic(runner, item, qs);
+      }
+
+      /* 4. Speaking Exam Runner */
+      function renderSpeakingRunner(runner, item) {
+        const cues = Array.isArray(item.cueQuestions) ? item.cueQuestions : [];
+        const phrases = Array.isArray(item.keyPhrases) ? item.keyPhrases : [];
+        runner.innerHTML =
+          runnerHeaderHtml(item, '🗣️ Speaking • Thực hành giao tiếp') +
+          '<div class="q-card" style="margin-bottom:16px;">' +
+            '<div style="font-weight:800;font-size:15px;color:var(--brand-teal);margin-bottom:6px;">🎯 Tình huống &amp; Đề bài Speaking</div>' +
+            '<p style="margin:0 0 12px;font-size:14.5px;line-height:1.6;">' + esc(item.scenario) + '</p>' +
+            '<div style="font-weight:700;font-size:13.5px;margin-bottom:6px;">Câu hỏi gợi ý cần trả lời:</div>' +
+            '<ul style="margin:0 0 12px 18px;padding:0;line-height:1.7;font-size:13.8px;color:var(--text-secondary);">' +
+              cues.map(c => '<li>' + esc(c) + '</li>').join('') +
+            '</ul>' +
+            '<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">' +
+              '<span style="font-size:12.5px;font-weight:700;color:var(--text-muted);">Cụm từ ăn điểm:</span>' +
+              phrases.map(p => '<span class="phrase-chip" data-phrase="' + esc(p.toLowerCase()) + '">' + esc(p) + '</span>').join('') +
+            '</div>' +
+          '</div>' +
+
+          '<div class="q-card" style="margin-bottom:16px;">' +
+            '<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px;">' +
+              '<label for="sp-input" style="font-weight:700;font-size:14px;">🎙️ Ghi âm giọng nói hoặc nhập câu trả lời Speaking của bạn (Tiếng Anh):</label>' +
+              '<div style="display:flex;gap:8px;align-items:center;">' +
+                '<button type="button" class="btn btn-secondary btn-sm" id="btn-sp-mic">🎙️ Bắt đầu ghi âm (Speech-to-Text)</button>' +
+                '<span class="badge badge-muted" id="sp-word-count">0 từ</span>' +
+              '</div>' +
+            '</div>' +
+            '<textarea id="sp-input" class="input" rows="5" placeholder="Hãy bấm nút Ghi âm để nói bằng tiếng Anh hoặc gõ trực tiếp câu trả lời của bạn tại đây (tối thiểu 25 từ)..."></textarea>' +
+            '<div style="display:flex;gap:10px;margin-top:14px;flex-wrap:wrap;">' +
+              '<button type="button" class="btn btn-primary btn-lg" id="btn-sp-submit">Chấm điểm &amp; Nhận xét Speaking</button>' +
+              '<button type="button" class="btn btn-secondary btn-lg" id="btn-sp-sample-audio">🔊 Nghe câu trả lời mẫu</button>' +
+            '</div>' +
+          '</div>' +
+          '<div id="sp-result-area"></div>';
+
+        startTimer('runner-timer');
+
+        runner.querySelector('#btn-back-catalog').addEventListener('click', showCatalog);
+
+        const textarea = runner.querySelector('#sp-input');
+        const wcBadge = runner.querySelector('#sp-word-count');
+        const micBtn = runner.querySelector('#btn-sp-mic');
+        const submitBtn = runner.querySelector('#btn-sp-submit');
+        const sampleAudioBtn = runner.querySelector('#btn-sp-sample-audio');
+        const resultArea = runner.querySelector('#sp-result-area');
+
+        textarea.addEventListener('input', () => {
+          wcBadge.textContent = countWords(textarea.value) + ' từ';
+        });
+
+        sampleAudioBtn.addEventListener('click', () => {
+          speakText(item.sampleAnswer || '', 0.95);
+        });
+
+        let recording = false;
+        micBtn.addEventListener('click', () => {
+          const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+          if (!SpeechRec) {
+            LinguaFlowApp.toast('Trình duyệt này chưa hỗ trợ ghi âm Speech-to-Text trực tiếp. Bạn có thể gõ câu trả lời vào ô bên dưới để chấm ngay!', 'warning');
+            textarea.focus();
+            return;
+          }
+          if (recording && activeRecognition) {
+            activeRecognition.stop();
+            recording = false;
+            micBtn.textContent = '🎙️ Bắt đầu ghi âm (Speech-to-Text)';
+            return;
+          }
+          const rec = new SpeechRec();
+          rec.lang = 'en-US';
+          rec.continuous = true;
+          rec.interimResults = false;
+          activeRecognition = rec;
+          recording = true;
+          micBtn.textContent = '⏹ Đang ghi âm... (Bấm để dừng)';
+          rec.onresult = (ev) => {
+            let chunk = '';
+            for (let i = ev.resultIndex; i < ev.results.length; i++) {
+              chunk += ev.results[i][0].transcript + ' ';
+            }
+            textarea.value = (textarea.value + ' ' + chunk).trim();
+            wcBadge.textContent = countWords(textarea.value) + ' từ';
+          };
+          rec.onend = () => {
+            recording = false;
+            micBtn.textContent = '🎙️ Bắt đầu ghi âm (Speech-to-Text)';
+          };
+          rec.onerror = () => {
+            recording = false;
+            micBtn.textContent = '🎙️ Bắt đầu ghi âm (Speech-to-Text)';
+            LinguaFlowApp.toast('Không truy cập được micro. Hãy nhập trực tiếp vào ô văn bản để chấm điểm.', 'warning');
+          };
+          rec.start();
+        });
+
+        submitBtn.addEventListener('click', () => {
+          const text = textarea.value.trim();
+          const words = countWords(text);
+          if (words < 15) {
+            LinguaFlowApp.toast('Câu trả lời còn quá ngắn (' + words + ' từ). Hãy trả lời ít nhất 15–25 từ để hệ thống chấm chuẩn xác.', 'warning');
+            return;
+          }
+          if (activeTimer) { clearInterval(activeTimer); activeTimer = null; }
+
+          const lower = text.toLowerCase();
+          let hitCount = 0;
+          runner.querySelectorAll('.phrase-chip').forEach(chip => {
+            const p = chip.dataset.phrase || '';
+            const matched = p && lower.includes(p);
+            chip.classList.toggle('hit', matched);
+            if (matched) hitCount += 1;
+          });
+
+          const lengthScore = Math.min(4.5, (words / 50) * 4.5);
+          const phraseScore = phrases.length ? (hitCount / phrases.length) * 3.5 : 3.0;
+          const structureScore = /[.!?]/.test(text) && words >= 30 ? 2.0 : 1.3;
+          const score10 = Math.min(10, Math.max(4.5, lengthScore + phraseScore + structureScore)).toFixed(1);
+          const pct = Math.round(Number(score10) * 10);
+
+          const stars = saveAttempt({
+            skill: item.skill,
+            level: item.level,
+            title: item.title,
+            scorePct: pct
+          });
+
+          const tips = [];
+          if (words < 35) tips.push('Nên mở rộng câu trả lời lên khoảng 45–70 từ để có thêm lý do và ví dụ cụ thể.');
+          else tips.push('Độ dài phát triển ý tốt (' + words + ' từ), đủ thông tin theo yêu cầu đề.');
+          if (hitCount > 0) tips.push('Bạn đã vận dụng tốt ' + hitCount + '/' + phrases.length + ' cụm từ mục tiêu.');
+          else tips.push('Gợi ý: Hãy chèn thêm ít nhất 1–2 cụm từ mục tiêu (được liệt kê ở trên) để tăng điểm Lexical Resource.');
+
+          resultArea.innerHTML =
+            '<div class="score-banner">' +
+              '<div>' +
+                '<div style="font-weight:800;font-size:17px;color:var(--brand-teal);">🎯 Điểm Speaking ước lượng: ' + score10 + ' / 10</div>' +
+                '<div style="font-size:13px;color:var(--text-secondary);margin-top:4px;">Số từ: ' + words + ' • Cụm từ ăn điểm đã dùng: ' + hitCount + '/' + phrases.length + '</div>' +
+              '</div>' +
+              '<div class="badge badge-amber" style="font-size:14px;padding:8px 14px;">⭐ +' + stars + ' Sao Nỗ Lực</div>' +
+            '</div>' +
+            '<div class="model-box">' +
+              '<div style="font-weight:800;margin-bottom:6px;color:var(--text-primary);">📝 Nhận xét chi tiết:</div>' +
+              '<ul style="margin:0 0 14px 18px;padding:0;color:var(--text-secondary);">' +
+                tips.map(t => '<li>' + esc(t) + '</li>').join('') +
+              '</ul>' +
+              '<div style="font-weight:800;margin-bottom:6px;color:var(--brand-teal);">✨ Bài nói mẫu tham khảo chuẩn CEFR ' + esc(item.level) + ':</div>' +
+              '<p style="margin:0;color:var(--text-primary);font-style:italic;">“' + esc(item.sampleAnswer) + '”</p>' +
+            '</div>';
+          resultArea.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        });
+      }
+
+      /* 5. Writing Exam Runner */
+      function renderWritingRunner(runner, item) {
+        const minW = item.minWords || 100;
+        const checklist = Array.isArray(item.checklist) ? item.checklist : [];
+        runner.innerHTML =
+          runnerHeaderHtml(item, '✍️ Writing • Tối thiểu ' + minW + ' từ') +
+          '<div class="q-card" style="margin-bottom:16px;">' +
+            '<div style="font-weight:800;font-size:15px;color:var(--brand-teal);margin-bottom:6px;">📌 Đề bài Writing</div>' +
+            '<p style="margin:0 0 12px;font-size:14.5px;line-height:1.65;">' + esc(item.prompt) + '</p>' +
+            (checklist.length
+              ? ('<div style="font-weight:700;font-size:13.2px;margin-bottom:6px;">Tiêu chí cần đạt:</div>' +
+                 '<ul style="margin:0 0 0 18px;padding:0;font-size:13.5px;color:var(--text-secondary);line-height:1.65;">' +
+                   checklist.map(c => '<li>' + esc(c) + '</li>').join('') +
+                 '</ul>')
+              : '') +
+          '</div>' +
+
+          '<div class="q-card" style="margin-bottom:16px;">' +
+            '<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px;">' +
+              '<label for="wr-input" style="font-weight:700;font-size:14px;">✍️ Khung soạn thảo bài viết của bạn:</label>' +
+              '<span class="badge badge-muted" id="wr-word-count">0 / ' + minW + ' từ</span>' +
+            '</div>' +
+            '<textarea id="wr-input" class="input" rows="8" placeholder="Viết bài tiếng Anh của bạn tại đây..."></textarea>' +
+            '<div style="display:flex;gap:10px;margin-top:14px;flex-wrap:wrap;">' +
+              '<button type="button" class="btn btn-primary btn-lg" id="btn-wr-submit">Nộp bài &amp; Xem gợi ý sửa + Bài mẫu chuẩn</button>' +
+            '</div>' +
+          '</div>' +
+          '<div id="wr-result-area"></div>';
+
+        startTimer('runner-timer');
+        runner.querySelector('#btn-back-catalog').addEventListener('click', showCatalog);
+
+        const textarea = runner.querySelector('#wr-input');
+        const wcBadge = runner.querySelector('#wr-word-count');
+        const submitBtn = runner.querySelector('#btn-wr-submit');
+        const resultArea = runner.querySelector('#wr-result-area');
+
+        textarea.addEventListener('input', () => {
+          const w = countWords(textarea.value);
+          wcBadge.textContent = w + ' / ' + minW + ' từ';
+          wcBadge.className = 'badge ' + (w >= minW ? 'badge-teal' : 'badge-muted');
+        });
+
+        submitBtn.addEventListener('click', () => {
+          const text = textarea.value.trim();
+          const words = countWords(text);
+          if (words < 20) {
+            LinguaFlowApp.toast('Bài viết còn quá ngắn (' + words + ' từ). Hãy viết ít nhất 20 từ trước khi nộp bài.', 'warning');
+            return;
+          }
+          if (activeTimer) { clearInterval(activeTimer); activeTimer = null; }
+
+          const sentences = text.split(/[.!?]+/).map(s => s.trim()).filter(Boolean);
+          const issues = [];
+          if (words < minW) issues.push('Độ dài hiện tại là ' + words + ' từ (chưa đạt mức khuyến nghị ' + minW + ' từ).');
+          if (/\bi\b/.test(text)) issues.push('Phát hiện đại từ "i" viết thường — trong tiếng Anh đại từ "I" luôn phải viết hoa.');
+          if (/\s{2,}/.test(text)) issues.push('Có khoảng trắng thừa giữa các từ, cần rà soát trình bày.');
+          if (sentences.length < 3) issues.push('Nên tách thành ít nhất 3–5 câu hoàn chỉnh có từ nối (However, Moreover, Therefore...) để mạch lạc hơn.');
+          if (!issues.length) issues.push('Cấu trúc câu, độ dài và hình thức trình bày rất tốt! Hãy đối chiếu thêm từ vựng học thuật ở bài mẫu bên dưới.');
+
+          const ratio = Math.min(1, words / minW);
+          const connectors = (text.match(/\b(however|moreover|therefore|although|firstly|secondly|finally|because|while|consequently|in addition)\b/gi) || []).length;
+          const penalty = (/\bi\b/.test(text) ? 0.5 : 0) + (sentences.length < 3 ? 0.8 : 0);
+          const score10 = Math.min(10, Math.max(4.5, 4.5 + ratio * 3.5 + Math.min(2.0, connectors * 0.6) - penalty)).toFixed(1);
+          const pct = Math.round(Number(score10) * 10);
+
+          const stars = saveAttempt({
+            skill: item.skill,
+            level: item.level,
+            title: item.title,
+            scorePct: pct
+          });
+
+          resultArea.innerHTML =
+            '<div class="score-banner">' +
+              '<div>' +
+                '<div style="font-weight:800;font-size:17px;color:var(--brand-teal);">✍️ Điểm Writing ước lượng: ' + score10 + ' / 10</div>' +
+                '<div style="font-size:13px;color:var(--text-secondary);margin-top:4px;">Số từ: ' + words + '/' + minW + ' • Số câu: ' + sentences.length + ' • Từ nối học thuật: ' + connectors + '</div>' +
+              '</div>' +
+              '<div class="badge badge-amber" style="font-size:14px;padding:8px 14px;">⭐ +' + stars + ' Sao Nỗ Lực</div>' +
+            '</div>' +
+            '<div class="model-box">' +
+              '<div style="font-weight:800;margin-bottom:6px;color:var(--text-primary);">🔎 Gợi ý chỉnh sửa chi tiết:</div>' +
+              '<ul style="margin:0 0 14px 18px;padding:0;color:var(--text-secondary);">' +
+                issues.map(ms => '<li>' + esc(ms) + '</li>').join('') +
+              '</ul>' +
+              '<div style="font-weight:800;margin-bottom:6px;color:var(--brand-teal);">✨ Bài viết mẫu chuẩn CEFR ' + esc(item.level) + ':</div>' +
+              '<p style="margin:0;white-space:pre-line;color:var(--text-primary);">' + esc(item.modelEssay) + '</p>' +
+            '</div>';
+          resultArea.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        });
+      }
+
+      /* =======================================================
+         EVENTS & INITIALIZATION
+         ======================================================= */
+      document.getElementById('mode-tabs').addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-mode]');
+        if (!btn) return;
+        activeMode = btn.dataset.mode;
+        showCatalog();
+      });
+
+      document.getElementById('skill-tabs').addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-skill]');
+        if (!btn) return;
+        activeSkill = btn.dataset.skill;
+        showCatalog();
+      });
+
+      document.getElementById('cefr-pills').addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-level]');
+        if (!btn) return;
+        activeLevel = btn.dataset.level;
+        renderCatalog();
+      });
+
+      document.getElementById('catalog-grid').addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-open-id]');
+        if (!btn) return;
+        openItem(btn.dataset.openId);
+      });
+
+      async function boot() {
+        const fallbackBank = window.LINGUAFLOW_EXAM_BANK || {};
+        skillExams = Array.isArray(fallbackBank.skillExams) ? fallbackBank.skillExams : [];
+        skillQuizzes = Array.isArray(fallbackBank.skillQuizzes) ? fallbackBank.skillQuizzes : [];
+
+        // Render immediately from CORS-safe fallback so UI appears with 0ms delay
+        renderCatalog();
+
+        // Then sync with REST API / db.json if newer data exists
+        if (window.LinguaFlowAPI && typeof window.LinguaFlowAPI.getAll === 'function') {
+          try {
+            const [apiExams, apiQuizzes] = await Promise.all([
+              window.LinguaFlowAPI.getAll('skillExams').catch(() => []),
+              window.LinguaFlowAPI.getAll('skillQuizzes').catch(() => [])
+            ]);
+            if (Array.isArray(apiExams) && apiExams.length) skillExams = apiExams;
+            if (Array.isArray(apiQuizzes) && apiQuizzes.length) skillQuizzes = apiQuizzes;
+            if (document.getElementById('runner-view').style.display === 'none') {
+              renderCatalog();
+            }
+          } catch (_) {}
+        }
+      }
+
+      boot();
+    })();
   </script>
 </body>
 </html>

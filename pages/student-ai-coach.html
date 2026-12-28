@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Học cùng AI Coach (Nói &amp; Viết) — LinguaFlow</title>
+  <link rel="stylesheet" href="../css/style.css" />
+  <link rel="stylesheet" href="../css/motion.css" />
+  <link rel="stylesheet" href="../css/responsive.css" />
+  <style>
+    .word-chip { display: inline-flex; flex-direction: column; align-items: center; padding: 10px 14px; border-radius: 12px; border: 1.5px solid var(--border-subtle); background: var(--bg-surface-2); margin: 5px; cursor: pointer; }
+    .word-chip.ok { border-color: rgba(16, 185, 129, 0.5); background: var(--progress-green-bg); color: var(--progress-green); }
+    .word-chip.err { border-color: rgba(244, 63, 94, 0.55); background: var(--alert-coral-bg); color: var(--alert-coral); }
+    .wr-issue { padding: 11px 14px; border-radius: 12px; background: var(--bg-surface-2); border-left: 4px solid var(--alert-coral); font-size: 13.5px; }
+    .wr-suggest { padding: 12px 14px; border-radius: 12px; background: var(--progress-green-bg); border: 1px solid rgba(16,185,129,.35); font-size: 14px; }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar" id="app-sidebar"></aside>
+    <div class="main-area">
+      <header class="topbar" id="app-topbar"></header>
+      <main class="page-content">
+        <div class="bento-body">
+          <div style="display:flex;flex-direction:column;gap:18px;">
+            <!-- Mode Switcher -->
+            <section class="card" style="padding:16px 18px;" data-reveal>
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;">
+                <div>
+                  <h1 class="card-title" style="font-size:21px;">🤖 Học cùng AI Coach</h1>
+                  <p class="card-sub">Chọn chế độ luyện Nói (chấm phát âm IPA từng từ) hoặc luyện Viết (chấm điểm, chỉ lỗi sai &amp; gợi ý câu chuẩn).</p>
+                </div>
+                <div class="hub-tabs" id="coach-tabs" role="tablist">
+                  <button type="button" class="hub-tab active" data-tab="speaking">🎙️ Luyện nói cùng AI</button>
+                  <button type="button" class="hub-tab" data-tab="writing">✍️ Luyện viết cùng AI</button>
+                </div>
+              </div>
+            </section>
+
+            <!-- 7-STEP EXTENDED AI COACH FLOW (Input -> Validation -> Processing -> Result -> Explanation -> Accept/Edit/Reject -> Save) -->
+            <section id="ai-seven-step-host" data-reveal></section>
+
+            <!-- MODE 1: SPEAKING AI COACH -->
+            <section class="card" id="panel-speaking" data-reveal>
+              <div class="card-header">
+                <div>
+                  <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+                    <span class="badge badge-teal">🎙️ Tự tin luyện nói không áp lực trước AI</span>
+                    <span class="badge badge-gold" id="sp-quota-badge">Lượt miễn phí hôm nay: 5/5</span>
+                  </div>
+                  <h2 class="card-title" style="font-size:20px;margin-top:8px;">AI Speaking Coach — Chấm phát âm từng từ IPA</h2>
+                </div>
+                <button class="btn btn-secondary btn-sm" id="sp-switch">Đổi câu luyện tập ↻</button>
+              </div>
+              <div id="ai-maint-notice" style="display:none;margin-bottom:14px;padding:12px 14px;border-radius:12px;background:var(--effort-gold-bg);color:var(--effort-gold-text);font-size:13.5px;font-weight:700;">🛠️ Tính năng AI Coach hiện đang tạm đóng bảo trì bởi Quản trị viên. Vui lòng quay lại sau!</div>
+              <p style="color:var(--text-muted);font-size:13.5px;margin-bottom:14px;">Bấm vào bất kỳ từ nào để nghe phát âm chuẩn và xem gợi ý sửa lỗi IPA.</p>
+              <div id="sp-words" style="padding:18px;border-radius:16px;border:1px solid var(--border-subtle);background:var(--bg-surface-2);"></div>
+              <div id="sp-tip" class="card" style="margin-top:16px;background:var(--bg-surface-2);display:none;"></div>
+              <div style="display:flex;gap:12px;margin-top:20px;flex-wrap:wrap;align-items:center;">
+                <button class="btn btn-primary btn-lg" id="btn-record">🎙️ Thu âm / Chấm phát âm AI</button>
+                <button class="btn btn-secondary btn-lg" id="btn-listen-sample">🔊 Nghe câu mẫu</button>
+                <span id="sp-status" style="font-weight:700;font-size:14px;color:var(--brand-teal);"></span>
+              </div>
+            </section>
+
+            <!-- MODE 2: WRITING AI COACH -->
+            <section class="card" id="panel-writing" style="display:none;">
+              <div class="card-header" style="flex-wrap:wrap;">
+                <div>
+                  <span class="badge badge-indigo">✍️ AI Writing Evaluator • Chuẩn CEFR B1–C1</span>
+                  <h2 class="card-title" style="font-size:20px;margin-top:8px;">Luyện viết cùng AI — Chấm điểm &amp; Sửa lỗi chi tiết</h2>
+                </div>
+                <button type="button" class="btn btn-secondary btn-sm" id="btn-fill-sample">📋 Dùng đoạn mẫu để thử</button>
+              </div>
+
+              <div class="form-group" style="margin-top:12px;">
+                <label class="form-label" for="wr-topic">Chủ đề bài viết</label>
+                <select class="select" id="wr-topic">
+                  <option>Giới thiệu kế hoạch học tiếng Anh &amp; mục tiêu nghề nghiệp (100–180 từ)</option>
+                  <option>Email xin thực tập Frontend Developer (120–180 từ)</option>
+                  <option>Đoạn văn nêu lợi ích của việc tự học công nghệ (B1–B2)</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="wr-text">Bài viết tiếng Anh của bạn (<span id="wr-wc">0</span> từ)</label>
+                <textarea class="textarea" id="wr-text" rows="6" placeholder="Viết đoạn văn tiếng Anh của bạn tại đây để AI chấm điểm, chỉ lỗi sai ngữ pháp/từ vựng và gợi ý câu nâng cấp..."></textarea>
+              </div>
+              <div style="display:flex;gap:10px;flex-wrap:wrap;">
+                <button type="button" class="btn btn-primary btn-lg" id="btn-grade-writing">✨ Chấm bài &amp; Chỉ lỗi chi tiết</button>
+              </div>
+
+              <div id="wr-result" style="display:none;margin-top:20px;padding-top:18px;border-top:1px solid var(--border-subtle);">
+                <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px;">
+                  <strong style="font-size:16px;">📊 Kết quả chấm chi tiết từ AI Coach</strong>
+                  <span class="badge badge-gold" id="wr-total-badge" style="font-size:15px;padding:7px 14px;">8.2 / 10</span>
+                </div>
+                <div class="grid-4" id="wr-metrics" style="margin-bottom:16px;"></div>
+                <h3 style="font-size:15px;margin-bottom:10px;">🔎 Lỗi sai chi tiết được phát hiện</h3>
+                <div id="wr-issues" style="display:flex;flex-direction:column;gap:10px;margin-bottom:16px;"></div>
+                <h3 style="font-size:15px;margin-bottom:8px;">💡 Gợi ý câu cải thiện chuẩn học thuật</h3>
+                <div class="wr-suggest" id="wr-improved"></div>
+              </div>
+            </section>
+          </div>
+          <aside class="right-panel" id="app-right-panel"></aside>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <script src="../js/config.js"></script>
+  <script src="../js/app.js"></script>
+  <script src="../js/db-fallback.js"></script>
+  <script src="../js/api.js"></script>
+  <script src="../js/main.js"></script>
+  <script src="../js/modules/ai-coach.js"></script>
+  <script>
+    LinguaFlowMain.boot({ role: 'student' }).then(({ systemSettings, learningConfig }) => {
+      const u = LinguaFlowApp.getActiveUser('student');
+      LinguaFlowAICoach.mountSevenStepCoach(document.getElementById('ai-seven-step-host'), {
+        user: u,
+        systemSettings,
+        learningConfig
+      });
+    });
+  </script>
+  <script>
+    const { store } = LinguaFlowApp.renderShell({ role: 'student', active: 'student-ai-coach.html', pageTitle: 'Học cùng AI Coach' });
+    const params = new URLSearchParams(location.search);
+    let activeTab = params.get('tab') === 'writing' ? 'writing' : 'speaking';
+
+    function switchTab(tab) {
+      activeTab = tab;
+      document.querySelectorAll('#coach-tabs .hub-tab').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
+      document.getElementById('panel-speaking').style.display = tab === 'speaking' ? 'block' : 'none';
+      document.getElementById('panel-writing').style.display = tab === 'writing' ? 'block' : 'none';
+    }
+    document.getElementById('coach-tabs').addEventListener('click', (e) => {
+      const b = e.target.closest('[data-tab]');
+      if (b) switchTab(b.dataset.tab);
+    });
+    switchTab(activeTab);
+
+    // SPEAKING COACH
+    const prompts = store.speakingPrompts || [];
+    let pIdx = 0, evaluated = false;
+    function renderPrompt() {
+      const p = prompts[pIdx];
+      if (!p) return;
+      document.getElementById('sp-words').innerHTML = p.words.map((item, i) => `
+        <button class="word-chip ${evaluated ? (item.ok ? 'ok' : 'err') : ''}" data-i="${i}" type="button">
+          <strong style="font-size:20px;">${item.w}</strong>
+          <span class="mono" style="font-size:12px;opacity:.85;">${item.ipa}</span>
+        </button>
+      `).join('');
+      const bad = p.words.find(x => !x.ok);
+      const tipBox = document.getElementById('sp-tip');
+      if (evaluated && bad) {
+        tipBox.style.display = 'block';
+        tipBox.innerHTML = `<strong style="color:var(--alert-coral);">💡 Cần sửa từ "${bad.w}" (${bad.ipa}):</strong> <span style="margin-left:6px;">${bad.tip}</span>`;
+      } else {
+        tipBox.style.display = 'none';
+      }
+    }
+    document.getElementById('sp-words').addEventListener('click', (e) => {
+      const chip = e.target.closest('.word-chip');
+      if (!chip) return;
+      const item = prompts[pIdx].words[Number(chip.dataset.i)];
+      LinguaFlowApp.speak(item.w);
+      if (item.tip) {
+        const tipBox = document.getElementById('sp-tip');
+        tipBox.style.display = 'block';
+        tipBox.innerHTML = `<strong>${item.w} ${item.ipa}:</strong> ${item.tip}`;
+      }
+    });
+    document.getElementById('btn-listen-sample').addEventListener('click', () => LinguaFlowApp.speak(prompts[pIdx].sentence));
+    document.getElementById('sp-switch').addEventListener('click', () => { pIdx = (pIdx + 1) % prompts.length; evaluated = false; document.getElementById('sp-status').textContent = ''; renderPrompt(); });
+    const aiCtrl = (store.systemConfig && store.systemConfig.aiControl) || { dailySpeakingLimit: 5, aiCoachEnabled: true, dailyUsage: {} };
+    const activeSt = LinguaFlowApp.getActiveUser('student');
+    const usageKey = `${activeSt.id}_${new Date().toISOString().slice(0, 10)}`;
+    function updateSpeakingQuotaUI() {
+      const st = LinguaFlowApp.getStore();
+      const ctrl = st.systemConfig.aiControl;
+      const limit = Number(ctrl.dailySpeakingLimit) || 5;
+      const used = Number((ctrl.dailyUsage || {})[usageKey] || 0);
+      const left = Math.max(0, limit - used);
+      const qBadge = document.getElementById('sp-quota-badge');
+      if (qBadge) qBadge.textContent = `Còn ${left}/${limit} lượt hôm nay`;
+      if (ctrl.aiCoachEnabled === false) {
+        document.getElementById('ai-maint-notice').style.display = 'block';
+        document.getElementById('btn-record').disabled = true;
+      }
+      return { left, limit, used };
+    }
+    updateSpeakingQuotaUI();
+
+    document.getElementById('btn-record').addEventListener('click', (e) => {
+      const qInfo = updateSpeakingQuotaUI();
+      if (qInfo.left <= 0) {
+        return LinguaFlowApp.toast(`Bạn đã dùng hết ${qInfo.limit}/${qInfo.limit} lượt AI Speaking miễn phí hôm nay!`, 'error');
+      }
+      const btn = e.target;
+      btn.classList.add('pulse-active');
+      document.getElementById('sp-status').textContent = 'Đang phân tích sóng âm & IPA...';
+      setTimeout(() => {
+        btn.classList.remove('pulse-active');
+        const st = LinguaFlowApp.getStore();
+        st.systemConfig.aiControl.dailyUsage = st.systemConfig.aiControl.dailyUsage || {};
+        st.systemConfig.aiControl.dailyUsage[usageKey] = (st.systemConfig.aiControl.dailyUsage[usageKey] || 0) + 1;
+        LinguaFlowApp.saveStore(st);
+        updateSpeakingQuotaUI();
+        evaluated = true;
+        renderPrompt();
+        const p = prompts[pIdx];
+        const okCount = p.words.filter(x => x.ok).length;
+        const pct = Math.round((okCount / p.words.length) * 100);
+        document.getElementById('sp-status').textContent = `Độ chuẩn phát âm: ${pct}% (${okCount}/${p.words.length} từ chuẩn)`;
+        const res = LinguaFlowApp.awardEffortStars('speaking_' + p.id, pct, 12, 5);
+        if (res.awarded > 0) LinguaFlowApp.toast(`⭐ +${res.awarded} Sao Nỗ Lực! ${res.reason}`, 'gold');
+      }, 900);
+    });
+    renderPrompt();
+
+    // WRITING COACH
+    const wrText = document.getElementById('wr-text');
+    function updateWordCount() {
+      const words = wrText.value.trim().split(/\s+/).filter(Boolean);
+      document.getElementById('wr-wc').textContent = words.length;
+    }
+    wrText.addEventListener('input', updateWordCount);
+
+    document.getElementById('btn-fill-sample').addEventListener('click', () => {
+      wrText.value = 'I am learning English since 2023 because I want to become a software engineer. Everyday I practice vocabulary and listening very hard. Although it is sometime difficult, I believe continuous practice will helps me accomplish my career goals.';
+      updateWordCount();
+    });
+
+    document.getElementById('btn-grade-writing').addEventListener('click', () => {
+      const text = wrText.value.trim();
+      if (text.split(/\s+/).filter(Boolean).length < 10) {
+        return LinguaFlowApp.toast('Hãy viết tối thiểu 10 từ tiếng Anh để AI phân tích chi tiết!', 'error');
+      }
+      const issues = [];
+      if (/\bam\s+\w+ing\s+.*\bsince\b/i.test(text)) {
+        issues.push({ bad: 'I am learning ... since ...', fix: 'I have been learning ... since ...', why: 'Khi có mốc thời gian "since", phải dùng Hiện tại hoàn thành (tiếp diễn), không dùng Hiện tại tiếp diễn.' });
+      }
+      if (/\beveryday\b/i.test(text)) {
+        issues.push({ bad: 'Everyday I practice...', fix: 'Every day, I practice...', why: '"Everyday" (viết liền) là tính từ; khi làm trạng từ chỉ tần suất "mỗi ngày" phải viết tách "Every day".' });
+      }
+      if (/\bsometime\b/i.test(text)) {
+        issues.push({ bad: 'sometime difficult', fix: 'sometimes difficult', why: '"sometimes" (có s) nghĩa là thỉnh thoảng; "sometime" nghĩa là một lúc nào đó trong tương lai.' });
+      }
+      if (/\bwill\s+helps\b/i.test(text)) {
+        issues.push({ bad: 'will helps', fix: 'will help', why: 'Sau trợ động từ khuyết thiếu "will", động từ luôn giữ nguyên mẫu không chia "-s".' });
+      }
+      if (!issues.length) {
+        issues.push({ bad: 'Từ nối & độ đa dạng câu', fix: 'Thêm các từ nối học thuật như "Furthermore,", "Consequently,", "In addition,"', why: 'Bài viết đã đúng ngữ pháp cơ bản; bổ sung từ nối và mệnh đề quan hệ sẽ nâng lên chuẩn B2–C1.' });
+      }
+
+      const wc = text.split(/\s+/).filter(Boolean).length;
+      const grammar = Math.max(6.5, +(9.2 - issues.length * 0.5).toFixed(1));
+      const vocab = wc >= 30 ? 8.5 : 7.6;
+      const coherence = 8.4;
+      const task = wc >= 25 ? 8.6 : 7.4;
+      const total = +((grammar + vocab + coherence + task) / 4).toFixed(1);
+
+      document.getElementById('wr-total-badge').textContent = `Tổng điểm: ${total} / 10`;
+      document.getElementById('wr-metrics').innerHTML = `
+        <div class="stat-card"><div class="stat-label">Ngữ pháp</div><div class="stat-value">${grammar}</div><div class="stat-trend">${issues.length} gợi ý sửa</div></div>
+        <div class="stat-card"><div class="stat-label">Từ vựng</div><div class="stat-value">${vocab}</div><div class="stat-trend">Chuẩn Oxford B1+</div></div>
+        <div class="stat-card"><div class="stat-label">Mạch lạc</div><div class="stat-value">${coherence}</div><div class="stat-trend">Bố cục rõ ràng</div></div>
+        <div class="stat-card"><div class="stat-label">Hoàn thành</div><div class="stat-value">${task}</div><div class="stat-trend">${wc} từ</div></div>
+      `;
+      document.getElementById('wr-issues').innerHTML = issues.map(it => `
+        <div class="wr-issue">
+          <div><span style="color:var(--alert-coral);font-weight:700;">✗ Sai / Chưa tối ưu:</span> <code>${it.bad}</code></div>
+          <div style="margin-top:4px;"><span style="color:var(--progress-green);font-weight:700;">✓ Nên sửa thành:</span> <strong>${it.fix}</strong></div>
+          <div style="margin-top:4px;color:var(--text-secondary);">Lý do: ${it.why}</div>
+        </div>
+      `).join('');
+
+      let improved = text
+        .replace(/\bI am learning\b/gi, 'I have been learning')
+        .replace(/\bEveryday\b/g, 'Every day,')
+        .replace(/\bsometime\b/gi, 'sometimes')
+        .replace(/\bwill helps\b/gi, 'will help');
+      document.getElementById('wr-improved').innerHTML = `<strong>Phiên bản gợi ý sau khi hiệu chỉnh:</strong><p style="margin-top:6px;">${improved}</p>`;
+      document.getElementById('wr-result').style.display = 'block';
+
+      const res = LinguaFlowApp.awardEffortStars('writing_ai_coach', Math.round(total * 10), 15, 5);
+      if (res.awarded > 0) LinguaFlowApp.toast(`⭐ +${res.awarded} Sao Nỗ Lực từ AI Writing Coach!`, 'gold');
+    });
+  </script>
+</body>
+</html>

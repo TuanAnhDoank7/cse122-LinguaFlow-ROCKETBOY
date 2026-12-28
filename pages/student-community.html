@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cộng đồng &amp; Trao đổi — LinguaFlow</title>
+  <link rel="stylesheet" href="../css/style.css" />
+  <link rel="stylesheet" href="../css/motion.css" />
+  <link rel="stylesheet" href="../css/responsive.css" />
+  <style>
+    .chat-box { display:flex; flex-direction:column; gap:10px; min-height:290px; max-height:420px; overflow-y:auto; padding:14px; border-radius:14px; background:var(--bg-surface-2); border:1px solid var(--border-subtle); }
+    .msg-item { padding:12px 14px; border-radius:12px; background:var(--bg-surface); border:1px solid var(--border-subtle); }
+    .msg-item.mine { border-left:3px solid var(--brand-teal); }
+    .msg-item.anon { border-left:3px solid var(--quiz-indigo); }
+    .anon-toggle { display:inline-flex; align-items:center; gap:8px; padding:7px 12px; border-radius:999px; background:var(--bg-surface-2); border:1px solid var(--border-strong); font-size:13px; font-weight:700; cursor:pointer; user-select:none; }
+    .anon-toggle input { width:16px; height:16px; accent-color:var(--quiz-indigo); cursor:pointer; }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar" id="app-sidebar"></aside>
+    <div class="main-area">
+      <header class="topbar" id="app-topbar"></header>
+      <main class="page-content">
+        <div class="bento-body">
+          <div style="display:flex;flex-direction:column;gap:16px;">
+            <!-- Header & Tabs -->
+            <section class="card" data-reveal>
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px;">
+                <div>
+                  <h1 class="card-title" style="font-size:21px;">💬 Cộng đồng &amp; Trao đổi</h1>
+                  <p class="card-sub">Thảo luận cùng bạn học hoặc gửi câu hỏi / góp ý trực tiếp tới Giảng viên (hỗ trợ ẩn danh).</p>
+                </div>
+                <span class="badge badge-muted" id="warn-counter-badge">🛡️ Cảnh báo vi phạm: 0</span>
+              </div>
+
+              <div class="hub-tabs" id="comm-tabs" role="tablist">
+                <button type="button" class="hub-tab active" data-tab="community">👥 Cộng đồng / Bạn học</button>
+                <button type="button" class="hub-tab" data-tab="teacher">📩 Nhắn / Feedback tới Giảng viên</button>
+              </div>
+
+              <!-- Bảng nội quy -->
+              <div class="rule-banner" style="margin-top:14px;">
+                <strong>📜 Nội quy Cộng đồng &amp; Giao tiếp Văn minh:</strong>
+                <ul style="margin:6px 0 0 18px;padding:0;line-height:1.55;">
+                  <li>Tôn trọng bạn học và giảng viên; tuyệt đối <strong>không nhắn bậy bạ, chửi thề, xúc phạm, miệt thị</strong> hoặc gửi nội dung thiếu văn minh.</li>
+                  <li>Hệ thống tự động quét ngôn từ song ngữ Việt–Anh trước khi gửi; tin nhắn vi phạm sẽ bị chặn và ghi nhận số lần cảnh báo.</li>
+                  <li>Khi cần hỏi bài ngại lộ tên, hãy bật <strong>Chế độ ẩn danh</strong> — nội dung câu hỏi vẫn được chuyển đầy đủ tới Giảng viên.</li>
+                </ul>
+              </div>
+
+              <div id="mod-alert" class="alert-banner" style="display:none;margin-top:12px;"></div>
+            </section>
+
+            <!-- Chat / Feedback Area -->
+            <section class="card" data-reveal data-reveal-delay="1">
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px;">
+                <strong id="channel-heading" style="font-size:16px;">👥 Kênh Cộng đồng &amp; Lớp học</strong>
+                <label class="anon-toggle" title="Ẩn danh tính của bạn với người nhận nhưng vẫn gửi đầy đủ nội dung">
+                  <input type="checkbox" id="chk-anon" />
+                  <span>🕵️ Chế độ ẩn danh</span>
+                </label>
+              </div>
+
+              <div id="teacher-topic-wrap" class="form-group" style="display:none;margin-bottom:12px;">
+                <label class="form-label" for="fb-topic">Chủ đề gửi Giảng viên</label>
+                <select class="select" id="fb-topic">
+                  <option>Hỏi bài / Giải đáp kiến thức chưa hiểu</option>
+                  <option>Góp ý bài nghe / tốc độ audio</option>
+                  <option>Đề xuất thêm đề thi hoặc từ vựng</option>
+                  <option>Báo lỗi câu hỏi Quiz / học liệu</option>
+                </select>
+              </div>
+
+              <div class="chat-box" id="comm-log"></div>
+
+              <form id="comm-form" style="display:flex;gap:10px;margin-top:14px;flex-wrap:wrap;">
+                <input class="input" id="comm-input" style="flex:1;min-width:220px;" placeholder="Nhập câu hỏi, trao đổi hoặc góp ý văn minh..." required />
+                <button class="btn btn-primary" type="submit">Gửi tin nhắn →</button>
+              </form>
+            </section>
+          </div>
+          <aside class="right-panel" id="app-right-panel"></aside>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <script src="../js/config.js"></script>
+  <script src="../js/app.js"></script>
+  <script>
+    const { store, user } = LinguaFlowApp.renderShell({ role: 'student', active: 'student-community.html', pageTitle: 'Cộng đồng & Trao đổi' });
+    const params = new URLSearchParams(location.search);
+    let activeTab = params.get('tab') === 'teacher' ? 'teacher' : 'community';
+    const anonChk = document.getElementById('chk-anon');
+    if (params.get('anon') === '1') anonChk.checked = true;
+
+    // Bilingual Profanity & Abuse Scanner (Vietnamese + English + leet/diacritic/abbreviation normalization)
+    const BANNED_TOKENS = [
+      // Vietnamese full & no-accent & common abbreviations
+      'dit', 'dm', 'dmm', 'dmmm', 'dcm', 'dcmm', 'dkm', 'dkmm', 'vcl', 'vl', 'vkl', 'cc', 'cl', 'clm', 'clmm',
+      'lon', 'buoi', 'cac', 'cu', 'deo', 'đéo', 'địt', 'đụ', 'du ma', 'duma', 'dit me', 'ditme', 'me may', 'memay',
+      'bo may', 'bomay', 'mat day', 'matday', 'ngu vl', 'oc cho', 'occho', 'cho de', 'chode', 'khon nan', 'khonnan',
+      'thang cho', 'con cho', 'do ngu', 'ngu si', 'sv ngu', 'gv ngu', 'cmm', 'cml', 'djt', 'djtme', 'l0n', 'c4c',
+      // English profanity & abuse
+      'fuck', 'fck', 'fuk', 'fvck', 'shit', 'sh1t', 'bitch', 'b1tch', 'asshole', 'bastard', 'dick', 'pussy',
+      'cunt', 'motherfucker', 'mf', 'wtf', 'stfu', 'idiot', 'moron', 'retard', 'slut', 'whore', 'dumbass'
+    ];
+
+    function normalizeText(raw) {
+      let s = String(raw || '').toLowerCase();
+      // Leet-speak normalization
+      s = s.replace(/[@4]/g, 'a').replace(/[3]/g, 'e').replace(/[1!|]/g, 'i').replace(/[0]/g, 'o').replace(/[$5]/g, 's').replace(/[7]/g, 't');
+      // Strip Vietnamese diacritics
+      s = s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd');
+      // Remove punctuation between letters (e.g., f.u.c.k -> f u c k, also check collapsed)
+      const spaced = s.replace(/[^a-z0-9\s]/g, ' ').replace(/\s+/g, ' ').trim();
+      // Collapse repeated characters (e.g. dmmmm -> dm, fuuuuck -> fuck)
+      const dedup = spaced.replace(/(.)\1{2,}/g, '$1$1');
+      const dedupSingle = spaced.replace(/(.)\1+/g, '$1');
+      const noSpace = spaced.replace(/\s+/g, '');
+      return { spaced, dedup, dedupSingle, noSpace };
+    }
+
+    function scanProfanity(text) {
+      const { spaced, dedup, dedupSingle, noSpace } = normalizeText(text);
+      const variants = [spaced, dedup, dedupSingle];
+      for (const bad of BANNED_TOKENS) {
+        const cleanBad = bad.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd');
+        const escBad = cleanBad.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+        const re = new RegExp(`(^|\\s)${escBad}(\\s|$)`, 'i');
+        if (variants.some(v => re.test(v))) return bad;
+        // Catch obfuscated spaced-out multi-char English/VN swear words (len >= 4)
+        if (cleanBad.length >= 4 && !cleanBad.includes(' ') && noSpace.includes(cleanBad)) {
+          return bad;
+        }
+      }
+      return null;
+    }
+
+    function escapeHtml(s) {
+      return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    }
+
+    function updateWarnBadge() {
+      const st = LinguaFlowApp.getStore();
+      const count = (st.chatWarnings && st.chatWarnings[user.id]) || 0;
+      const badge = document.getElementById('warn-counter-badge');
+      badge.textContent = `🛡️ Cảnh báo vi phạm: ${count}`;
+      badge.className = count > 0 ? 'badge badge-coral' : 'badge badge-muted';
+    }
+
+    function renderChannel() {
+      document.querySelectorAll('#comm-tabs .hub-tab').forEach(b => b.classList.toggle('active', b.dataset.tab === activeTab));
+      document.getElementById('teacher-topic-wrap').style.display = activeTab === 'teacher' ? 'block' : 'none';
+      document.getElementById('channel-heading').textContent = activeTab === 'teacher'
+        ? '📩 Kênh Nhắn & Feedback tới Giảng viên (có hỗ trợ Ẩn danh)'
+        : '👥 Kênh Cộng đồng & Bạn học LinguaFlow';
+
+      const st = LinguaFlowApp.getStore();
+      const msgs = (st.communityMessages || []).filter(m => m.channel === activeTab);
+      const logEl = document.getElementById('comm-log');
+      if (!msgs.length) {
+        logEl.innerHTML = '<div class="state-empty" style="padding:24px;">Chưa có tin nhắn nào trong kênh này. Hãy bắt đầu cuộc trò chuyện văn minh!</div>';
+      } else {
+        logEl.innerHTML = msgs.map(m => {
+          const sender = m.anonymous ? '🕵️ Học viên ẩn danh' : escapeHtml(m.author);
+          const roleTag = m.role === 'teacher' ? '<span class="badge badge-teal" style="font-size:11px;">Giảng viên</span>' : (m.anonymous ? '<span class="badge badge-indigo" style="font-size:11px;">Ẩn danh</span>' : '');
+          const topicHtml = m.topic ? `<div style="font-size:12px;color:var(--brand-teal);font-weight:700;margin-bottom:4px;">Chủ đề: ${escapeHtml(m.topic)}</div>` : '';
+          return `
+            <div class="msg-item ${m.anonymous ? 'anon' : 'mine'}">
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:5px;flex-wrap:wrap;">
+                <div style="display:flex;align-items:center;gap:8px;"><strong>${sender}</strong>${roleTag}</div>
+                <small class="mono" style="color:var(--text-muted);font-size:11.5px;">${escapeHtml(m.time || 'Vừa xong')}</small>
+              </div>
+              ${topicHtml}
+              <div style="color:var(--text-secondary);font-size:14px;">${escapeHtml(m.text)}</div>
+            </div>
+          `;
+        }).join('');
+        logEl.scrollTop = logEl.scrollHeight;
+      }
+      updateWarnBadge();
+    }
+
+    document.getElementById('comm-tabs').addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-tab]');
+      if (!btn) return;
+      activeTab = btn.dataset.tab;
+      document.getElementById('mod-alert').style.display = 'none';
+      renderChannel();
+    });
+
+    document.getElementById('comm-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const inp = document.getElementById('comm-input');
+      const alertBox = document.getElementById('mod-alert');
+      const text = inp.value.trim();
+      if (!text) return;
+
+      const hit = scanProfanity(text);
+      if (hit) {
+        const st = LinguaFlowApp.getStore();
+        st.chatWarnings = st.chatWarnings || {};
+        st.chatWarnings[user.id] = (st.chatWarnings[user.id] || 0) + 1;
+        LinguaFlowApp.saveStore(st);
+        const count = st.chatWarnings[user.id];
+        alertBox.style.display = 'block';
+        alertBox.innerHTML = `🚫 <strong>Tin nhắn bị chặn!</strong> Hệ thống phát hiện ngôn từ không phù hợp/thiếu văn minh (khớp bộ lọc: <code>${escapeHtml(hit)}</code>). Đây là <strong>cảnh báo lần thứ ${count}</strong>. Vui lòng tuân thủ nội quy Cộng đồng.`;
+        LinguaFlowApp.toast(`🚫 Tin nhắn vi phạm nội quy (Cảnh báo #${count})`, 'error');
+        updateWarnBadge();
+        return;
+      }
+
+      alertBox.style.display = 'none';
+      const st = LinguaFlowApp.getStore();
+      st.communityMessages = st.communityMessages || [];
+      const isAnon = anonChk.checked;
+      const now = new Date();
+      const timeStr = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+      st.communityMessages.push({
+        id: 'cm-' + Date.now(),
+        channel: activeTab,
+        author: isAnon ? 'Học viên ẩn danh' : user.name,
+        realAuthor: user.name,
+        role: user.role,
+        anonymous: isAnon,
+        topic: activeTab === 'teacher' ? document.getElementById('fb-topic').value : null,
+        text,
+        time: timeStr
+      });
+      LinguaFlowApp.saveStore(st);
+      inp.value = '';
+      renderChannel();
+      LinguaFlowApp.toast(activeTab === 'teacher'
+        ? (isAnon ? '✅ Đã gửi góp ý ẩn danh tới Giảng viên!' : '✅ Đã gửi tin nhắn tới Giảng viên!')
+        : '✅ Đã gửi tin nhắn lên Cộng đồng!');
+    });
+
+    renderChannel();
+  </script>
+</body>
+</html>

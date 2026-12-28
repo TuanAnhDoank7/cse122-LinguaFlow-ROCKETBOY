@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kiểm soát AI &amp; Chatbot Ẩn danh — LinguaFlow Admin</title>
+  <link rel="stylesheet" href="../css/style.css" />
+  <link rel="stylesheet" href="../css/motion.css" />
+  <link rel="stylesheet" href="../css/responsive.css" />
+  <style>
+    .ctrl-box {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 12px; flex-wrap: wrap; padding: 14px 16px; border-radius: 14px;
+      background: var(--bg-surface-2); border: 1px solid var(--border-subtle);
+    }
+    .kw-chip {
+      display: inline-flex; align-items: center; gap: 6px; padding: 5px 11px;
+      border-radius: 999px; background: var(--alert-coral-bg); color: var(--alert-coral);
+      font-size: 12.5px; font-weight: 700;
+    }
+    .kw-chip button { border: 0; background: none; color: inherit; cursor: pointer; font-weight: 800; }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar" id="app-sidebar"></aside>
+    <div class="main-area">
+      <header class="topbar" id="app-topbar"></header>
+      <main class="page-content">
+        <div class="bento-body">
+          <div style="display:flex;flex-direction:column;gap:20px;">
+            <!-- Quota & Maintenance Toggles -->
+            <section class="card" data-reveal>
+              <div class="card-header">
+                <div>
+                  <span class="badge badge-indigo">🤖 Kiểm soát AI &amp; Bảo vệ Kênh Ẩn danh</span>
+                  <h1 class="card-title" style="font-size:21px;margin-top:6px;">Giới hạn Lượt AI &amp; Công tắc Bảo trì</h1>
+                  <p class="card-sub">Áp dụng trực tiếp lên bộ đếm lượt luyện nói của Học viên và kênh Chatbot ẩn danh.</p>
+                </div>
+              </div>
+
+              <div style="display:flex;flex-direction:column;gap:12px;">
+                <div class="ctrl-box">
+                  <div>
+                    <strong style="font-size:14px;">Giới hạn lượt dùng AI Speaking Coach miễn phí / ngày</strong>
+                    <div style="font-size:12.5px;color:var(--text-muted);">Học viên sẽ thấy bộ đếm lượt còn lại (VD: 3/5 lượt hôm nay) ngay tại trang Học cùng AI Coach.</div>
+                  </div>
+                  <div style="display:flex;align-items:center;gap:8px;">
+                    <input class="input" id="ai-limit" type="number" min="1" max="50" style="width:90px;padding:7px 10px;" />
+                    <span style="font-size:13px;font-weight:700;">lượt/ngày</span>
+                    <button type="button" class="btn btn-primary btn-sm" id="btn-save-limit">Lưu</button>
+                  </div>
+                </div>
+
+                <div class="ctrl-box">
+                  <div>
+                    <strong style="font-size:14px;">🎙️ Trạng thái AI Coach (Luyện nói &amp; Luyện viết AI)</strong>
+                    <div style="font-size:12.5px;color:var(--text-muted);">Tắt tạm thời khi cần bảo trì máy chủ chấm điểm AI.</div>
+                  </div>
+                  <label style="display:inline-flex;align-items:center;gap:8px;font-weight:700;font-size:13px;cursor:pointer;">
+                    <input type="checkbox" id="ai-coach-toggle" style="width:18px;height:18px;" />
+                    <span id="ai-coach-lbl">Đang hoạt động</span>
+                  </label>
+                </div>
+
+                <div class="ctrl-box">
+                  <div>
+                    <strong style="font-size:14px;">💬 Trạng thái Chatbot &amp; Góp ý Ẩn danh</strong>
+                    <div style="font-size:12.5px;color:var(--text-muted);">Tắt tạm thời nếu cần bảo trì hoặc kiểm soát spam khẩn cấp.</div>
+                  </div>
+                  <label style="display:inline-flex;align-items:center;gap:8px;font-weight:700;font-size:13px;cursor:pointer;">
+                    <input type="checkbox" id="ai-bot-toggle" style="width:18px;height:18px;" />
+                    <span id="ai-bot-lbl">Đang hoạt động</span>
+                  </label>
+                </div>
+              </div>
+            </section>
+
+            <!-- Sensitive Keywords Filter -->
+            <section class="card" data-reveal data-reveal-delay="1">
+              <div class="card-header">
+                <div>
+                  <h2 class="card-title">🚫 Bộ lọc Từ khóa Nhạy cảm / Spam</h2>
+                  <p class="card-sub">Tin nhắn chứa các từ khóa dưới đây sẽ bị chặn tự động và hiện cảnh báo nhắc nhở ở kênh Cộng đồng &amp; Ẩn danh.</p>
+                </div>
+                <span class="badge badge-coral" id="kw-count">0 từ khóa</span>
+              </div>
+              <div id="kw-list" style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px;"></div>
+              <form id="add-kw-form" style="display:flex;gap:10px;flex-wrap:wrap;">
+                <input class="input" id="new-kw" placeholder="Nhập từ khóa nhạy cảm cần chặn..." required style="flex:1;min-width:200px;" />
+                <button type="submit" class="btn btn-primary">+ Thêm vào bộ lọc</button>
+              </form>
+            </section>
+
+            <!-- Insight AI Moderation Queue -->
+            <section class="card" data-reveal data-reveal-delay="2">
+              <div class="card-header">
+                <div>
+                  <h2 class="card-title">🛡️ Kiểm duyệt Thẻ Insight AI trước khi đẩy sang Giảng viên</h2>
+                  <p class="card-sub">Chỉ những thẻ ở trạng thái <strong>Đã duyệt</strong> mới hiển thị trên trang <code>teacher-insight.html</code> — giữ nguyên ẩn danh 100% của lớp.</p>
+                </div>
+              </div>
+              <div id="mod-insights-list" style="display:flex;flex-direction:column;gap:12px;"></div>
+            </section>
+          </div>
+          <aside class="right-panel" id="app-right-panel"></aside>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <script src="../js/config.js"></script>
+  <script src="../js/app.js"></script>
+  <script src="../js/db-fallback.js"></script>
+  <script src="../js/api.js"></script>
+  <script src="../js/main.js"></script>
+  <script>
+    LinguaFlowApp.renderShell({ role: 'admin', active: 'admin-ai-control.html', pageTitle: 'Kiểm soát AI & Chatbot' });
+    LinguaFlowMain.boot({ role: 'admin' });
+
+    function syncAiSettingsToApi(ai) {
+      if (!window.LinguaFlowAPI) return;
+      LinguaFlowAPI.patch('systemSettings', {
+        aiSpeakingDailyLimit: ai.dailySpeakingLimit,
+        aiCoachEnabled: Boolean(ai.aiCoachEnabled),
+        anonymousChatbotEnabled: Boolean(ai.anonymousChatbotEnabled),
+        sensitiveKeywords: Array.isArray(ai.sensitiveKeywords) ? ai.sensitiveKeywords : []
+      }).catch(() => {});
+    }
+
+    function renderAIControl() {
+      const store = LinguaFlowApp.getStore();
+      const ai = store.systemConfig.aiControl;
+
+      document.getElementById('ai-limit').value = ai.dailySpeakingLimit;
+      document.getElementById('ai-coach-toggle').checked = Boolean(ai.aiCoachEnabled);
+      document.getElementById('ai-coach-lbl').textContent = ai.aiCoachEnabled ? '🟢 Đang hoạt động' : '🟠 Đang bảo trì';
+      document.getElementById('ai-bot-toggle').checked = Boolean(ai.anonymousChatbotEnabled);
+      document.getElementById('ai-bot-lbl').textContent = ai.anonymousChatbotEnabled ? '🟢 Đang hoạt động' : '🟠 Đang bảo trì';
+
+      document.getElementById('kw-count').textContent = `${ai.sensitiveKeywords.length} từ khóa`;
+      document.getElementById('kw-list').innerHTML = ai.sensitiveKeywords.map((kw, idx) => `
+        <span class="kw-chip">${kw} <button type="button" data-del-kw="${idx}" title="Xóa">✕</button></span>
+      `).join('');
+
+      const statusBadge = {
+        approved: '<span class="badge badge-green">✓ Đã duyệt (Đang hiện ở GV)</span>',
+        pending: '<span class="badge badge-gold">⏳ Chờ kiểm duyệt</span>',
+        hidden: '<span class="badge badge-coral">🚫 Đã ẩn / Spam</span>'
+      };
+      document.getElementById('mod-insights-list').innerHTML = (store.chatbotInsights || []).map((it, idx) => {
+        const st = it.status || 'approved';
+        return `
+          <article class="ctrl-box" style="align-items:flex-start;">
+            <div style="flex:1;min-width:220px;">
+              <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:6px;">
+                ${statusBadge[st] || statusBadge.approved}
+                <span class="badge badge-muted">${it.classCode || 'LF-67TTNT1'}</span>
+                <span class="badge badge-indigo">${it.tag}</span>
+              </div>
+              <strong style="font-size:14.5px;display:block;">${it.title}</strong>
+              <p style="font-size:12.5px;color:var(--text-muted);margin-top:4px;">💡 ${it.suggestion}</p>
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              ${st !== 'approved' ? `<button type="button" class="btn btn-primary btn-sm" data-ins-act="approved" data-ins-idx="${idx}">✓ Duyệt đẩy sang GV</button>` : ''}
+              ${st !== 'hidden' ? `<button type="button" class="btn btn-secondary btn-sm" style="color:var(--alert-coral);" data-ins-act="hidden" data-ins-idx="${idx}">🚫 Ẩn spam</button>` : ''}
+            </div>
+          </article>
+        `;
+      }).join('');
+    }
+
+    document.getElementById('btn-save-limit').addEventListener('click', () => {
+      const cfg = LinguaFlowApp.getSystemConfig();
+      cfg.aiControl.dailySpeakingLimit = Math.max(1, Number(document.getElementById('ai-limit').value) || 5);
+      LinguaFlowApp.saveSystemConfig(cfg);
+      syncAiSettingsToApi(cfg.aiControl);
+      LinguaFlowApp.toast(`✅ Đã cập nhật giới hạn: ${cfg.aiControl.dailySpeakingLimit} lượt AI Speaking/ngày!`, 'gold');
+    });
+
+    document.getElementById('ai-coach-toggle').addEventListener('change', (e) => {
+      const cfg = LinguaFlowApp.getSystemConfig();
+      cfg.aiControl.aiCoachEnabled = e.target.checked;
+      LinguaFlowApp.saveSystemConfig(cfg);
+      syncAiSettingsToApi(cfg.aiControl);
+      renderAIControl();
+      LinguaFlowApp.toast(e.target.checked ? '🟢 Đã bật AI Coach!' : '🟠 Đã tạm tắt AI Coach để bảo trì.');
+    });
+
+    document.getElementById('ai-bot-toggle').addEventListener('change', (e) => {
+      const cfg = LinguaFlowApp.getSystemConfig();
+      cfg.aiControl.anonymousChatbotEnabled = e.target.checked;
+      LinguaFlowApp.saveSystemConfig(cfg);
+      syncAiSettingsToApi(cfg.aiControl);
+      renderAIControl();
+      LinguaFlowApp.toast(e.target.checked ? '🟢 Đã bật Chatbot ẩn danh!' : '🟠 Đã tạm tắt Chatbot ẩn danh.');
+    });
+
+    document.getElementById('add-kw-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const kw = document.getElementById('new-kw').value.trim().toLowerCase();
+      if (!kw) return;
+      const cfg = LinguaFlowApp.getSystemConfig();
+      if (!cfg.aiControl.sensitiveKeywords.includes(kw)) {
+        cfg.aiControl.sensitiveKeywords.push(kw);
+        LinguaFlowApp.saveSystemConfig(cfg);
+        syncAiSettingsToApi(cfg.aiControl);
+      }
+      document.getElementById('new-kw').value = '';
+      renderAIControl();
+      LinguaFlowApp.toast(`🚫 Đã thêm "${kw}" vào danh sách từ khóa nhạy cảm!`);
+    });
+
+    document.getElementById('kw-list').addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-del-kw]');
+      if (!btn) return;
+      const cfg = LinguaFlowApp.getSystemConfig();
+      cfg.aiControl.sensitiveKeywords.splice(Number(btn.dataset.delKw), 1);
+      LinguaFlowApp.saveSystemConfig(cfg);
+      syncAiSettingsToApi(cfg.aiControl);
+      renderAIControl();
+    });
+
+    document.getElementById('mod-insights-list').addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-ins-act]');
+      if (!btn) return;
+      const store = LinguaFlowApp.getStore();
+      const idx = Number(btn.dataset.insIdx);
+      const act = btn.dataset.insAct;
+      if (store.chatbotInsights[idx]) {
+        store.chatbotInsights[idx].status = act;
+        LinguaFlowApp.saveStore(store);
+        renderAIControl();
+        LinguaFlowApp.toast(act === 'approved' ? '✅ Đã duyệt và đẩy thẻ Insight sang trang Giảng viên!' : '🚫 Đã ẩn thẻ spam khỏi trang Giảng viên!');
+      }
+    });
+
+    renderAIControl();
+  </script>
+</body>
+</html>

@@ -16,17 +16,13 @@
       <main class="page-content">
         <div class="bento-body">
           <section class="card" data-reveal>
-            <h1 class="card-title" style="font-size:22px;margin-bottom:14px;">📩 Tiếp nhận Báo cáo từ Giảng viên (Feedback Tầng 2)</h1>
-            <div style="display:flex;flex-direction:column;gap:12px;">
-              <div class="task-item">
-                <div><strong>GV. Trần Thị Bích (67TTNT1):</strong> Đề xuất mở rộng kho từ vựng Oxford 3000™ chuyên ngành CNTT cho Word Shooter.</div>
-                <button class="btn btn-primary btn-sm" onclick="LinguaFlowApp.toast('✅ Đã duyệt đề xuất của GV. Trần Thị Bích!')">Duyệt</button>
-              </div>
-              <div class="task-item">
-                <div><strong>GV. Nguyễn Minh Hùng:</strong> Báo cáo 1 câu hỏi trùng đáp án ở Đề thi thử B2 số 04.</div>
-                <button class="btn btn-secondary btn-sm" onclick="LinguaFlowApp.toast('✅ Đã đánh dấu đã xử lý lỗi đề!')">Đã sửa</button>
+            <div class="card-header">
+              <div>
+                <h1 class="card-title" style="font-size:21px;">📩 Xử lý Feedback &amp; Báo cáo Hệ thống</h1>
+                <p class="card-sub">Nạp trực tiếp từ mảng <code>feedbacks</code> qua LinguaFlowAPI (PATCH trạng thái xử lý).</p>
               </div>
             </div>
+            <div id="fb-list" style="display:flex;flex-direction:column;gap:12px;"></div>
           </section>
           <aside class="right-panel" id="app-right-panel"></aside>
         </div>
@@ -35,6 +31,15 @@
   </div>
   <script src="../js/config.js"></script>
   <script src="../js/app.js"></script>
-  <script>LinguaFlowApp.renderShell({ role: 'admin', active: 'admin-feedback.html', pageTitle: 'Xử lý Feedback & Báo cáo' });</script>
+  <script src="../js/db-fallback.js"></script>
+  <script src="../js/api.js"></script>
+  <script src="../js/main.js"></script>
+  <script src="../js/modules/admin.js"></script>
+  <script>
+    LinguaFlowApp.renderShell({ role: 'admin', active: 'admin-feedback.html', pageTitle: 'Xử lý Feedback & Báo cáo' });
+    LinguaFlowMain.boot({ role: 'admin' }).then(() => {
+      LinguaFlowAdmin.mountFeedbackManager(document.getElementById('fb-list'));
+    });
+  </script>
 </body>
 </html>

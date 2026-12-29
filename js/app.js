@@ -716,143 +716,162 @@
   };
 
   const TEACHER_CLASS_KEY = 'lf_teacher_selected_class';
+  function buildClassProfile(code, name, level, opts) {
+    return {
+      code,
+      label: `Lớp ${code} (52 SV)`,
+      shortLabel: `Lớp ${code}`,
+      badgeCode: code,
+      copyCode: code,
+      studentLabel: `Sĩ số lớp ${code}`,
+      studentCount: 52,
+      streak: opts.streak,
+      pendingGrading: opts.pendingGrading,
+      urgentSupport: opts.urgentSupport,
+      weekTrend: opts.weekTrend,
+      avgCompletion: opts.avgCompletion,
+      avgCompletionSub: opts.avgCompletionSub,
+      dailyStudy: opts.dailyStudy,
+      dailyStudySub: opts.dailyStudySub,
+      avgHours: opts.avgHours,
+      avgHoursSub: `Mục tiêu CEFR ${level}`,
+      weekly: opts.weekly,
+      tasks: [
+        { text: `Duyệt 15 từ vựng trọng tâm cho lớp ${code} (${level})`, done: true },
+        { text: `Gửi nhắc nhở ${opts.urgentSupport} SV lớp ${code} nguy cơ mất Streak`, done: true },
+        { text: `Chấm ${opts.pendingGrading} bài Speaking & Writing lớp ${code}`, done: false, href: 'teacher-grading.html', cta: 'Chấm ngay →', color: 'var(--brand-teal)' },
+        { text: `Rà soát điểm mù kiến thức nổi bật lớp ${code}`, done: false, href: 'teacher-blindspot.html', cta: 'Mở →', color: 'var(--quiz-indigo)' }
+      ],
+      blindSpots: opts.blindSpots
+    };
+  }
+
   const TEACHER_CLASSES = {
     ALL: {
       code: 'ALL',
-      label: 'Tất cả 2 lớp (87 SV)',
-      shortLabel: 'Tất cả 2 lớp',
-      badgeCode: 'LF-67TTNT1 & LF-67TTNT2',
-      copyCode: 'LF-67TTNT1',
-      studentLabel: 'Tổng sinh viên 2 lớp',
-      studentCount: 87,
+      label: 'Tất cả 5 lớp (260 SV)',
+      shortLabel: 'Tất cả 5 lớp',
+      badgeCode: 'LOP01 – LOP05',
+      copyCode: 'LOP01',
+      studentLabel: 'Tổng sinh viên 5 lớp',
+      studentCount: 260,
       streak: 18,
-      pendingGrading: 12,
-      urgentSupport: 4,
+      pendingGrading: 24,
+      urgentSupport: 11,
       weekTrend: '+13% so với tuần trước',
       avgCompletion: '88%',
-      avgCompletionSub: '77/87 SV nộp đúng hạn',
+      avgCompletionSub: '229/260 SV nộp đúng hạn',
       dailyStudy: '91%',
       dailyStudySub: '+5% so với Tuần 5',
       avgHours: '4.6 giờ/tuần',
-      avgHoursSub: 'Đạt mục tiêu B1 chung',
+      avgHoursSub: 'Đạt chuẩn CEFR toàn khóa',
       weekly: [
-        { label: 'Tuần 1', hw: 64, study: 71 },
-        { label: 'Tuần 2', hw: 70, study: 75 },
-        { label: 'Tuần 3', hw: 76, study: 81 },
-        { label: 'Tuần 4', hw: 73, study: 79 },
-        { label: 'Tuần 5', hw: 83, study: 87 },
-        { label: 'Tuần 6', hw: 88, study: 91, latest: true }
-      ],
-      tasks: [
-        { text: 'Duyệt 15 từ vựng Unit 5 cho cả 2 lớp 67TTNT1 & 67TTNT2', done: true },
-        { text: 'Gửi nhắc nhở nhóm 4 SV nguy cơ mất Streak', done: true },
-        { text: 'Chấm 12 bài Speaking & Writing chờ duyệt', done: false, href: 'teacher-grading.html', cta: 'Chấm ngay →', color: 'var(--brand-teal)' },
-        { text: 'Xem lại 3 điểm mù kiến thức nổi bật tuần này', done: false, href: 'teacher-insight.html', cta: 'Mở →', color: 'var(--quiz-indigo)' }
-      ],
-      blindSpots: [
-        { id: 'bs-c3', topic: 'Câu điều kiện loại 3', shortTopic: 'ĐK loại 3', category: 'Ngữ pháp B1', weakPct: 64, weakCount: 56, total: 87, detail: '56/87 SV nhầm cấu trúc had + V3 và would have + V3.', cta: '⚡ Bơm Mini-Test 3 phút', toastMsg: '⚡ Đã bơm Mini-Test Câu điều kiện loại 3 tới 56 SV cả 2 lớp!' },
-        { id: 'bs-link', topic: 'Nghe nối âm phụ âm–nguyên âm', shortTopic: 'Nghe nối âm', category: 'Listening B1', weakPct: 58, weakCount: 50, total: 87, detail: '50/87 SV bị lỡ từ khóa khi tốc độ đọc 1.0x.', cta: '🎧 Gửi Audio 0.75x bổ trợ', toastMsg: '🎧 Đã gửi Audio chậm 0.75x tới 50 SV cả 2 lớp!' },
-        { id: 'bs-ed', topic: 'Phát âm âm đuôi /ed/ và /s/', shortTopic: 'Đuôi /ed/, /s/', category: 'Speaking IPA', weakPct: 51, weakCount: 44, total: 87, detail: '44/87 SV thường bỏ sót âm cuối khi nói tự nhiên.', cta: '🎙️ Giao bài AI Speaking', toastMsg: '🎙️ Đã giao bài luyện AI Speaking tới 44 SV!' },
-        { id: 'bs-pp', topic: 'Hiện tại hoàn thành vs. Quá khứ đơn', shortTopic: 'HTHT vs QKĐ', category: 'Ngữ pháp B1', weakPct: 45, weakCount: 39, total: 87, detail: '39/87 SV nhầm lẫn giữa since/for và mốc thời gian quá khứ.', cta: '📝 Giao Mini-Quiz 5 câu', toastMsg: '📝 Đã giao Mini-Quiz phân biệt thì tới 39 SV!' },
-        { id: 'bs-con', topic: 'Liên từ nhượng bộ (Although/Despite)', shortTopic: 'Although/Despite', category: 'Writing B2', weakPct: 37, weakCount: 32, total: 87, detail: '32/87 SV hay viết thừa "but" hoặc nhầm "despite of".', cta: '🧱 Gửi bài Kiến thức nền tảng', toastMsg: '🧱 Đã gửi bài Unit 113 tới 32 SV!' },
-        { id: 'bs-str', topic: 'Trọng âm từ 3 âm tiết (-tion/-sion)', shortTopic: 'Trọng âm 3 âm', category: 'Pronunciation', weakPct: 29, weakCount: 25, total: 87, detail: '25/87 SV nhấn sai trọng âm từ học thuật dài.', cta: '🔊 Gửi bộ thẻ phát âm', toastMsg: '🔊 Đã gửi bộ thẻ trọng âm tới 25 SV!' }
-      ]
-    },
-    'LF-67TTNT1': {
-      code: 'LF-67TTNT1',
-      label: 'Lớp LF-67TTNT1 (45 SV)',
-      shortLabel: 'Lớp LF-67TTNT1',
-      badgeCode: 'LF-67TTNT1',
-      copyCode: 'LF-67TTNT1',
-      studentLabel: 'Sĩ số lớp LF-67TTNT1',
-      studentCount: 45,
-      streak: 18,
-      pendingGrading: 7,
-      urgentSupport: 2,
-      weekTrend: '+14% so với tuần trước',
-      avgCompletion: '89%',
-      avgCompletionSub: '40/45 SV nộp đúng hạn',
-      dailyStudy: '92%',
-      dailyStudySub: '+6% so với Tuần 5',
-      avgHours: '4.8 giờ/tuần',
-      avgHoursSub: 'Đạt mục tiêu B1',
-      weekly: [
-        { label: 'Tuần 1', hw: 62, study: 70 },
-        { label: 'Tuần 2', hw: 68, study: 74 },
-        { label: 'Tuần 3', hw: 75, study: 80 },
-        { label: 'Tuần 4', hw: 71, study: 78 },
-        { label: 'Tuần 5', hw: 82, study: 86 },
-        { label: 'Tuần 6', hw: 89, study: 92, latest: true }
-      ],
-      tasks: [
-        { text: 'Duyệt 15 từ vựng Unit 5 cho lớp LF-67TTNT1', done: true },
-        { text: 'Gửi nhắc nhở 2 SV lớp 67TTNT1 nguy cơ mất Streak', done: true },
-        { text: 'Chấm 7 bài Speaking & Writing lớp LF-67TTNT1', done: false, href: 'teacher-grading.html', cta: 'Chấm ngay →', color: 'var(--brand-teal)' },
-        { text: 'Bơm Mini-Test Câu điều kiện loại 3 cho lớp 67TTNT1', done: false, href: 'teacher-blindspot.html', cta: 'Mở →', color: 'var(--quiz-indigo)' }
-      ],
-      blindSpots: [
-        { id: 'bs-c3', topic: 'Câu điều kiện loại 3', shortTopic: 'ĐK loại 3', category: 'Ngữ pháp B1', weakPct: 68, weakCount: 31, total: 45, detail: '31/45 SV lớp 67TTNT1 nhầm cấu trúc had + V3 và would have + V3.', cta: '⚡ Bơm Mini-Test 3 phút', toastMsg: '⚡ Đã bơm Mini-Test 3 phút tới 31 SV lớp LF-67TTNT1!' },
-        { id: 'bs-ed', topic: 'Phát âm âm đuôi /ed/ và /s/', shortTopic: 'Đuôi /ed/, /s/', category: 'Speaking IPA', weakPct: 54, weakCount: 24, total: 45, detail: '24/45 SV cần bài luyện AI Speaking Coach chuyên biệt.', cta: '🎙️ Giao bài AI Speaking', toastMsg: '🎙️ Đã giao bài AI Speaking tới 24 SV lớp LF-67TTNT1!' },
-        { id: 'bs-link', topic: 'Nghe nối âm phụ âm–nguyên âm', shortTopic: 'Nghe nối âm', category: 'Listening B1', weakPct: 49, weakCount: 22, total: 45, detail: '22/45 SV gặp khó ở Bài 3 Hội thoại Sân bay.', cta: '🎧 Gửi Audio 0.75x', toastMsg: '🎧 Đã gửi Audio 0.75x tới 22 SV lớp LF-67TTNT1!' },
-        { id: 'bs-pp', topic: 'Hiện tại hoàn thành vs. Quá khứ đơn', shortTopic: 'HTHT vs QKĐ', category: 'Ngữ pháp B1', weakPct: 42, weakCount: 19, total: 45, detail: '19/45 SV còn nhầm since/for với mốc quá khứ.', cta: '📝 Giao Mini-Quiz', toastMsg: '📝 Đã giao Mini-Quiz tới 19 SV lớp LF-67TTNT1!' },
-        { id: 'bs-con', topic: 'Liên từ nhượng bộ (Although/Despite)', shortTopic: 'Although/Despite', category: 'Writing B2', weakPct: 33, weakCount: 15, total: 45, detail: '15/45 SV hay dùng sai cụm danh từ sau Despite.', cta: '🧱 Gửi bài nền tảng', toastMsg: '🧱 Đã gửi Unit 113 tới 15 SV lớp LF-67TTNT1!' },
-        { id: 'bs-str', topic: 'Trọng âm từ 3 âm tiết (-tion/-sion)', shortTopic: 'Trọng âm 3 âm', category: 'Pronunciation', weakPct: 24, weakCount: 11, total: 45, detail: '11/45 SV cần luyện thêm trọng âm từ dài.', cta: '🔊 Gửi bộ thẻ IPA', toastMsg: '🔊 Đã gửi bộ thẻ IPA tới 11 SV lớp LF-67TTNT1!' }
-      ]
-    },
-    'LF-67TTNT2': {
-      code: 'LF-67TTNT2',
-      label: 'Lớp LF-67TTNT2 (42 SV)',
-      shortLabel: 'Lớp LF-67TTNT2',
-      badgeCode: 'LF-67TTNT2',
-      copyCode: 'LF-67TTNT2',
-      studentLabel: 'Sĩ số lớp LF-67TTNT2',
-      studentCount: 42,
-      streak: 18,
-      pendingGrading: 5,
-      urgentSupport: 2,
-      weekTrend: '+11% so với tuần trước',
-      avgCompletion: '86%',
-      avgCompletionSub: '36/42 SV nộp đúng hạn',
-      dailyStudy: '90%',
-      dailyStudySub: '+4% so với Tuần 5',
-      avgHours: '4.4 giờ/tuần',
-      avgHoursSub: 'Cần đẩy mạnh Nghe B1',
-      weekly: [
-        { label: 'Tuần 1', hw: 66, study: 72 },
-        { label: 'Tuần 2', hw: 72, study: 76 },
+        { label: 'Tuần 1', hw: 65, study: 72 },
+        { label: 'Tuần 2', hw: 71, study: 76 },
         { label: 'Tuần 3', hw: 77, study: 82 },
         { label: 'Tuần 4', hw: 75, study: 80 },
         { label: 'Tuần 5', hw: 84, study: 88 },
-        { label: 'Tuần 6', hw: 86, study: 90, latest: true }
+        { label: 'Tuần 6', hw: 88, study: 91, latest: true }
       ],
       tasks: [
-        { text: 'Đăng audio tốc độ 0.75x cho bài Nghe nối âm lớp LF-67TTNT2', done: true },
-        { text: 'Nhắc 2 SV lớp 67TTNT2 hoàn thành bài tập tuần 6', done: true },
-        { text: 'Chấm 5 bài Speaking & Writing lớp LF-67TTNT2', done: false, href: 'teacher-grading.html', cta: 'Chấm ngay →', color: 'var(--brand-teal)' },
-        { text: 'Rà soát lỗ hổng Nghe nối âm (69% SV) lớp 67TTNT2', done: false, href: 'teacher-blindspot.html', cta: 'Mở →', color: 'var(--quiz-indigo)' }
+        { text: 'Duyệt bộ từ vựng CEFR cho cả 5 lớp LOP01–LOP05', done: true },
+        { text: 'Gửi nhắc nhở nhóm 11 SV nguy cơ mất Streak', done: true },
+        { text: 'Chấm 24 bài Speaking & Writing chờ duyệt (5 lớp)', done: false, href: 'teacher-grading.html', cta: 'Chấm ngay →', color: 'var(--brand-teal)' },
+        { text: 'Xem lại 3 điểm mù kiến thức nổi bật toàn khóa', done: false, href: 'teacher-insight.html', cta: 'Mở →', color: 'var(--quiz-indigo)' }
       ],
       blindSpots: [
-        { id: 'bs-link', topic: 'Nghe nối âm phụ âm–nguyên âm', shortTopic: 'Nghe nối âm', category: 'Listening B1', weakPct: 69, weakCount: 29, total: 42, detail: '29/42 SV lớp 67TTNT2 vướng nối âm tốc độ tự nhiên.', cta: '🎧 Gửi Audio 0.75x ngay', toastMsg: '🎧 Đã gửi Audio 0.75x tới 29 SV lớp LF-67TTNT2!' },
-        { id: 'bs-c3', topic: 'Câu điều kiện loại 3', shortTopic: 'ĐK loại 3', category: 'Ngữ pháp B1', weakPct: 60, weakCount: 25, total: 42, detail: '25/42 SV nhầm mệnh đề điều kiện giả định quá khứ.', cta: '⚡ Bơm Mini-Test 3 phút', toastMsg: '⚡ Đã bơm Mini-Test tới 25 SV lớp LF-67TTNT2!' },
-        { id: 'bs-pp', topic: 'Hiện tại hoàn thành vs. Quá khứ đơn', shortTopic: 'HTHT vs QKĐ', category: 'Ngữ pháp B1', weakPct: 48, weakCount: 20, total: 42, detail: '20/42 SV nhầm thì khi chia động từ có mốc thời gian.', cta: '📝 Giao Mini-Quiz', toastMsg: '📝 Đã giao Mini-Quiz tới 20 SV lớp LF-67TTNT2!' },
-        { id: 'bs-ed', topic: 'Phát âm âm đuôi /ed/ và /s/', shortTopic: 'Đuôi /ed/, /s/', category: 'Speaking IPA', weakPct: 47, weakCount: 20, total: 42, detail: '20/42 SV cần luyện phát âm đuôi trên AI Coach.', cta: '🎙️ Giao bài AI Speaking', toastMsg: '🎙️ Đã giao bài AI Speaking tới 20 SV lớp LF-67TTNT2!' },
-        { id: 'bs-con', topic: 'Liên từ nhượng bộ (Although/Despite)', shortTopic: 'Although/Despite', category: 'Writing B2', weakPct: 41, weakCount: 17, total: 42, detail: '17/42 SV viết sai cấu trúc sau In spite of / Despite.', cta: '🧱 Gửi bài nền tảng', toastMsg: '🧱 Đã gửi Unit 113 tới 17 SV lớp LF-67TTNT2!' },
-        { id: 'bs-str', topic: 'Trọng âm từ 3 âm tiết (-tion/-sion)', shortTopic: 'Trọng âm 3 âm', category: 'Pronunciation', weakPct: 35, weakCount: 15, total: 42, detail: '15/42 SV nhấn nhầm trọng âm từ học thuật.', cta: '🔊 Gửi bộ thẻ IPA', toastMsg: '🔊 Đã gửi bộ thẻ IPA tới 15 SV lớp LF-67TTNT2!' }
+        { id: 'bs-c3', topic: 'Câu điều kiện loại 3', shortTopic: 'ĐK loại 3', category: 'Ngữ pháp B1', weakPct: 62, weakCount: 161, total: 260, detail: '161/260 SV nhầm cấu trúc had + V3 và would have + V3.', cta: '⚡ Bơm Mini-Test 3 phút', toastMsg: '⚡ Đã bơm Mini-Test Câu điều kiện loại 3 tới 161 SV (5 lớp)!' },
+        { id: 'bs-link', topic: 'Nghe nối âm phụ âm–nguyên âm', shortTopic: 'Nghe nối âm', category: 'Listening B1', weakPct: 56, weakCount: 146, total: 260, detail: '146/260 SV bị lỡ từ khóa khi tốc độ đọc 1.0x.', cta: '🎧 Gửi Audio 0.75x bổ trợ', toastMsg: '🎧 Đã gửi Audio chậm 0.75x tới 146 SV (5 lớp)!' },
+        { id: 'bs-ed', topic: 'Phát âm âm đuôi /ed/ và /s/', shortTopic: 'Đuôi /ed/, /s/', category: 'Speaking IPA', weakPct: 49, weakCount: 127, total: 260, detail: '127/260 SV thường bỏ sót âm cuối khi nói tự nhiên.', cta: '🎙️ Giao bài AI Speaking', toastMsg: '🎙️ Đã giao bài luyện AI Speaking tới 127 SV!' },
+        { id: 'bs-pp', topic: 'Hiện tại hoàn thành vs. Quá khứ đơn', shortTopic: 'HTHT vs QKĐ', category: 'Ngữ pháp B1', weakPct: 44, weakCount: 114, total: 260, detail: '114/260 SV nhầm lẫn giữa since/for và mốc thời gian quá khứ.', cta: '📝 Giao Mini-Quiz 5 câu', toastMsg: '📝 Đã giao Mini-Quiz phân biệt thì tới 114 SV!' },
+        { id: 'bs-con', topic: 'Liên từ nhượng bộ (Although/Despite)', shortTopic: 'Although/Despite', category: 'Writing B2', weakPct: 37, weakCount: 96, total: 260, detail: '96/260 SV hay viết thừa "but" hoặc nhầm "despite of".', cta: '🧱 Gửi bài Kiến thức nền tảng', toastMsg: '🧱 Đã gửi bài Unit 113 tới 96 SV!' },
+        { id: 'bs-str', topic: 'Trọng âm từ 3 âm tiết (-tion/-sion)', shortTopic: 'Trọng âm 3 âm', category: 'Pronunciation', weakPct: 29, weakCount: 75, total: 260, detail: '75/260 SV nhấn sai trọng âm từ học thuật dài.', cta: '🔊 Gửi bộ thẻ phát âm', toastMsg: '🔊 Đã gửi bộ thẻ trọng âm tới 75 SV!' }
       ]
-    }
+    },
+    LOP01: buildClassProfile('LOP01', 'Tiếng Anh Nền tảng & Giao tiếp', 'A1-A2', {
+      streak: 18, pendingGrading: 7, urgentSupport: 3, weekTrend: '+14% so với tuần trước',
+      avgCompletion: '89%', avgCompletionSub: '46/52 SV nộp đúng hạn', dailyStudy: '92%', dailyStudySub: '+6% so với Tuần 5', avgHours: '4.8 giờ/tuần',
+      weekly: [{ label: 'Tuần 1', hw: 62, study: 70 }, { label: 'Tuần 2', hw: 68, study: 74 }, { label: 'Tuần 3', hw: 75, study: 80 }, { label: 'Tuần 4', hw: 71, study: 78 }, { label: 'Tuần 5', hw: 82, study: 86 }, { label: 'Tuần 6', hw: 89, study: 92, latest: true }],
+      blindSpots: [
+        { id: 'bs-ed', topic: 'Phát âm âm đuôi /ed/ và /s/', shortTopic: 'Đuôi /ed/, /s/', category: 'Speaking IPA', weakPct: 65, weakCount: 34, total: 52, detail: '34/52 SV lớp LOP01 cần luyện thêm phát âm đuôi trên AI Coach.', cta: '🎙️ Giao bài AI Speaking', toastMsg: '🎙️ Đã giao bài AI Speaking tới 34 SV lớp LOP01!' },
+        { id: 'bs-pp', topic: 'Hiện tại hoàn thành vs. Quá khứ đơn', shortTopic: 'HTHT vs QKĐ', category: 'Ngữ pháp A2-B1', weakPct: 58, weakCount: 30, total: 52, detail: '30/52 SV còn nhầm since/for với mốc quá khứ.', cta: '📝 Giao Mini-Quiz', toastMsg: '📝 Đã giao Mini-Quiz tới 30 SV lớp LOP01!' },
+        { id: 'bs-link', topic: 'Nghe nối âm phụ âm–nguyên âm', shortTopic: 'Nghe nối âm', category: 'Listening A2', weakPct: 52, weakCount: 27, total: 52, detail: '27/52 SV lớp LOP01 gặp khó ở hội thoại tốc độ chuẩn.', cta: '🎧 Gửi Audio 0.75x', toastMsg: '🎧 Đã gửi Audio 0.75x tới 27 SV lớp LOP01!' },
+        { id: 'bs-c3', topic: 'Câu điều kiện loại 3', shortTopic: 'ĐK loại 3', category: 'Ngữ pháp B1', weakPct: 44, weakCount: 23, total: 52, detail: '23/52 SV nhầm cấu trúc had + V3 và would have + V3.', cta: '⚡ Bơm Mini-Test 3 phút', toastMsg: '⚡ Đã bơm Mini-Test tới 23 SV lớp LOP01!' },
+        { id: 'bs-con', topic: 'Liên từ nhượng bộ (Although/Despite)', shortTopic: 'Although/Despite', category: 'Writing', weakPct: 35, weakCount: 18, total: 52, detail: '18/52 SV hay viết thừa "but" sau Although.', cta: '🧱 Gửi bài nền tảng', toastMsg: '🧱 Đã gửi bài nền tảng tới 18 SV lớp LOP01!' },
+        { id: 'bs-str', topic: 'Trọng âm từ 3 âm tiết (-tion/-sion)', shortTopic: 'Trọng âm 3 âm', category: 'Pronunciation', weakPct: 27, weakCount: 14, total: 52, detail: '14/52 SV cần luyện thêm trọng âm từ dài.', cta: '🔊 Gửi bộ thẻ IPA', toastMsg: '🔊 Đã gửi bộ thẻ IPA tới 14 SV lớp LOP01!' }
+      ]
+    }),
+    LOP02: buildClassProfile('LOP02', 'Tiếng Anh Học thuật Trung cấp', 'B1', {
+      streak: 16, pendingGrading: 5, urgentSupport: 2, weekTrend: '+11% so với tuần trước',
+      avgCompletion: '86%', avgCompletionSub: '45/52 SV nộp đúng hạn', dailyStudy: '90%', dailyStudySub: '+4% so với Tuần 5', avgHours: '4.5 giờ/tuần',
+      weekly: [{ label: 'Tuần 1', hw: 64, study: 71 }, { label: 'Tuần 2', hw: 70, study: 75 }, { label: 'Tuần 3', hw: 76, study: 81 }, { label: 'Tuần 4', hw: 74, study: 79 }, { label: 'Tuần 5', hw: 83, study: 87 }, { label: 'Tuần 6', hw: 86, study: 90, latest: true }],
+      blindSpots: [
+        { id: 'bs-link', topic: 'Nghe nối âm phụ âm–nguyên âm', shortTopic: 'Nghe nối âm', category: 'Listening B1', weakPct: 67, weakCount: 35, total: 52, detail: '35/52 SV lớp LOP02 vướng nối âm tốc độ tự nhiên.', cta: '🎧 Gửi Audio 0.75x ngay', toastMsg: '🎧 Đã gửi Audio 0.75x tới 35 SV lớp LOP02!' },
+        { id: 'bs-c3', topic: 'Câu điều kiện loại 3', shortTopic: 'ĐK loại 3', category: 'Ngữ pháp B1', weakPct: 60, weakCount: 31, total: 52, detail: '31/52 SV nhầm mệnh đề điều kiện quá khứ.', cta: '⚡ Bơm Mini-Test 3 phút', toastMsg: '⚡ Đã bơm Mini-Test tới 31 SV lớp LOP02!' },
+        { id: 'bs-pp', topic: 'Hiện tại hoàn thành vs. Quá khứ đơn', shortTopic: 'HTHT vs QKĐ', category: 'Ngữ pháp B1', weakPct: 48, weakCount: 25, total: 52, detail: '25/52 SV nhầm thì khi có mốc thời gian.', cta: '📝 Giao Mini-Quiz', toastMsg: '📝 Đã giao Mini-Quiz tới 25 SV lớp LOP02!' },
+        { id: 'bs-ed', topic: 'Phát âm âm đuôi /ed/ và /s/', shortTopic: 'Đuôi /ed/, /s/', category: 'Speaking IPA', weakPct: 44, weakCount: 23, total: 52, detail: '23/52 SV cần luyện phát âm đuôi trên AI Coach.', cta: '🎙️ Giao bài AI Speaking', toastMsg: '🎙️ Đã giao bài AI Speaking tới 23 SV lớp LOP02!' },
+        { id: 'bs-con', topic: 'Liên từ nhượng bộ (Although/Despite)', shortTopic: 'Although/Despite', category: 'Writing B1', weakPct: 38, weakCount: 20, total: 52, detail: '20/52 SV viết sai cấu trúc sau Despite.', cta: '🧱 Gửi bài nền tảng', toastMsg: '🧱 Đã gửi bài nền tảng tới 20 SV lớp LOP02!' },
+        { id: 'bs-str', topic: 'Trọng âm từ 3 âm tiết (-tion/-sion)', shortTopic: 'Trọng âm 3 âm', category: 'Pronunciation', weakPct: 31, weakCount: 16, total: 52, detail: '16/52 SV nhấn nhầm trọng âm từ học thuật.', cta: '🔊 Gửi bộ thẻ IPA', toastMsg: '🔊 Đã gửi bộ thẻ IPA tới 16 SV lớp LOP02!' }
+      ]
+    }),
+    LOP03: buildClassProfile('LOP03', 'Tiếng Anh CNTT & Thuyết trình', 'B1', {
+      streak: 15, pendingGrading: 4, urgentSupport: 2, weekTrend: '+12% so với tuần trước',
+      avgCompletion: '87%', avgCompletionSub: '45/52 SV nộp đúng hạn', dailyStudy: '89%', dailyStudySub: '+5% so với Tuần 5', avgHours: '4.6 giờ/tuần',
+      weekly: [{ label: 'Tuần 1', hw: 63, study: 70 }, { label: 'Tuần 2', hw: 69, study: 74 }, { label: 'Tuần 3', hw: 74, study: 80 }, { label: 'Tuần 4', hw: 75, study: 81 }, { label: 'Tuần 5', hw: 82, study: 86 }, { label: 'Tuần 6', hw: 87, study: 89, latest: true }],
+      blindSpots: [
+        { id: 'bs-c3', topic: 'Câu điều kiện loại 3', shortTopic: 'ĐK loại 3', category: 'Ngữ pháp B1', weakPct: 63, weakCount: 33, total: 52, detail: '33/52 SV lớp LOP03 nhầm cấu trúc giả định quá khứ.', cta: '⚡ Bơm Mini-Test 3 phút', toastMsg: '⚡ Đã bơm Mini-Test tới 33 SV lớp LOP03!' },
+        { id: 'bs-str', topic: 'Trọng âm từ 3 âm tiết (-tion/-sion)', shortTopic: 'Trọng âm 3 âm', category: 'Pronunciation', weakPct: 54, weakCount: 28, total: 52, detail: '28/52 SV nhấn sai trọng âm từ chuyên ngành CNTT.', cta: '🔊 Gửi bộ thẻ IPA', toastMsg: '🔊 Đã gửi bộ thẻ IPA tới 28 SV lớp LOP03!' },
+        { id: 'bs-link', topic: 'Nghe nối âm phụ âm–nguyên âm', shortTopic: 'Nghe nối âm', category: 'Listening B1', weakPct: 50, weakCount: 26, total: 52, detail: '26/52 SV bỏ sót từ khóa trong Daily Standup.', cta: '🎧 Gửi Audio 0.75x', toastMsg: '🎧 Đã gửi Audio 0.75x tới 26 SV lớp LOP03!' },
+        { id: 'bs-ed', topic: 'Phát âm âm đuôi /ed/ và /s/', shortTopic: 'Đuôi /ed/, /s/', category: 'Speaking IPA', weakPct: 42, weakCount: 22, total: 52, detail: '22/52 SV bỏ sót âm cuối khi thuyết trình.', cta: '🎙️ Giao bài AI Speaking', toastMsg: '🎙️ Đã giao bài AI Speaking tới 22 SV lớp LOP03!' },
+        { id: 'bs-pp', topic: 'Hiện tại hoàn thành vs. Quá khứ đơn', shortTopic: 'HTHT vs QKĐ', category: 'Ngữ pháp B1', weakPct: 37, weakCount: 19, total: 52, detail: '19/52 SV nhầm khi mô tả tiến độ dự án.', cta: '📝 Giao Mini-Quiz', toastMsg: '📝 Đã giao Mini-Quiz tới 19 SV lớp LOP03!' },
+        { id: 'bs-con', topic: 'Liên từ nhượng bộ (Although/Despite)', shortTopic: 'Although/Despite', category: 'Writing', weakPct: 31, weakCount: 16, total: 52, detail: '16/52 SV cần luyện thêm liên từ tương phản.', cta: '🧱 Gửi bài nền tảng', toastMsg: '🧱 Đã gửi bài nền tảng tới 16 SV lớp LOP03!' }
+      ]
+    }),
+    LOP04: buildClassProfile('LOP04', 'Tiếng Anh Trung cao cấp B2', 'B2', {
+      streak: 19, pendingGrading: 4, urgentSupport: 2, weekTrend: '+15% so với tuần trước',
+      avgCompletion: '90%', avgCompletionSub: '47/52 SV nộp đúng hạn', dailyStudy: '93%', dailyStudySub: '+6% so với Tuần 5', avgHours: '4.9 giờ/tuần',
+      weekly: [{ label: 'Tuần 1', hw: 68, study: 74 }, { label: 'Tuần 2', hw: 74, study: 79 }, { label: 'Tuần 3', hw: 79, study: 84 }, { label: 'Tuần 4', hw: 78, study: 83 }, { label: 'Tuần 5', hw: 86, study: 90 }, { label: 'Tuần 6', hw: 90, study: 93, latest: true }],
+      blindSpots: [
+        { id: 'bs-con', topic: 'Liên từ nhượng bộ (Although/Despite)', shortTopic: 'Although/Despite', category: 'Writing B2', weakPct: 58, weakCount: 30, total: 52, detail: '30/52 SV lớp LOP04 cần chuẩn hóa câu phức học thuật.', cta: '🧱 Gửi bài nền tảng', toastMsg: '🧱 Đã gửi bài nền tảng tới 30 SV lớp LOP04!' },
+        { id: 'bs-c3', topic: 'Câu điều kiện loại 3', shortTopic: 'ĐK loại 3', category: 'Ngữ pháp B2', weakPct: 52, weakCount: 27, total: 52, detail: '27/52 SV hay nhầm đảo ngữ điều kiện.', cta: '⚡ Bơm Mini-Test 3 phút', toastMsg: '⚡ Đã bơm Mini-Test tới 27 SV lớp LOP04!' },
+        { id: 'bs-link', topic: 'Nghe nối âm phụ âm–nguyên âm', shortTopic: 'Nghe nối âm', category: 'Listening B2', weakPct: 46, weakCount: 24, total: 52, detail: '24/52 SV vướng paraphrase trong podcast B2.', cta: '🎧 Gửi Audio 0.75x', toastMsg: '🎧 Đã gửi Audio 0.75x tới 24 SV lớp LOP04!' },
+        { id: 'bs-ed', topic: 'Phát âm âm đuôi /ed/ và /s/', shortTopic: 'Đuôi /ed/, /s/', category: 'Speaking IPA', weakPct: 38, weakCount: 20, total: 52, detail: '20/52 SV cần chú ý âm cuối khi nói nhanh.', cta: '🎙️ Giao bài AI Speaking', toastMsg: '🎙️ Đã giao bài AI Speaking tới 20 SV lớp LOP04!' },
+        { id: 'bs-pp', topic: 'Hiện tại hoàn thành vs. Quá khứ đơn', shortTopic: 'HTHT vs QKĐ', category: 'Ngữ pháp', weakPct: 33, weakCount: 17, total: 52, detail: '17/52 SV còn nhầm ngữ cảnh thời gian.', cta: '📝 Giao Mini-Quiz', toastMsg: '📝 Đã giao Mini-Quiz tới 17 SV lớp LOP04!' },
+        { id: 'bs-str', topic: 'Trọng âm từ 3 âm tiết (-tion/-sion)', shortTopic: 'Trọng âm 3 âm', category: 'Pronunciation', weakPct: 25, weakCount: 13, total: 52, detail: '13/52 SV cần ôn trọng âm danh từ học thuật.', cta: '🔊 Gửi bộ thẻ IPA', toastMsg: '🔊 Đã gửi bộ thẻ IPA tới 13 SV lớp LOP04!' }
+      ]
+    }),
+    LOP05: buildClassProfile('LOP05', 'Tiếng Anh Học thuật Nâng cao C1', 'C1', {
+      streak: 21, pendingGrading: 4, urgentSupport: 2, weekTrend: '+16% so với tuần trước',
+      avgCompletion: '92%', avgCompletionSub: '48/52 SV nộp đúng hạn', dailyStudy: '94%', dailyStudySub: '+5% so với Tuần 5', avgHours: '5.1 giờ/tuần',
+      weekly: [{ label: 'Tuần 1', hw: 70, study: 76 }, { label: 'Tuần 2', hw: 76, study: 81 }, { label: 'Tuần 3', hw: 81, study: 86 }, { label: 'Tuần 4', hw: 80, study: 85 }, { label: 'Tuần 5', hw: 88, study: 91 }, { label: 'Tuần 6', hw: 92, study: 94, latest: true }],
+      blindSpots: [
+        { id: 'bs-con', topic: 'Liên từ nhượng bộ & Đảo ngữ C1', shortTopic: 'Đảo ngữ C1', category: 'Writing C1', weakPct: 50, weakCount: 26, total: 52, detail: '26/52 SV lớp LOP05 cần luyện viết Proposal & đảo ngữ C1.', cta: '🧱 Gửi bài nền tảng', toastMsg: '🧱 Đã gửi bài nền tảng tới 26 SV lớp LOP05!' },
+        { id: 'bs-link', topic: 'Nghe bài giảng học thuật C1', shortTopic: 'Listening C1', weakPct: 44, weakCount: 23, total: 52, detail: '23/52 SV cần luyện bắt hàm ý tranh biện.', cta: '🎧 Gửi Audio 0.75x', toastMsg: '🎧 Đã gửi Audio 0.75x tới 23 SV lớp LOP05!' },
+        { id: 'bs-c3', topic: 'Câu điều kiện hỗn hợp & Đảo ngữ', shortTopic: 'ĐK hỗn hợp', category: 'Ngữ pháp C1', weakPct: 38, weakCount: 20, total: 52, detail: '20/52 SV nhầm dạng Were...to / Had...', cta: '⚡ Bơm Mini-Test 3 phút', toastMsg: '⚡ Đã bơm Mini-Test tới 20 SV lớp LOP05!' },
+        { id: 'bs-ed', topic: 'Ngữ điệu & Trọng âm câu C1', shortTopic: 'Ngữ điệu C1', category: 'Speaking C1', weakPct: 33, weakCount: 17, total: 52, detail: '17/52 SV cần luyện hedging & trọng âm nhấn.', cta: '🎙️ Giao bài AI Speaking', toastMsg: '🎙️ Đã giao bài AI Speaking tới 17 SV lớp LOP05!' },
+        { id: 'bs-pp', topic: 'Sự hòa hợp thì trong bài luận', shortTopic: 'Hòa hợp thì', category: 'Writing C1', weakPct: 27, weakCount: 14, total: 52, detail: '14/52 SV cần rà soát tính nhất quán thì.', cta: '📝 Giao Mini-Quiz', toastMsg: '📝 Đã giao Mini-Quiz tới 14 SV lớp LOP05!' },
+        { id: 'bs-str', topic: 'Trọng âm từ học thuật đa âm tiết', shortTopic: 'Trọng âm C1', category: 'Pronunciation', weakPct: 21, weakCount: 11, total: 52, detail: '11/52 SV cần ôn trọng âm từ C1.', cta: '🔊 Gửi bộ thẻ IPA', toastMsg: '🔊 Đã gửi bộ thẻ IPA tới 11 SV lớp LOP05!' }
+      ]
+    })
   };
 
   function getSelectedTeacherClass() {
-    const saved = localStorage.getItem(TEACHER_CLASS_KEY) || 'ALL';
-    return TEACHER_CLASSES[saved] ? saved : 'ALL';
+    const saved = localStorage.getItem(TEACHER_CLASS_KEY);
+    if (saved && TEACHER_CLASSES[saved]) return saved;
+    const activeTeacher = getActiveUser('teacher');
+    const defaultCode = (activeTeacher && activeTeacher.classCode && TEACHER_CLASSES[activeTeacher.classCode])
+      ? activeTeacher.classCode
+      : 'LOP01';
+    localStorage.setItem(TEACHER_CLASS_KEY, defaultCode);
+    return defaultCode;
   }
 
   function setSelectedTeacherClass(code) {
-    const valid = TEACHER_CLASSES[code] ? code : 'ALL';
+    const valid = TEACHER_CLASSES[code] ? code : 'LOP01';
     localStorage.setItem(TEACHER_CLASS_KEY, valid);
     const chip = document.getElementById('sidebar-role-label');
     if (chip) {
-      chip.textContent = valid === 'ALL' ? 'GIẢNG VIÊN • TẤT CẢ 2 LỚP' : `GIẢNG VIÊN • ${valid}`;
+      chip.textContent = valid === 'ALL' ? 'GIẢNG VIÊN • TẤT CẢ 5 LỚP' : `GIẢNG VIÊN • ${valid}`;
     }
     window.dispatchEvent(new CustomEvent('lf:teacher-class-change', {
       detail: { classCode: valid, data: TEACHER_CLASSES[valid] }
@@ -991,7 +1010,7 @@
       const roleLabel = role === 'student'
         ? (user.classCode ? `SINH VIÊN • LỚP ${user.classCode}` : 'NGƯỜI HỌC TỰ DO • PUBLIC')
         : role === 'teacher'
-          ? (selectedTeacherCls === 'ALL' ? 'GIẢNG VIÊN • TẤT CẢ 2 LỚP' : `GIẢNG VIÊN • ${selectedTeacherCls}`)
+          ? (selectedTeacherCls === 'ALL' ? 'GIẢNG VIÊN • TẤT CẢ 5 LỚP' : `GIẢNG VIÊN • ${selectedTeacherCls}`)
           : 'QUẢN TRỊ HỆ THỐNG';
       const items = MENUS[role] || MENUS.student;
       const isGrouped = Boolean(items[0] && items[0].group);
@@ -1030,9 +1049,12 @@
         <label class="class-switcher-wrap" aria-label="Chuyển đổi lớp giảng dạy">
           <span class="hide-sm" style="font-size:12px;font-weight:700;color:var(--text-muted);">Lớp:</span>
           <select id="teacher-class-switcher" class="class-switcher">
-            <option value="ALL" ${selectedTeacherCls === 'ALL' ? 'selected' : ''}>📚 Tất cả 2 lớp (87 SV)</option>
-            <option value="LF-67TTNT1" ${selectedTeacherCls === 'LF-67TTNT1' ? 'selected' : ''}>🏫 LF-67TTNT1 (45 SV)</option>
-            <option value="LF-67TTNT2" ${selectedTeacherCls === 'LF-67TTNT2' ? 'selected' : ''}>🏫 LF-67TTNT2 (42 SV)</option>
+            <option value="ALL" ${selectedTeacherCls === 'ALL' ? 'selected' : ''}>📚 Tất cả 5 lớp (260 SV)</option>
+            <option value="LOP01" ${selectedTeacherCls === 'LOP01' ? 'selected' : ''}>🏫 LOP01 — A1-A2 (52 SV)</option>
+            <option value="LOP02" ${selectedTeacherCls === 'LOP02' ? 'selected' : ''}>🏫 LOP02 — B1 (52 SV)</option>
+            <option value="LOP03" ${selectedTeacherCls === 'LOP03' ? 'selected' : ''}>🏫 LOP03 — B1 CNTT (52 SV)</option>
+            <option value="LOP04" ${selectedTeacherCls === 'LOP04' ? 'selected' : ''}>🏫 LOP04 — B2 (52 SV)</option>
+            <option value="LOP05" ${selectedTeacherCls === 'LOP05' ? 'selected' : ''}>🏫 LOP05 — C1 (52 SV)</option>
           </select>
         </label>
       ` : '';

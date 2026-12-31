@@ -829,3 +829,116 @@ img, svg { display: block; max-width: 100%; }
   font-weight: 700;
   font-size: 12.5px;
 }
+
+/* Global 4-Column EdTech Footer (Landing + All App Shell Pages) */
+.lf-global-footer {
+  margin-top: auto;
+  background: var(--bg-surface);
+  border-top: 1px solid var(--border-subtle);
+  padding: 40px 28px 22px;
+}
+.lf-global-footer.is-landing {
+  padding: 52px 0 26px;
+}
+.lf-footer-grid {
+  display: grid;
+  grid-template-columns: 1.55fr 1fr 1fr 1fr;
+  gap: 36px;
+  align-items: start;
+}
+.lf-footer-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-family: var(--font-display);
+  font-size: 18px;
+  font-weight: 800;
+  color: var(--text-primary);
+  margin-bottom: 12px;
+}
+.lf-footer-brand span.mark {
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  background: var(--flow-gradient);
+  color: #fff;
+  display: grid;
+  place-items: center;
+  box-shadow: var(--shadow-xs);
+  flex-shrink: 0;
+}
+.lf-footer-brand em {
+  font-style: normal;
+  color: var(--brand-teal);
+}
+.lf-footer-desc {
+  font-size: 13.4px;
+  line-height: 1.68;
+  color: var(--text-secondary);
+  max-width: 330px;
+  margin: 0;
+}
+.lf-footer-col h4 {
+  font-family: var(--font-display);
+  font-size: 13.8px;
+  font-weight: 800;
+  color: var(--text-primary);
+  margin: 0 0 14px;
+}
+.lf-footer-links {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 9.5px;
+}
+.lf-footer-links a {
+  font-size: 13.4px;
+  color: var(--text-secondary);
+  transition: color 0.15s ease;
+}
+.lf-footer-links a:hover {
+  color: var(--brand-teal);
+}
+.lf-footer-bottom {
+  margin-top: 32px;
+  padding-top: 18px;
+  border-top: 1px solid var(--border-subtle);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.lf-footer-copy {
+  font-size: 12.6px;
+  color: var(--text-muted);
+}
+.lf-footer-mode-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 13px;
+  border-radius: 999px;
+  background: var(--bg-surface-2);
+  border: 1px solid var(--border-subtle);
+  font-size: 12.2px;
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+.lf-footer-mode-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--progress-green);
+  box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.18);
+  flex-shrink: 0;
+}
+@media (max-width: 960px) {
+  .lf-footer-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 26px; }
+}
+@media (max-width: 560px) {
+  .lf-global-footer { padding: 30px 18px 18px; }
+  .lf-footer-grid { grid-template-columns: 1fr; gap: 22px; }
+}

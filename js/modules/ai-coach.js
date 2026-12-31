@@ -27,76 +27,264 @@
   ];
 
   /**
-   * Vẽ Bản đồ điểm mù kỹ năng bằng SVG thuần lấy dữ liệu từ testResults
-   * và tự đổi màu theo ngưỡng (<50% Đỏ, 50-75% Cam, >75% Xanh) trong learningConfig.
+   * Vẽ Bản đồ điểm mù kỹ năng bằng SVG thuần (Gradient + Đường ngưỡng mục tiêu +
+   * Đường xu hướng Bezier + Vòng tròn tổng quan + Thẻ chẩn đoán tương tác khi rê chuột).
    */
   function renderBlindspotSVG(container, testResults, learningConfig) {
     if (!container) return;
     const cfg = (learningConfig && learningConfig.blindspotThresholds) || { redBelowPct: 50, orangeMaxPct: 75 };
+    const redMax = Number(cfg.redBelowPct) || 50;
+    const orangeMax = Number(cfg.orangeMaxPct) || 75;
 
-    // Dùng .reduce() gom điểm trung bình theo nhóm kỹ năng / tag yếu
-    const skillStats = [
-      { label: 'IPA & Phát âm', base: 44 },
-      { label: 'Nghe nối âm', base: 56 },
-      { label: 'Ngữ pháp Thì', base: 64 },
-      { label: 'Đọc hiểu CEFR', base: 78 },
-      { label: 'Từ vựng Mở', base: 86 }
-    ];
+    // Đồng bộ điểm trực tiếp từ store.knowledgeBlindSpots (nếu học viên vừa Vá lỗ hổng 30s) + testResults
+    const store = (window.LinguaFlowApp && typeof window.LinguaFlowApp.getStore === 'function')
+      ? window.LinguaFlowApp.getStore()
+      : null;
+    const bsList = (store && Array.isArray(store.knowledgeBlindSpots)) ? store.knowledgeBlindSpots : [];
+    const findBsScore = (kw, fallback) => {
+      const hit = bsList.find(x => String(x.skill || '').toLowerCase().includes(kw));
+      return hit ? Number(hit.score) : fallback;
+    };
 
     const avgFromResults = (testResults && testResults.length)
-      ? Math.round(window.LinguaFlowAPI.reduceMetrics(testResults, (s, r) => s + (Number(r.scorePct) || 0), 0) / testResults.length)
-      : 62;
+      ? Math.round(window.LinguaFlowAPI.reduceMetrics(testResults, (s, r) => s + (Number(r.score || r.scorePct) || 0), 0) / testResults.length)
+      : 64;
 
-    const bars = window.LinguaFlowAPI.mapRecords(skillStats, (st, idx) => {
-      const score = idx === 2 ? avgFromResults : st.base;
-      const style = window.LinguaFlowMain.getBlindspotStyle(score, learningConfig);
-      return { ...st, score, color: style.color, statusLabel: style.label };
+    const skillStats = [
+      {
+        label: 'IPA & Trọng âm',
+        icon: '🎙️',
+        score: findBsScore('trọng âm', 48),
+        href: 'student-ai-coach.html',
+        tip: 'Luyện phát âm từng từ với AI Speaking Coach để sửa trọng âm từ 3 âm tiết và âm cuối.'
+      },
+      {
+        label: 'Nghe nối âm',
+        icon: '🎧',
+        score: findBsScore('nghe nối âm', 42),
+        href: 'student-listening.html',
+        tip: 'Bật chế độ Karaoke Transcript tốc độ 0.85x để bắt rõ nối âm phụ âm – nguyên âm.'
+      },
+      {
+        label: 'Ngữ pháp Thì',
+        icon: '🧱',
+        score: findBsScore('hiện tại hoàn thành', avgFromResults),
+        href: 'student-foundations.html',
+        tip: 'Ôn bảng công thức & bẫy lỗi người Việt hay mắc trong mục Kiến thức nền tảng.'
+      },
+      {
+        label: 'Đọc hiểu CEFR',
+        icon: '📖',
+        score: 78,
+        href: 'student-reading.html',
+        tip: 'Đang đạt mức tốt! Duy trì đọc bài B2–C1 và lưu từ học thuật vào Sổ từ cá nhân.'
+      },
+      {
+        label: 'Từ vựng Mở',
+        icon: '🃏',
+        score: findBsScore('từ vựng', 88),
+        href: 'student-flashcard.html',
+        tip: 'Thế mạnh nổi bật! Thử sức với Word Shooter cấp độ B2–C1 để tăng tốc phản xạ.'
+      }
+    ];
+
+    const bars = window.LinguaFlowAPI.mapRecords(skillStats, (st) => {
+      const style = window.LinguaFlowMain.getBlindspotStyle(st.score, learningConfig);
+      const gradId = st.score < redMax ? 'lfGradCoral' : (st.score <= orangeMax ? 'lfGradAmber' : 'lfGradGreen');
+      return { ...st, color: style.color, statusLabel: style.label, badge: style.badge, gradId };
     });
 
-    const width = 560, height = 220, padL = 24, padB = 42, padT = 28;
-    const plotH = height - padB - padT;
-    const colW = (width - padL * 2) / bars.length;
+    const overallAvg = Math.round(window.LinguaFlowAPI.reduceMetrics(bars, (s, b) => s + b.score, 0) / bars.length);
+    const weakest = window.LinguaFlowAPI.sortRecords(bars, (a, b) => a.score - b.score)[0];
 
-    const rects = window.LinguaFlowAPI.mapRecords(bars, (b, i) => {
-      const barW = Math.min(54, colW - 22);
-      const x = padL + i * colW + (colW - barW) / 2;
-      const barH = Math.max(12, Math.round((b.score / 100) * plotH));
-      const y = padT + (plotH - barH);
+    const width = 620, height = 248, padL = 44, padR = 20, padT = 32, padB = 44;
+    const plotW = width - padL - padR;
+    const plotH = height - padT - padB;
+    const colW = plotW / bars.length;
+
+    const yFor = (pct) => padT + plotH - Math.round((pct / 100) * plotH);
+
+    // Lưới ngang 0% - 25% - 50% - 75% - 100%
+    const gridLines = [0, 25, 50, 75, 100].map(pct => {
+      const y = yFor(pct);
+      const isTarget = pct === orangeMax;
+      const isWarn = pct === redMax;
+      const stroke = isTarget ? '#10B981' : (isWarn ? '#F43F5E' : 'currentColor');
+      const opacity = (isTarget || isWarn) ? '0.48' : '0.10';
+      const dash = (isTarget || isWarn) ? '5 4' : '0';
       return `
         <g>
-          <rect x="${x}" y="${y}" width="${barW}" height="${barH}" rx="8" fill="${b.color}"></rect>
-          <text x="${x + barW / 2}" y="${y - 7}" text-anchor="middle" font-size="12" font-weight="800" fill="${b.color}">${b.score}%</text>
-          <text x="${x + barW / 2}" y="${height - 16}" text-anchor="middle" font-size="11" font-weight="600" fill="currentColor" opacity="0.78">${esc(b.label)}</text>
+          <line x1="${padL}" y1="${y}" x2="${width - padR}" y2="${y}" stroke="${stroke}" stroke-opacity="${opacity}" stroke-width="${isTarget ? 1.5 : 1}" stroke-dasharray="${dash}" />
+          <text x="${padL - 8}" y="${y + 4}" text-anchor="end" font-size="10.5" font-weight="600" fill="currentColor" opacity="0.52">${pct}%</text>
+          ${isTarget ? `<text x="${width - padR - 4}" y="${y - 5}" text-anchor="end" font-size="10" font-weight="800" fill="#10B981">🎯 Ngưỡng Thành thạo (${orangeMax}%)</text>` : ''}
         </g>
       `;
     }).join('');
 
+    const points = [];
+    const colsSvg = window.LinguaFlowAPI.mapRecords(bars, (b, i) => {
+      const barW = Math.min(54, colW - 28);
+      const x = padL + i * colW + (colW - barW) / 2;
+      const barH = Math.max(12, Math.round((b.score / 100) * plotH));
+      const y = padT + (plotH - barH);
+      const cx = x + barW / 2;
+      points.push([cx, y]);
+
+      return `
+        <g class="lf-bs-col" data-bs-idx="${i}" style="cursor:pointer;">
+          <!-- Khung nền 100% (Ghost Track) -->
+          <rect x="${x}" y="${padT}" width="${barW}" height="${plotH}" rx="12" fill="currentColor" fill-opacity="0.05"></rect>
+          <!-- Cột điểm Gradient có hiệu ứng mọc từ dưới lên -->
+          <rect class="lf-bs-bar-rect" x="${x}" y="${y}" width="${barW}" height="${barH}" rx="12" fill="url(#${b.gradId})" filter="url(#lfBarShadow)">
+            <animate attributeName="y" from="${padT + plotH}" to="${y}" dur="0.65s" fill="freeze" calcMode="spline" keySplines="0.22 1 0.36 1" keyTimes="0;1" />
+            <animate attributeName="height" from="0" to="${barH}" dur="0.65s" fill="freeze" calcMode="spline" keySplines="0.22 1 0.36 1" keyTimes="0;1" />
+          </rect>
+          <!-- Nhãn % dạng viên thuốc nổi phía trên cột -->
+          <rect x="${cx - 23}" y="${y - 24}" width="46" height="19" rx="9.5" fill="${b.color}" fill-opacity="0.15"></rect>
+          <text x="${cx}" y="${y - 11}" text-anchor="middle" font-size="11.5" font-weight="800" fill="${b.color}">${b.score}%</text>
+          <!-- Nhãn tên kỹ năng trục X -->
+          <text x="${cx}" y="${height - 15}" text-anchor="middle" font-size="11.5" font-weight="700" fill="currentColor" opacity="0.85">${esc(b.label)}</text>
+        </g>
+      `;
+    }).join('');
+
+    // Đường nối xu hướng mượt (Smooth Catmull/Cubic Bezier) qua đỉnh các cột
+    let trendPath = '';
+    if (points.length > 1) {
+      trendPath = `M ${points[0][0]} ${points[0][1]}`;
+      for (let i = 0; i < points.length - 1; i++) {
+        const [x0, y0] = points[i];
+        const [x1, y1] = points[i + 1];
+        const midX = (x0 + x1) / 2;
+        trendPath += ` C ${midX} ${y0}, ${midX} ${y1}, ${x1} ${y1}`;
+      }
+    }
+
+    const ringCircumference = 2 * Math.PI * 30;
+    const ringOffset = ringCircumference * (1 - overallAvg / 100);
+    const avgColor = overallAvg < redMax ? '#F43F5E' : (overallAvg <= orangeMax ? '#F59E0B' : '#10B981');
+
     container.innerHTML = `
-      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
-        <strong style="font-size:14.5px;">📊 Bản đồ Điểm mù Kỹ năng (SVG thuần từ testResults)</strong>
-        <div style="display:flex;gap:6px;flex-wrap:wrap;font-size:11.5px;">
-          <span class="badge badge-coral">Đỏ &lt;${cfg.redBelowPct}%</span>
-          <span class="badge badge-gold">Cam ${cfg.redBelowPct}–${cfg.orangeMaxPct}%</span>
-          <span class="badge badge-green">Xanh &gt;${cfg.orangeMaxPct}%</span>
+      <style>
+        .lf-bs-viz-layout {
+          display: grid;
+          grid-template-columns: minmax(0, 1.6fr) minmax(245px, 0.85fr);
+          gap: 18px;
+          align-items: stretch;
+        }
+        .lf-bs-col:hover .lf-bs-bar-rect { filter: brightness(1.08) drop-shadow(0 6px 14px rgba(13,148,136,0.28)); }
+        .lf-bs-inspector {
+          padding: 16px;
+          border-radius: 14px;
+          background: var(--bg-surface);
+          border: 1px solid var(--border-subtle);
+          display: flex;
+          flex-direction: column;
+          justify-content: space-between;
+          gap: 12px;
+          box-shadow: var(--shadow-xs);
+        }
+        @media (max-width: 860px) {
+          .lf-bs-viz-layout { grid-template-columns: 1fr; }
+        }
+      </style>
+      <div class="lf-bs-viz-layout">
+        <div style="min-width:0;">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
+            <strong style="font-size:14.5px;">📊 Biểu đồ Độ Vững Kỹ Năng &amp; Đường Ngưỡng Mục Tiêu</strong>
+            <span style="font-size:12px;color:var(--text-muted);">👆 Rê chuột hoặc bấm vào từng cột để xem chẩn đoán</span>
+          </div>
+          <svg viewBox="0 0 ${width} ${height}" style="width:100%;height:auto;display:block;color:var(--text-primary);overflow:visible;">
+            <defs>
+              <linearGradient id="lfGradCoral" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#FB7185" />
+                <stop offset="100%" stop-color="#E11D48" />
+              </linearGradient>
+              <linearGradient id="lfGradAmber" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#FBBF24" />
+                <stop offset="100%" stop-color="#D97706" />
+              </linearGradient>
+              <linearGradient id="lfGradGreen" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#34D399" />
+                <stop offset="100%" stop-color="#059669" />
+              </linearGradient>
+              <filter id="lfBarShadow" x="-15%" y="-10%" width="130%" height="130%">
+                <feDropShadow dx="0" dy="4" stdDeviation="4" flood-color="#0F172A" flood-opacity="0.10" />
+              </filter>
+            </defs>
+            ${gridLines}
+            ${colsSvg}
+            <path d="${trendPath}" fill="none" stroke="var(--brand-teal)" stroke-width="2" stroke-opacity="0.38" stroke-dasharray="4 4" pointer-events="none" />
+            ${points.map(([px, py], i) => `<circle cx="${px}" cy="${py}" r="4" fill="var(--bg-surface)" stroke="${bars[i].color}" stroke-width="2.4" pointer-events="none" />`).join('')}
+          </svg>
         </div>
-      </div>
-      <div style="overflow-x:auto;">
-        <svg viewBox="0 0 ${width} ${height}" style="width:100%;max-width:640px;height:auto;display:block;color:var(--text-primary);">
-          <line x1="${padL}" y1="${padT + plotH}" x2="${width - padL}" y2="${padT + plotH}" stroke="currentColor" stroke-opacity="0.18" />
-          ${rects}
-        </svg>
+
+        <aside class="lf-bs-inspector" id="lf-bs-inspector">
+          <div style="display:flex;align-items:center;gap:12px;padding-bottom:12px;border-bottom:1px solid var(--border-subtle);">
+            <svg width="70" height="70" viewBox="0 0 72 72" style="flex-shrink:0;">
+              <circle cx="36" cy="36" r="30" fill="none" stroke="var(--border-strong)" stroke-width="6.5" />
+              <circle cx="36" cy="36" r="30" fill="none" stroke="${avgColor}" stroke-width="6.5" stroke-linecap="round"
+                stroke-dasharray="${ringCircumference.toFixed(1)}" stroke-dashoffset="${ringOffset.toFixed(1)}"
+                transform="rotate(-90 36 36)" />
+              <text x="36" y="40" text-anchor="middle" font-size="14" font-weight="800" fill="var(--text-primary)">${overallAvg}%</text>
+            </svg>
+            <div>
+              <div style="font-size:11.5px;font-weight:700;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.04em;">Độ vững trung bình</div>
+              <strong style="font-size:15px;display:block;margin-top:2px;">5 Nhóm Kỹ năng Cốt lõi</strong>
+              <span style="font-size:12px;color:var(--alert-coral);font-weight:600;">Ưu tiên vá: ${esc(weakest.label)} (${weakest.score}%)</span>
+            </div>
+          </div>
+
+          <div id="lf-bs-detail-slot"></div>
+        </aside>
       </div>
     `;
+
+    const slot = container.querySelector('#lf-bs-detail-slot');
+    function showSkillDetail(idx) {
+      const b = bars[idx] || weakest;
+      const gap = orangeMax + 1 - b.score;
+      const gapNote = gap > 0
+        ? `⚡ Cần tăng thêm <strong>+${gap}%</strong> để vượt ngưỡng Thành thạo (${orangeMax}%).`
+        : `✅ Đã vượt ngưỡng Thành thạo <strong>+${b.score - orangeMax}%</strong>!`;
+      if (!slot) return;
+      slot.innerHTML = `
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px;">
+          <strong style="font-size:14.5px;">${b.icon} ${esc(b.label)}</strong>
+          <span class="badge ${b.badge}">${b.score}%</span>
+        </div>
+        <div style="font-size:12.4px;color:var(--text-secondary);margin-bottom:6px;">${gapNote}</div>
+        <p style="font-size:12.4px;color:var(--text-muted);line-height:1.5;margin:0 0 10px;">💡 ${esc(b.tip)}</p>
+        <a href="${b.href}" class="btn btn-primary btn-sm" style="width:100%;">Luyện ngay ${esc(b.label)} →</a>
+      `;
+    }
+
+    const defaultIdx = bars.findIndex(x => x.label === weakest.label);
+    showSkillDetail(defaultIdx >= 0 ? defaultIdx : 0);
+
+    container.querySelectorAll('.lf-bs-col').forEach(col => {
+      col.addEventListener('mouseenter', () => showSkillDetail(Number(col.dataset.bsIdx)));
+      col.addEventListener('click', () => {
+        const b = bars[Number(col.dataset.bsIdx)];
+        if (b && b.href) window.location.href = b.href;
+      });
+    });
   }
 
   /**
-   * Vẽ Biểu đồ phân bổ CEFR bằng SVG thuần từ danh sách 310 học viên trong users.
+   * Vẽ Biểu đồ phân bổ CEFR bằng SVG thuần (Gradient + % Tỷ trọng) từ 310 học viên trong users.
    */
   function renderCefrChartSVG(container, users) {
     if (!container) return;
     const students = window.LinguaFlowAPI.filterRecords(users, (u) => u.role === 'student');
+    const total = Math.max(1, students.length);
     const levels = ['A1-A2', 'B1', 'B2', 'C1'];
-    const colors = { 'A1-A2': '#F59E0B', B1: '#0EA5E9', B2: '#0D9488', C1: '#4F46E5' };
+    const meta = {
+      'A1-A2': { color: '#F59E0B', grad: 'cefrAmber', desc: 'Nền tảng & Sơ cấp' },
+      B1: { color: '#0EA5E9', grad: 'cefrSky', desc: 'Trung cấp Giao tiếp' },
+      B2: { color: '#0D9488', grad: 'cefrTeal', desc: 'Trung cao Học thuật' },
+      C1: { color: '#4F46E5', grad: 'cefrIndigo', desc: 'Nâng cao Chuyên sâu' }
+    };
 
     const counts = window.LinguaFlowAPI.reduceMetrics(
       students,
@@ -108,30 +296,56 @@
       { 'A1-A2': 0, B1: 0, B2: 0, C1: 0 }
     );
     const maxVal = Math.max(1, ...levels.map((l) => counts[l]));
-    const width = 460, height = 200, padL = 24, padT = 26, padB = 38;
+    const width = 520, height = 220, padL = 32, padR = 20, padT = 32, padB = 40;
     const plotH = height - padT - padB;
-    const colW = (width - padL * 2) / levels.length;
+    const colW = (width - padL - padR) / levels.length;
 
     const barsSvg = window.LinguaFlowAPI.mapRecords(levels, (lv, i) => {
       const val = counts[lv];
-      const barW = 54;
+      const pct = Math.round((val / total) * 100);
+      const barW = 58;
       const x = padL + i * colW + (colW - barW) / 2;
-      const barH = Math.max(10, Math.round((val / maxVal) * plotH));
+      const barH = Math.max(14, Math.round((val / maxVal) * plotH));
       const y = padT + (plotH - barH);
+      const cx = x + barW / 2;
       return `
         <g>
-          <rect x="${x}" y="${y}" width="${barW}" height="${barH}" rx="8" fill="${colors[lv]}"></rect>
-          <text x="${x + barW / 2}" y="${y - 7}" text-anchor="middle" font-size="12" font-weight="800" fill="${colors[lv]}">${val} SV</text>
-          <text x="${x + barW / 2}" y="${height - 14}" text-anchor="middle" font-size="12" font-weight="700" fill="currentColor" opacity="0.82">${lv}</text>
+          <rect x="${x}" y="${padT}" width="${barW}" height="${plotH}" rx="12" fill="currentColor" fill-opacity="0.05"></rect>
+          <rect x="${x}" y="${y}" width="${barW}" height="${barH}" rx="12" fill="url(#${meta[lv].grad})">
+            <animate attributeName="y" from="${padT + plotH}" to="${y}" dur="0.6s" fill="freeze" />
+            <animate attributeName="height" from="0" to="${barH}" dur="0.6s" fill="freeze" />
+          </rect>
+          <text x="${cx}" y="${y - 8}" text-anchor="middle" font-size="12" font-weight="800" fill="${meta[lv].color}">${val} SV (${pct}%)</text>
+          <text x="${cx}" y="${height - 14}" text-anchor="middle" font-size="12.5" font-weight="800" fill="currentColor" opacity="0.88">CEFR ${lv}</text>
         </g>
       `;
     }).join('');
 
     container.innerHTML = `
-      <svg viewBox="0 0 ${width} ${height}" style="width:100%;max-width:520px;height:auto;display:block;color:var(--text-primary);">
-        <line x1="${padL}" y1="${padT + plotH}" x2="${width - padL}" y2="${padT + plotH}" stroke="currentColor" stroke-opacity="0.18" />
-        ${barsSvg}
-      </svg>
+      <div style="display:grid;grid-template-columns:minmax(0,1.4fr) minmax(220px,1fr);gap:18px;align-items:center;">
+        <svg viewBox="0 0 ${width} ${height}" style="width:100%;height:auto;display:block;color:var(--text-primary);">
+          <defs>
+            <linearGradient id="cefrAmber" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#FBBF24"/><stop offset="100%" stop-color="#D97706"/></linearGradient>
+            <linearGradient id="cefrSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#38BDF8"/><stop offset="100%" stop-color="#0284C7"/></linearGradient>
+            <linearGradient id="cefrTeal" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#2DD4BF"/><stop offset="100%" stop-color="#0D9488"/></linearGradient>
+            <linearGradient id="cefrIndigo" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#818CF8"/><stop offset="100%" stop-color="#4F46E5"/></linearGradient>
+          </defs>
+          <line x1="${padL}" y1="${padT + plotH}" x2="${width - padR}" y2="${padT + plotH}" stroke="currentColor" stroke-opacity="0.16" />
+          ${barsSvg}
+        </svg>
+        <div style="display:flex;flex-direction:column;gap:8px;">
+          ${levels.map(lv => {
+            const val = counts[lv];
+            const pct = Math.round((val / total) * 100);
+            return `
+              <div style="padding:9px 12px;border-radius:11px;background:var(--bg-surface-2);border:1px solid var(--border-subtle);display:flex;justify-content:space-between;align-items:center;">
+                <div><strong style="font-size:13px;color:${meta[lv].color};">CEFR ${lv}</strong><div style="font-size:11.5px;color:var(--text-muted);">${meta[lv].desc}</div></div>
+                <strong style="font-size:13.5px;">${val} SV <span style="color:var(--text-muted);font-weight:600;">(${pct}%)</span></strong>
+              </div>
+            `;
+          }).join('')}
+        </div>
+      </div>
     `;
   }
 

@@ -3,10 +3,38 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Chat SV &amp; Đồng nghiệp — LinguaFlow</title>
+  <title>Chat SV &amp; Đồng nghiệp Bộ môn — LinguaFlow</title>
   <link rel="stylesheet" href="../css/style.css" />
   <link rel="stylesheet" href="../css/motion.css" />
   <link rel="stylesheet" href="../css/responsive.css" />
+  <style>
+    .tc-tabs { display: inline-flex; gap: 6px; padding: 4px; border-radius: 999px; background: var(--bg-surface-2); border: 1px solid var(--border-subtle); }
+    .tc-tab {
+      padding: 7px 14px; border-radius: 999px; border: 0; background: transparent;
+      color: var(--text-secondary); font-size: 13px; font-weight: 700; cursor: pointer; transition: all .15s ease;
+    }
+    .tc-tab.active { background: var(--brand-teal); color: #fff; box-shadow: 0 3px 10px rgba(13,148,136,.25); }
+    .tc-log {
+      display: flex; flex-direction: column; gap: 10px; min-height: 310px; max-height: 430px;
+      overflow-y: auto; padding: 16px; border-radius: 16px;
+      background: var(--bg-surface-2); border: 1px solid var(--border-subtle); margin-bottom: 12px;
+    }
+    .tc-msg {
+      max-width: 82%; padding: 11px 14px; border-radius: 14px;
+      background: var(--bg-surface); border: 1px solid var(--border-subtle); font-size: 13.5px;
+    }
+    .tc-msg.me {
+      align-self: flex-end; background: linear-gradient(135deg, rgba(13,148,136,.14), rgba(79,70,229,.10));
+      border-color: rgba(13,148,136,.35);
+    }
+    .tc-msg-head { display: flex; justify-content: space-between; gap: 12px; font-size: 11.5px; margin-bottom: 4px; color: var(--text-muted); }
+    .tc-quick-row { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 10px; }
+    .tc-quick-btn {
+      padding: 5px 10px; border-radius: 999px; border: 1px solid var(--border-strong);
+      background: var(--bg-surface-2); color: var(--text-secondary); font-size: 11.5px; font-weight: 600; cursor: pointer;
+    }
+    .tc-quick-btn:hover { border-color: var(--brand-teal); color: var(--brand-teal); }
+  </style>
 </head>
 <body>
   <div class="app-shell">
@@ -17,16 +45,23 @@
         <div class="bento-body">
           <section class="card" data-reveal>
             <div class="card-header">
-              <h1 class="card-title" style="font-size:20px;">💬 Chat Sinh viên &amp; Đồng nghiệp Bộ môn Anh</h1>
-              <span class="badge badge-teal">2 nhóm chat</span>
+              <div>
+                <h1 class="card-title" style="font-size:20px;">💬 Trung tâm Trao đổi Giảng viên</h1>
+                <p class="card-sub">Tách biệt kênh hỏi đáp Sinh viên theo lớp và kênh chuyên môn Tổ Bộ môn Tiếng Anh.</p>
+              </div>
+              <div class="tc-tabs" id="tc-tabs" role="tablist">
+                <button type="button" class="tc-tab active" data-ch="students">🏫 Kênh Lớp SV</button>
+                <button type="button" class="tc-tab" data-ch="colleagues">👩‍🏫 Bộ môn Anh</button>
+              </div>
             </div>
-            <div id="tc-log" style="display:flex;flex-direction:column;gap:10px;min-height:260px;padding:14px;border-radius:14px;background:var(--bg-surface-2);margin-bottom:14px;">
-              <div class="card" style="padding:12px;"><strong>Đoàn Văn Tuấn Anh (67TTNT1):</strong> Cô ơi phần audio Bài 3 có bản tốc độ 0.75x chưa ạ?</div>
-              <div class="card" style="padding:12px;"><strong>GV. Nguyễn Minh Hùng (Bộ môn):</strong> Bộ đề Cambridge B1 mới đã cập nhật trong Ngân hàng đề rồi nhé.</div>
-            </div>
+
+            <div class="tc-log" id="tc-log"></div>
+
+            <div class="tc-quick-row" id="tc-quick-row"></div>
+
             <form id="tc-form" style="display:flex;gap:10px;">
               <input class="input" id="tc-in" placeholder="Nhập tin nhắn trả lời..." required />
-              <button class="btn btn-primary" type="submit">Gửi</button>
+              <button class="btn btn-primary" type="submit">Gửi ↵</button>
             </form>
           </section>
           <aside class="right-panel" id="app-right-panel"></aside>
@@ -34,16 +69,106 @@
       </main>
     </div>
   </div>
+
   <script src="../js/config.js"></script>
   <script src="../js/app.js"></script>
   <script>
     LinguaFlowApp.renderShell({ role: 'teacher', active: 'teacher-chat.html', pageTitle: 'Chat SV & Đồng nghiệp' });
+
+    const CHAT_KEY = 'lf_teacher_chat_v1';
+    const DEFAULT_CHATS = {
+      students: [
+        { author: 'Đoàn Văn Tuấn Anh (LOP01)', role: 'student', text: 'Thầy/Cô ơi phần audio Bài 3 có bản tốc độ 0.75x chưa ạ? Em nghe nối âm hơi nhanh.', time: '09:15' },
+        { author: 'Nguyễn Minh Thư (LOP01)', role: 'student', text: 'Em vừa nộp bài Writing Email thực tập, nhờ thầy/cô xem giúp phần từ nối ạ!', time: '09:42' }
+      ],
+      colleagues: [
+        { author: 'GV. Nguyễn Minh Hùng (Tổ trưởng)', role: 'colleague', text: 'Bộ đề Cambridge B1–B2 học kỳ mới đã cập nhật trong Ngân hàng bài học rồi nhé mọi người.', time: '08:30' },
+        { author: 'GV. Phạm Lan Anh (Bộ môn)', role: 'colleague', text: 'Lớp LOP02 tuần này cải thiện rõ phần Nghe nối âm sau khi bơm Mini-Test 3 phút!', time: '10:05' }
+      ]
+    };
+    const QUICK_REPLIES = {
+      students: [
+        'Thầy/Cô đã đăng bản Audio chậm 0.75x ở mục Luyện nghe rồi nhé!',
+        'Cả lớp nhớ hoàn thành Mini-Test 3 phút trước 22:00 tối nay nha!',
+        'Đã chấm xong bài Nói/Viết trên AI Co-Grading Studio — các em vào xem nhận xét nhé!'
+      ],
+      colleagues: [
+        'Cảm ơn tổ trưởng, mình đã đồng bộ bộ đề vào lớp LOP01–LOP05.',
+        'Mình vừa chia sẻ thêm bài nghe Daily Standup B1 lên kho công khai nhé!'
+      ]
+    };
+
+    let activeCh = 'students';
+    function esc(s) {
+      return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
+
+    function loadChats() {
+      try {
+        const raw = localStorage.getItem(CHAT_KEY);
+        if (raw) return JSON.parse(raw);
+      } catch (_) {}
+      return JSON.parse(JSON.stringify(DEFAULT_CHATS));
+    }
+
+    function saveChats(data) {
+      localStorage.setItem(CHAT_KEY, JSON.stringify(data));
+    }
+
+    function renderChat() {
+      const data = loadChats();
+      const list = data[activeCh] || [];
+      const log = document.getElementById('tc-log');
+      log.innerHTML = list.map(m => `
+        <div class="tc-msg ${m.role === 'me' ? 'me' : ''}">
+          <div class="tc-msg-head">
+            <strong style="color:${m.role === 'me' ? 'var(--brand-teal)' : 'var(--text-primary)'};">${esc(m.author)}</strong>
+            <span>${esc(m.time)}</span>
+          </div>
+          <div>${esc(m.text)}</div>
+        </div>
+      `).join('');
+      log.scrollTop = log.scrollHeight;
+
+      document.getElementById('tc-quick-row').innerHTML = (QUICK_REPLIES[activeCh] || [])
+        .map(q => `<button type="button" class="tc-quick-btn" data-qr="${esc(q)}">⚡ ${esc(q)}</button>`)
+        .join('');
+    }
+
+    function sendMessage(text) {
+      const clean = text.trim();
+      if (!clean) return;
+      const teacher = LinguaFlowApp.getActiveUser('teacher');
+      const now = new Date();
+      const time = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+      const data = loadChats();
+      data[activeCh] = data[activeCh] || [];
+      data[activeCh].push({ author: teacher.name, role: 'me', text: clean, time });
+      saveChats(data);
+      renderChat();
+    }
+
+    document.getElementById('tc-tabs').addEventListener('click', (e) => {
+      const b = e.target.closest('[data-ch]');
+      if (!b) return;
+      activeCh = b.dataset.ch;
+      document.querySelectorAll('#tc-tabs .tc-tab').forEach(x => x.classList.toggle('active', x === b));
+      renderChat();
+    });
+
+    document.getElementById('tc-quick-row').addEventListener('click', (e) => {
+      const b = e.target.closest('[data-qr]');
+      if (b) sendMessage(b.dataset.qr);
+    });
+
     document.getElementById('tc-form').addEventListener('submit', (e) => {
       e.preventDefault();
       const inp = document.getElementById('tc-in');
-      document.getElementById('tc-log').innerHTML += `<div class="card" style="padding:12px;border-left:3px solid var(--brand-teal);"><strong>GV. Trần Thị Bích:</strong> ${inp.value}</div>`;
+      sendMessage(inp.value);
       inp.value = '';
     });
+
+    renderChat();
   </script>
 </body>
 </html>

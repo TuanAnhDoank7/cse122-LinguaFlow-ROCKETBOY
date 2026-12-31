@@ -1,0 +1,355 @@
+/* =========================================================
+   LinguaFlow 3D Glass-Cylinder Carousel — css/teacher-blindspot-3d.css
+   Ultra-clean, zero-occlusion 3D Glass-Tube Pedestal & HUD
+   ========================================================= */
+
+.bs3d-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  margin-bottom: 22px;
+}
+
+/* KPI Strip */
+.bs3d-kpi-strip {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.bs3d-kpi {
+  padding: 12px 14px;
+  border-radius: var(--radius-md);
+  background: var(--bg-surface-2);
+  border: 1px solid var(--border-subtle);
+}
+
+.bs3d-kpi-label {
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--text-muted);
+}
+
+.bs3d-kpi-val {
+  font-family: var(--font-display);
+  font-size: 21px;
+  font-weight: 800;
+  margin-top: 3px;
+  color: var(--text-primary);
+}
+
+.bs3d-kpi-sub {
+  font-size: 11px;
+  color: var(--text-muted);
+  margin-top: 2px;
+}
+
+/* Main Stage + Inspector Layout */
+.bs3d-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.55fr) minmax(290px, 0.82fr);
+  gap: 16px;
+  align-items: stretch;
+}
+
+.bs3d-stage-card {
+  position: relative;
+  border-radius: 20px;
+  overflow: hidden;
+  border: 1px solid var(--border-strong);
+  background: radial-gradient(circle at 50% 35%, rgba(20, 184, 166, 0.11), rgba(79, 70, 229, 0.04) 55%, transparent 80%), var(--bg-surface-2);
+  min-height: 495px;
+  display: flex;
+  flex-direction: column;
+  box-shadow: var(--shadow-sm);
+}
+
+:root[data-theme="dark"] .bs3d-stage-card {
+  background: radial-gradient(circle at 50% 32%, rgba(20, 184, 166, 0.18), rgba(79, 70, 229, 0.10) 52%, rgba(11, 17, 32, 0.96) 82%), #0B1120;
+  border-color: rgba(45, 212, 191, 0.24);
+}
+
+/* Top HUD: Class Quick-Switch + Camera Controls */
+.bs3d-hud-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 11px 14px;
+  border-bottom: 1px solid var(--border-subtle);
+  background: var(--bg-glass);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  z-index: 4;
+}
+
+.bs3d-class-pills,
+.bs3d-cam-pills {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  flex-wrap: wrap;
+}
+
+.bs3d-pill {
+  padding: 5px 11px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--border-strong);
+  background: var(--bg-surface);
+  color: var(--text-secondary);
+  font-size: 11.5px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.bs3d-pill:hover {
+  border-color: var(--brand-teal);
+  color: var(--brand-teal);
+}
+
+.bs3d-pill.active {
+  background: var(--brand-teal);
+  border-color: var(--brand-teal);
+  color: #fff;
+  box-shadow: 0 3px 10px rgba(13, 148, 136, 0.28);
+}
+
+/* Interactive 3D Canvas Container */
+.bs3d-canvas-wrap {
+  position: relative;
+  flex: 1;
+  min-height: 370px;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+}
+
+.bs3d-canvas-wrap:active {
+  cursor: grabbing;
+}
+
+.bs3d-canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.bs3d-hint {
+  position: absolute;
+  left: 14px;
+  top: 10px;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--text-muted);
+  background: var(--bg-glass);
+  backdrop-filter: blur(8px);
+  padding: 4px 10px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--border-subtle);
+  pointer-events: none;
+}
+
+/* Quick Topic Selector Strip (Effortless 1-click rotation to front spotlight!) */
+.bs3d-topic-dock {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 9px 12px;
+  border-top: 1px solid var(--border-subtle);
+  background: var(--bg-surface);
+}
+
+.bs3d-topic-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 11px;
+  border-radius: var(--radius-pill);
+  border: 1.5px solid var(--border-subtle);
+  background: var(--bg-surface-2);
+  color: var(--text-secondary);
+  font-size: 11.5px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.bs3d-topic-btn:hover {
+  border-color: var(--brand-teal);
+  color: var(--text-primary);
+}
+
+.bs3d-topic-btn.active {
+  border-color: var(--brand-teal);
+  background: rgba(13, 148, 136, 0.12);
+  color: var(--brand-teal);
+  box-shadow: 0 2px 8px rgba(13, 148, 136, 0.18);
+}
+
+.bs3d-topic-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+/* Bottom Timeline & What-If Simulator Bar */
+.bs3d-timeline-bar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding: 11px 14px;
+  border-top: 1px solid var(--border-subtle);
+  background: var(--bg-glass);
+  backdrop-filter: blur(12px);
+}
+
+.bs3d-play-sim {
+  padding: 6px 13px;
+  border-radius: var(--radius-pill);
+  border: 0;
+  background: linear-gradient(135deg, #4F46E5 0%, #0D9488 100%);
+  color: #fff;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+  box-shadow: 0 4px 12px rgba(79, 70, 229, 0.25);
+}
+
+.bs3d-play-sim:hover {
+  filter: brightness(1.07);
+}
+
+.bs3d-slider-wrap {
+  flex: 1;
+  min-width: 190px;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.bs3d-slider-labels {
+  display: flex;
+  justify-content: space-between;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--text-muted);
+}
+
+.bs3d-range {
+  width: 100%;
+  accent-color: var(--brand-teal);
+  cursor: pointer;
+}
+
+/* Right Spotlight Inspector Panel */
+.bs3d-inspector {
+  border-radius: 20px;
+  padding: 18px;
+  background: var(--bg-surface-2);
+  border: 1px solid var(--border-subtle);
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  gap: 14px;
+}
+
+.bs3d-ins-metric {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 12px 14px;
+  border-radius: 13px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+}
+
+.bs3d-ins-pct {
+  font-family: var(--font-display);
+  font-size: 34px;
+  font-weight: 800;
+  line-height: 1;
+}
+
+/* 5-Class Mini Comparison Bars inside Inspector */
+.bs3d-cls-compare {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  padding: 12px;
+  border-radius: 13px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+}
+
+.bs3d-cls-row {
+  display: grid;
+  grid-template-columns: 48px 1fr 38px;
+  align-items: center;
+  gap: 8px;
+  font-size: 11.5px;
+  cursor: pointer;
+  padding: 3px 5px;
+  border-radius: 7px;
+  transition: background 0.14s ease;
+}
+
+.bs3d-cls-row:hover,
+.bs3d-cls-row.active {
+  background: rgba(13, 148, 136, 0.10);
+}
+
+.bs3d-cls-track {
+  height: 7px;
+  border-radius: 999px;
+  background: var(--bg-surface-2);
+  overflow: hidden;
+}
+
+.bs3d-cls-fill {
+  height: 100%;
+  border-radius: 999px;
+  transition: width 0.35s ease;
+}
+
+.bs3d-mode-switch {
+  display: inline-flex;
+  gap: 4px;
+  padding: 3px;
+  border-radius: var(--radius-pill);
+  background: var(--bg-surface-2);
+  border: 1px solid var(--border-subtle);
+}
+
+.bs3d-mode-btn {
+  padding: 5px 12px;
+  border-radius: var(--radius-pill);
+  border: 0;
+  background: transparent;
+  color: var(--text-secondary);
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.bs3d-mode-btn.active {
+  background: var(--bg-surface);
+  color: var(--brand-teal);
+  box-shadow: var(--shadow-xs);
+}
+
+@media (max-width: 960px) {
+  .bs3d-grid {
+    grid-template-columns: 1fr;
+  }
+  .bs3d-kpi-strip {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

@@ -156,13 +156,19 @@
   async function init() {
     if (initPromise) return initPromise;
     initPromise = (async () => {
-      try {
-        const res = await fetchWithTimeout(`${BASE_URL}/classes?_limit=1`, { method: 'GET' }, TIMEOUT_MS);
-        if (res.ok) {
-          useFallback = false;
-          return { mode: 'json-server', baseUrl: BASE_URL };
-        }
-      } catch (_) {}
+      const shouldProbeServer =
+        location.port === '3000' ||
+        location.search.includes('api=live') ||
+        (window.LINGUAFLOW_CONFIG && window.LINGUAFLOW_CONFIG.DEMO_MODE === false);
+      if (shouldProbeServer) {
+        try {
+          const res = await fetchWithTimeout(`${BASE_URL}/classes?_limit=1`, { method: 'GET' }, TIMEOUT_MS);
+          if (res.ok) {
+            useFallback = false;
+            return { mode: 'json-server', baseUrl: BASE_URL };
+          }
+        } catch (_) {}
+      }
       useFallback = true;
       await loadSeedFromDbJson(false);
       return { mode: 'fallback-local', baseUrl: resolveDbJsonPath() };

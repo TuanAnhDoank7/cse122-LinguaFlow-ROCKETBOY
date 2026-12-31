@@ -63,15 +63,34 @@
                 <td><span class="badge badge-indigo">${esc(u.level)}</span></td>
                 <td>🔥 ${u.streak || 0} ngày</td>
                 <td><span class="badge badge-gold">⭐ ${u.stars || 0}</span></td>
-                <td>${u.status === 'active'
-                  ? '<span class="badge badge-green">Đang học</span>'
-                  : u.status === 'at-risk'
-                    ? '<span class="badge badge-coral">Nguy cơ mất Streak</span>'
-                    : '<span class="badge badge-muted">Tạm nghỉ</span>'}</td>
+                <td>
+                  <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                    ${u.status === 'active'
+                      ? '<span class="badge badge-green">Đang học</span>'
+                      : u.status === 'at-risk'
+                        ? '<span class="badge badge-coral">Nguy cơ mất Streak</span>'
+                        : '<span class="badge badge-muted">Tạm nghỉ</span>'}
+                    <button type="button" class="btn btn-secondary btn-sm" data-stu-nudge="${esc(u.id)}" title="Gửi động viên & tặng +1 Sao">⚡ Hỗ trợ</button>
+                  </div>
+                </td>
               </tr>
             `).join('')
           : '<tr><td colspan="6" style="text-align:center;padding:24px;color:var(--text-muted);">Không có học sinh nào khớp bộ lọc.</td></tr>';
       }
+    }
+
+    if (tbodyEl) {
+      tbodyEl.addEventListener('click', async (e) => {
+        const btn = e.target.closest('[data-stu-nudge]');
+        if (!btn) return;
+        const stu = window.LinguaFlowAPI.findRecord(users, (x) => String(x.id) === String(btn.dataset.stuNudge));
+        if (!stu) return;
+        stu.stars = (stu.stars || 0) + 1;
+        if (stu.status === 'at-risk') stu.status = 'active';
+        await window.LinguaFlowAPI.patch('users', stu.id, { stars: stu.stars, status: stu.status });
+        render();
+        window.LinguaFlowApp && window.LinguaFlowApp.toast(`🛡️ Đã gửi nhắc nhở & tặng +1 Sao khích lệ cho ${stu.name}!`, 'gold');
+      });
     }
 
     classSelectEl && classSelectEl.addEventListener('change', render);

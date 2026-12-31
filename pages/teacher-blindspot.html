@@ -3,11 +3,48 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Bản đồ Điểm mù Kiến thức Lớp — LinguaFlow</title>
+  <title>Điểm mù 3D &amp; AI Insight Lớp học — LinguaFlow</title>
   <link rel="stylesheet" href="../css/style.css" />
   <link rel="stylesheet" href="../css/motion.css" />
   <link rel="stylesheet" href="../css/responsive.css" />
+  <link rel="stylesheet" href="../css/teacher-blindspot-3d.css" />
   <style>
+    .bs-top-controls {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+    .bs-tabs {
+      display: inline-flex;
+      gap: 6px;
+      padding: 4px;
+      border-radius: var(--radius-pill);
+      background: var(--bg-surface-2);
+      border: 1px solid var(--border-subtle);
+      flex-wrap: wrap;
+    }
+    .bs-tab-btn {
+      padding: 8px 16px;
+      border-radius: var(--radius-pill);
+      border: 0;
+      background: transparent;
+      color: var(--text-secondary);
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+    .bs-tab-btn:hover { color: var(--brand-teal); }
+    .bs-tab-btn.active {
+      background: var(--brand-teal);
+      color: #fff;
+      box-shadow: 0 4px 12px rgba(13, 148, 136, 0.25);
+    }
+    .bs-panel { display: none; }
+    .bs-panel.active { display: block; }
     .bs-chart-shell {
       background: var(--bg-surface-2);
       border: 1px solid var(--border-subtle);
@@ -59,11 +96,7 @@
       align-items: center;
       justify-content: flex-end;
     }
-    .bs-bar-val {
-      font-size: 13px;
-      font-weight: 800;
-      margin-bottom: 4px;
-    }
+    .bs-bar-val { font-size: 13px; font-weight: 800; margin-bottom: 4px; }
     .bs-bar-fill {
       width: 100%;
       border-radius: 10px 10px 4px 4px;
@@ -71,10 +104,7 @@
       min-height: 14px;
       position: relative;
     }
-    .bs-bar-col:hover .bs-bar-fill {
-      transform: translateY(-3px);
-      filter: brightness(1.06);
-    }
+    .bs-bar-col:hover .bs-bar-fill { transform: translateY(-3px); filter: brightness(1.06); }
     .bs-bar-sub {
       font-size: 11px;
       color: var(--text-muted);
@@ -83,11 +113,7 @@
       min-height: 30px;
       font-weight: 600;
     }
-    .bs-bar-count {
-      font-size: 10.5px;
-      color: var(--text-muted);
-      font-weight: 700;
-    }
+    .bs-bar-count { font-size: 10.5px; color: var(--text-muted); font-weight: 700; }
   </style>
 </head>
 <body>
@@ -96,43 +122,117 @@
     <div class="main-area">
       <header class="topbar" id="app-topbar"></header>
       <main class="page-content">
-        <div class="bento-body">
-          <div style="display:flex;flex-direction:column;gap:20px;">
-            <section class="card" data-reveal>
-              <div class="card-header">
-                <div>
-                  <span class="badge badge-coral" id="bs-class-badge">🔥 Bản đồ Điểm mù • Tất cả 2 lớp (87 SV)</span>
-                  <h1 class="card-title" style="font-size:21px;margin-top:8px;">Biểu đồ Cột Lỗ hổng Kiến thức &amp; Bơm Mini-Test 3 phút</h1>
-                  <p class="card-sub">Cột càng cao biểu thị tỷ lệ sinh viên đang yếu / hay sai ở mảng kiến thức đó càng lớn — sắp xếp từ yếu nhất đến tốt nhất.</p>
-                </div>
-                <a href="teacher-insight.html" class="btn btn-secondary btn-sm">Xem Insight Chatbot AI →</a>
-              </div>
-
-              <!-- Vertical Bar Chart: Taller bar = weaker skill -->
-              <div class="bs-chart-shell">
-                <div class="bs-chart-legend">
-                  <span><i class="bs-legend-dot" style="background:#f43f5e;"></i>Báo động đỏ (≥ 60% SV yếu)</span>
-                  <span><i class="bs-legend-dot" style="background:#f59e0b;"></i>Cần ưu tiên (45–59% SV yếu)</span>
-                  <span><i class="bs-legend-dot" style="background:#4f46e5;"></i>Cần ôn tập (30–44% SV yếu)</span>
-                  <span><i class="bs-legend-dot" style="background:#0d9488;"></i>Ổn định (&lt; 30% SV yếu)</span>
-                </div>
-                <div class="bs-bar-plot" id="bs-bar-plot"></div>
-              </div>
-
-              <!-- Actionable Blindspot Cards -->
-              <div class="grid-2" id="bs-cards-grid"></div>
-            </section>
+        <section class="card" data-reveal>
+          <div class="card-header">
+            <div>
+              <span class="badge badge-coral" id="bs-class-badge">🔥 Điểm mù 3D &amp; AI Insight • Tất cả 5 lớp (260 SV)</span>
+              <h1 class="card-title" style="font-size:22px;margin-top:8px;">Địa hình Điểm mù 3D &amp; Insight Chatbot AI Ẩn danh</h1>
+              <p class="card-sub">Phân tích đa chiều <strong>5 Lớp × 6 Mảng kiến thức × Tỷ lệ SV yếu</strong> trong không gian 3D tương tác, mô phỏng hiệu quả can thiệp Mini-Test và xem góp ý ẩn danh.</p>
+            </div>
+            <button class="btn btn-primary btn-sm" type="button" onclick="document.getElementById('pub-modal').classList.add('open')">+ Đăng nhanh tài liệu</button>
           </div>
-          <aside class="right-panel" id="app-right-panel"></aside>
-        </div>
+
+          <!-- Unified Tabs + 3D/2D Mode Switch -->
+          <div class="bs-top-controls">
+            <div class="bs-tabs" role="tablist" aria-label="Chuyển đổi góc nhìn AI Insight">
+              <button type="button" class="bs-tab-btn active" data-tab="blindspot" role="tab" aria-selected="true">🧊 Địa hình Điểm mù 3D</button>
+              <button type="button" class="bs-tab-btn" data-tab="insight" role="tab" aria-selected="false">🤖 Insight Chatbot AI Ẩn danh</button>
+            </div>
+
+            <div class="bs3d-mode-switch" id="bs-view-switch" role="group" aria-label="Chọn chế độ hiển thị biểu đồ">
+              <button type="button" class="bs3d-mode-btn active" data-view="3d">🧊 Không gian 3D</button>
+              <button type="button" class="bs3d-mode-btn" data-view="2d">📊 Biểu đồ 2D</button>
+            </div>
+          </div>
+
+          <!-- Tab 1: 3D Blindspot Terrain + 2D Fallback + Actionable Cards -->
+          <div class="bs-panel active" id="panel-blindspot">
+            <div id="bs-3d-host"></div>
+
+            <div class="bs-chart-shell" id="bs-2d-host" style="display:none;">
+              <div class="bs-chart-legend">
+                <span><i class="bs-legend-dot" style="background:#f43f5e;"></i>Báo động đỏ (≥ 60% SV yếu)</span>
+                <span><i class="bs-legend-dot" style="background:#f59e0b;"></i>Cần ưu tiên (45–59% SV yếu)</span>
+                <span><i class="bs-legend-dot" style="background:#4f46e5;"></i>Cần ôn tập (30–44% SV yếu)</span>
+                <span><i class="bs-legend-dot" style="background:#0d9488;"></i>Ổn định (&lt; 30% SV yếu)</span>
+              </div>
+              <div class="bs-bar-plot" id="bs-bar-plot"></div>
+            </div>
+
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;flex-wrap:wrap;gap:8px;">
+              <h2 class="card-title" style="font-size:15.5px;">⚡ Danh sách Hành động Bổ trợ Nhanh theo Lỗ hổng</h2>
+              <small style="color:var(--text-muted);">Tự động lọc theo lớp đang chọn trên thanh công cụ</small>
+            </div>
+            <div class="grid-3" id="bs-cards-grid"></div>
+          </div>
+
+          <!-- Tab 2: Anonymous AI Chatbot Insights -->
+          <div class="bs-panel" id="panel-insight">
+            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:14px;">
+              <span class="badge badge-indigo">🛡️ Ẩn danh 100% — Đã qua bộ lọc kiểm duyệt Admin</span>
+              <small style="color:var(--text-muted);">Chỉ hiển thị các khó khăn thực tế sinh viên chia sẻ với AI Chatbot</small>
+            </div>
+            <div id="ins-list" style="display:flex;flex-direction:column;gap:14px;"></div>
+          </div>
+        </section>
       </main>
+    </div>
+  </div>
+
+  <!-- Quick Publish Supplementary Material Modal -->
+  <div class="modal-backdrop" id="pub-modal">
+    <div class="modal-card">
+      <h2 style="margin-bottom:10px;">📤 Đăng nhanh Tài liệu Bổ trợ</h2>
+      <form id="pub-form">
+        <div class="form-group">
+          <label class="form-label" for="pub-title">Tiêu đề tài liệu</label>
+          <input class="input" id="pub-title" required placeholder="Audio chậm 0.75x — Quy tắc nối âm Bài 3" />
+        </div>
+        <div style="display:flex;gap:10px;justify-content:flex-end;">
+          <button type="button" class="btn btn-secondary" onclick="document.getElementById('pub-modal').classList.remove('open')">Hủy</button>
+          <button type="submit" class="btn btn-primary">Đăng cho cả lớp</button>
+        </div>
+      </form>
     </div>
   </div>
 
   <script src="../js/config.js"></script>
   <script src="../js/app.js"></script>
+  <script src="../js/db-fallback.js"></script>
+  <script src="../js/api.js"></script>
+  <script src="../js/main.js"></script>
+  <script src="../js/modules/teacher.js"></script>
+  <script src="../js/modules/teacher-blindspot-3d.js"></script>
   <script>
-    LinguaFlowApp.renderShell({ role: 'teacher', active: 'teacher-blindspot.html', pageTitle: 'Bản đồ Điểm mù Lớp' });
+    LinguaFlowApp.renderShell({ role: 'teacher', active: 'teacher-blindspot.html', pageTitle: 'Điểm mù 3D & AI Insight' });
+
+    function setActiveTab(tabName) {
+      document.querySelectorAll('.bs-tab-btn').forEach(btn => {
+        const on = btn.dataset.tab === tabName;
+        btn.classList.toggle('active', on);
+        btn.setAttribute('aria-selected', on ? 'true' : 'false');
+      });
+      document.getElementById('panel-blindspot').classList.toggle('active', tabName === 'blindspot');
+      document.getElementById('panel-insight').classList.toggle('active', tabName === 'insight');
+      document.getElementById('bs-view-switch').style.display = tabName === 'blindspot' ? 'inline-flex' : 'none';
+    }
+
+    document.querySelectorAll('.bs-tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => setActiveTab(btn.dataset.tab));
+    });
+
+    document.getElementById('bs-view-switch').addEventListener('click', (e) => {
+      const b = e.target.closest('[data-view]');
+      if (!b) return;
+      const is3d = b.dataset.view === '3d';
+      document.querySelectorAll('#bs-view-switch [data-view]').forEach(x => x.classList.toggle('active', x === b));
+      document.getElementById('bs-3d-host').style.display = is3d ? 'block' : 'none';
+      document.getElementById('bs-2d-host').style.display = is3d ? 'none' : 'block';
+    });
+
+    if (location.hash === '#insight') {
+      setActiveTab('insight');
+    }
 
     function getBarStyle(pct) {
       if (pct >= 60) return { color: '#f43f5e', bg: 'linear-gradient(180deg, #fb7185 0%, #e11d48 100%)', badge: 'badge-coral', cardBg: 'var(--alert-coral-bg)', cardBorder: 'rgba(244,63,94,.28)', btnCls: 'btn-primary' };
@@ -142,10 +242,9 @@
     }
 
     function renderBlindSpots(data) {
-      document.getElementById('bs-class-badge').textContent = `🔥 Bản đồ Điểm mù • ${data.label}`;
+      document.getElementById('bs-class-badge').textContent = `🔥 Điểm mù 3D & AI Insight • ${data.label}`;
       const sorted = [...data.blindSpots].sort((a, b) => b.weakPct - a.weakPct);
 
-      // Render vertical columns (taller = weaker)
       const plot = document.getElementById('bs-bar-plot');
       plot.innerHTML = sorted.map(b => {
         const st = getBarStyle(b.weakPct);
@@ -162,7 +261,6 @@
         `;
       }).join('');
 
-      // Render detailed action cards
       const grid = document.getElementById('bs-cards-grid');
       grid.innerHTML = sorted.map(b => {
         const st = getBarStyle(b.weakPct);
@@ -172,7 +270,7 @@
               <span class="badge ${st.badge}">${b.weakPct}% SV hay sai</span>
               <span class="badge badge-muted">${b.category}</span>
             </div>
-            <h3 class="card-title" style="margin:10px 0 6px;font-size:16px;">${b.topic}</h3>
+            <h3 class="card-title" style="margin:10px 0 6px;font-size:15.5px;">${b.topic}</h3>
             <p class="card-sub" style="margin-bottom:14px;color:var(--text-secondary);">${b.detail}</p>
             <button type="button" class="btn ${st.btnCls} btn-sm" data-toast-msg="${b.toastMsg.replace(/"/g, '&quot;')}">${b.cta}</button>
           </article>
@@ -198,6 +296,20 @@
     const initialData = LinguaFlowApp.TEACHER_CLASSES[LinguaFlowApp.getSelectedTeacherClass()];
     renderBlindSpots(initialData);
     window.addEventListener('lf:teacher-class-change', (e) => renderBlindSpots(e.detail.data));
+
+    // Mount the 3D Blindspot Terrain Engine
+    LinguaFlowBlindspot3D.mountBlindspot3D(document.getElementById('bs-3d-host'));
+
+    LinguaFlowMain.boot({ role: 'teacher' }).then(() => {
+      LinguaFlowTeacher.mountApprovedInsights(document.getElementById('ins-list'));
+    });
+
+    document.getElementById('pub-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      document.getElementById('pub-modal').classList.remove('open');
+      e.target.reset();
+      LinguaFlowApp.toast('✅ Đã đăng tài liệu bổ trợ tới lớp!', 'gold');
+    });
   </script>
 </body>
 </html>

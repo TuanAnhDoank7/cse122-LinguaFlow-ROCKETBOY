@@ -100,6 +100,18 @@
                 </div>
               </div>
             </section>
+
+            <!-- Anti-Cheat Alerts Linked from Admin & Student Exam Monitor -->
+            <section class="card" data-reveal data-reveal-delay="2">
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px;">
+                <div>
+                  <h2 class="card-title" style="font-size:15.5px;">🚨 Cảnh báo Hành vi Lạ từ Học viên (Liên kết Anti-Cheat)</h2>
+                  <p class="card-sub" id="td-ac-sub" style="font-size:12.5px;">Tự động nhận thông báo từ hệ thống khi SV trong lớp có dấu hiệu thoát tab, chọn đúng quá nhanh, gõ bất thường hoặc Copy/Paste.</p>
+                </div>
+                <span class="badge badge-coral" id="td-ac-count">0 cảnh báo</span>
+              </div>
+              <div id="td-ac-list" style="display:flex;flex-direction:column;gap:10px;"></div>
+            </section>
           </div>
           <aside class="right-panel" id="app-right-panel"></aside>
         </div>
@@ -109,6 +121,7 @@
 
   <script src="../js/config.js"></script>
   <script src="../js/app.js"></script>
+  <script src="../js/anticheat.js"></script>
   <script>
     LinguaFlowApp.renderShell({ role: 'teacher', active: 'teacher-dashboard.html', pageTitle: 'Dashboard Giảng viên' });
 
@@ -177,7 +190,59 @@
       document.getElementById('td-avg-study-sub').textContent = data.dailyStudySub;
       document.getElementById('td-avg-hours').textContent = data.avgHours;
       document.getElementById('td-avg-hours-sub').textContent = data.avgHoursSub;
+      renderTeacherAntiCheat(data);
     }
+
+    function renderTeacherAntiCheat(data) {
+      if (!window.LinguaFlowAntiCheat) return;
+      const allLogs = LinguaFlowAntiCheat.getLogs();
+      const clsLogs = allLogs.filter(l => {
+        if (l.status === 'resolved') return false;
+        if (data.code === 'ALL') return true;
+        return l.classCode === data.code;
+      });
+      const countEl = document.getElementById('td-ac-count');
+      const listEl = document.getElementById('td-ac-list');
+      if (countEl) countEl.textContent = `${clsLogs.length} cảnh báo cần chú ý`;
+      if (!listEl) return;
+
+      if (!clsLogs.length) {
+        listEl.innerHTML = '<div style="padding:14px;border-radius:12px;background:var(--bg-surface-2);color:var(--text-muted);font-size:13px;">✅ Hiện không có hành vi bất thường nào chưa xử lý trong lớp đang xem.</div>';
+        return;
+      }
+
+      listEl.innerHTML = clsLogs.slice(0, 6).map(l => {
+        const tm = LinguaFlowAntiCheat.TYPE_META[l.type] || { icon: '⚠️', label: l.type };
+        const sm = LinguaFlowAntiCheat.SEVERITY_META[l.severity] || LinguaFlowAntiCheat.SEVERITY_META.medium;
+        const wrapCls = l.severity === 'high' ? 'alert-soft-coral' : 'alert-soft-gold';
+        return `
+          <div class="${wrapCls}" style="align-items:flex-start;">
+            <div style="flex:1;">
+              <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-bottom:4px;">
+                <span class="badge ${sm.badge}">${sm.label}</span>
+                <span class="badge badge-indigo">${l.classCode}</span>
+                <strong style="font-size:13.5px;">${l.studentName}</strong>
+              </div>
+              <div style="font-size:13px;font-weight:700;color:var(--text-primary);">${tm.icon} ${tm.label} — ${l.examTitle}</div>
+              <div style="font-size:12.5px;color:var(--text-secondary);margin-top:2px;">${l.detail}</div>
+            </div>
+            <button type="button" class="btn btn-secondary btn-sm" data-ac-ack="${l.id}">✓ Đã nắm thông tin</button>
+          </div>
+        `;
+      }).join('');
+    }
+
+    document.getElementById('td-ac-list').addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-ac-ack]');
+      if (!btn || !window.LinguaFlowAntiCheat) return;
+      LinguaFlowAntiCheat.updateLogStatus(btn.dataset.acAck, 'resolved');
+      renderTeacherAntiCheat(activeData);
+      LinguaFlowApp.toast('✅ Đã xác nhận xử lý cảnh báo học viên!');
+    });
+
+    window.addEventListener('storage', (e) => {
+      if (e.key === 'lf_anticheat_logs_v1') renderTeacherAntiCheat(activeData);
+    });
 
     document.getElementById('btn-copy').addEventListener('click', () => {
       const code = activeData.copyCode || 'LF-67TTNT1';

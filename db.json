@@ -12286,5 +12286,97 @@
         }
       ]
     }
+  ],
+  "antiCheatLogs": [
+    {
+      "id": "ac-001",
+      "studentId": "sv-004",
+      "studentName": "Phạm Hữu Cường",
+      "studentEmail": "cuong.pham004@sv.linguaflow.edu.vn",
+      "classCode": "LOP01",
+      "teacherId": "gv-01",
+      "teacherName": "GV. Lê Đình Đức",
+      "type": "fast_accuracy",
+      "severity": "high",
+      "examTitle": "Quiz Đọc 1: Biển báo & Từ vựng Cốt lõi (A1-A2)",
+      "detail": "Chọn đúng 9/10 câu (90%) chỉ trong 14 giây (trung bình 1.4 giây/câu).",
+      "status": "notified_teacher",
+      "createdAt": "2026-12-31T13:45:00.000Z"
+    },
+    {
+      "id": "ac-002",
+      "studentId": "sv-002",
+      "studentName": "Lý Hoàng Quang",
+      "studentEmail": "quang.ly002@sv.linguaflow.edu.vn",
+      "classCode": "LOP01",
+      "teacherId": "gv-01",
+      "teacherName": "GV. Lê Đình Đức",
+      "type": "copy_paste",
+      "severity": "medium",
+      "examTitle": "Đề 1 Writing: Viết Email Mời Bạn Ôn Tiếng Anh",
+      "detail": "Phát hiện hành động dán (Paste) 112 từ trực tiếp vào khung soạn thảo Writing.",
+      "status": "notified_teacher",
+      "createdAt": "2026-12-31T14:02:00.000Z"
+    },
+    {
+      "id": "ac-003",
+      "studentId": "sv-005",
+      "studentName": "Lê Minh Khánh",
+      "studentEmail": "khanh.le005@sv.linguaflow.edu.vn",
+      "classCode": "LOP01",
+      "teacherId": "gv-01",
+      "teacherName": "GV. Lê Đình Đức",
+      "type": "tab_switch",
+      "severity": "low",
+      "examTitle": "Đề 1 Listening: Đăng ký Thẻ Thư viện",
+      "detail": "Rời khỏi tab làm bài 1 lần trong khi đồng hồ bài thi đang chạy.",
+      "status": "new",
+      "createdAt": "2026-12-31T14:15:00.000Z"
+    },
+    {
+      "id": "ac-004",
+      "studentId": "sv-055",
+      "studentName": "Trần Ngọc Minh",
+      "studentEmail": "minh.tran055@sv.linguaflow.edu.vn",
+      "classCode": "LOP02",
+      "teacherId": "gv-02",
+      "teacherName": "GV. Nguyễn Hoàng Minh",
+      "type": "fast_typing",
+      "severity": "medium",
+      "examTitle": "Đề 3 Writing: Email Xin Phép Nghỉ Học (B1)",
+      "detail": "Tốc độ nhập văn bản đạt 148 WPM liên tục không có khoảng dừng tự nhiên.",
+      "status": "notified_teacher",
+      "createdAt": "2026-12-31T12:20:00.000Z"
+    },
+    {
+      "id": "ac-005",
+      "studentId": "sv-110",
+      "studentName": "Nguyễn Gia Bảo",
+      "studentEmail": "bao.nguyen110@sv.linguaflow.edu.vn",
+      "classCode": "LOP03",
+      "teacherId": "gv-03",
+      "teacherName": "GV. Lê Phương Thảo",
+      "type": "tab_switch",
+      "severity": "high",
+      "examTitle": "Quiz Viết 3: Lỗi Dịch Từ Tiếng Việt (B1)",
+      "detail": "Thoát trang / chuyển cửa sổ 4 lần liên tiếp trong vòng 2 phút làm bài.",
+      "status": "notified_teacher",
+      "createdAt": "2026-12-31T11:10:00.000Z"
+    },
+    {
+      "id": "ac-006",
+      "studentId": "sv-160",
+      "studentName": "Vũ Thùy Trang",
+      "studentEmail": "trang.vu160@sv.linguaflow.edu.vn",
+      "classCode": "LOP04",
+      "teacherId": "gv-04",
+      "teacherName": "GV. Phạm Đức Thành",
+      "type": "copy_paste",
+      "severity": "high",
+      "examTitle": "Đề 5 Writing: Cover Letter Frontend Intern (B2)",
+      "detail": "Phát hiện 2 lần Copy/Paste đoạn dài (>160 từ) kết hợp chuyển tab.",
+      "status": "resolved",
+      "createdAt": "2026-12-30T19:40:00.000Z"
+    }
   ]
 }

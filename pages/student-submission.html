@@ -3,10 +3,37 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Nộp Bài Nói / Viết — LinguaFlow</title>
+  <title>Nộp Bài Nói / Viết &amp; Phản hồi Giảng viên — LinguaFlow</title>
   <link rel="stylesheet" href="../css/style.css" />
   <link rel="stylesheet" href="../css/motion.css" />
   <link rel="stylesheet" href="../css/responsive.css" />
+  <link rel="stylesheet" href="../css/student-visuals.css" />
+  <style>
+    .sub-item-card {
+      padding: 16px 18px;
+      border-radius: 15px;
+      background: var(--bg-surface-2);
+      border: 1px solid var(--border-subtle);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .sub-rubric-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 8px;
+    }
+    .sub-rubric-pill {
+      padding: 8px 10px;
+      border-radius: 10px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      font-size: 12px;
+    }
+    @media (max-width: 720px) {
+      .sub-rubric-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+  </style>
 </head>
 <body>
   <div class="app-shell">
@@ -15,50 +42,411 @@
       <header class="topbar" id="app-topbar"></header>
       <main class="page-content">
         <div class="bento-body">
-          <section class="card" data-reveal>
-            <h1 class="card-title" style="font-size:22px;margin-bottom:6px;">🎤 Nộp Bài Nói / Viết cho Giảng viên</h1>
-            <p class="card-sub" style="margin-bottom:18px;">Bài nộp sẽ được AI sơ chấm IPA/ngữ pháp và đẩy thẳng sang màn hình Chấm bài của Giảng viên lớp 67TTNT1.</p>
-            <form id="sub-form">
-              <div class="grid-2">
-                <div class="form-group">
-                  <label class="form-label">Loại bài nộp</label>
-                  <select class="select" id="sb-type"><option value="Speaking">Speaking (Thu âm)</option><option value="Writing">Writing (Bài luận)</option></select>
+          <div style="display:flex;flex-direction:column;gap:20px;">
+            <!-- Submission Studio Card -->
+            <section class="card" data-reveal>
+              <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;margin-bottom:14px;">
+                <div>
+                  <h1 class="card-title" style="font-size:21px;">🎤 Nộp Bài Nói / Viết &amp; Theo dõi Chấm điểm</h1>
+                  <p class="card-sub" id="sb-target-note">Bài nộp sẽ được AI sơ chấm theo 4 tiêu chí CEFR và đồng bộ trực tiếp sang màn hình Chấm bài của Giảng viên.</p>
                 </div>
+                <span class="badge badge-teal" id="sb-class-badge">🏫 Lớp LOP01</span>
+              </div>
+
+              <form id="sub-form">
+                <div class="grid-2">
+                  <div class="form-group">
+                    <label class="form-label" for="sb-type">Kỹ năng bài nộp</label>
+                    <select class="select" id="sb-type">
+                      <option value="Writing">✍️ Writing (Bài luận / Email học thuật)</option>
+                      <option value="Speaking">🎙️ Speaking (Thu âm giọng nói / Thuyết trình)</option>
+                    </select>
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label" for="sb-preset">Chọn đề bài Giảng viên giao (hoặc tự đặt)</label>
+                    <select class="select" id="sb-preset">
+                      <option value="Viết Email xin thực tập Frontend Developer (150–180 từ)|Write a formal email (150–180 words) applying for a Frontend Intern position, highlighting your relevant skills and project experience.|Writing">📌 [Writing] Email xin thực tập Frontend (150–180 từ)</option>
+                      <option value="Bài luận ngắn: Lợi ích học ngoại ngữ qua Web tương tác (140 từ)|Discuss two major advantages of interactive web applications for self-studying English.|Writing">📌 [Writing] Lợi ích học ngoại ngữ qua Web (140 từ)</option>
+                      <option value="Thu âm 90s giới thiệu kiến trúc dự án Web bằng tiếng Anh|Present your web project architecture, key features, and one technical challenge you solved in 60–90 seconds.|Speaking">📌 [Speaking] Giới thiệu dự án Web bằng tiếng Anh (90s)</option>
+                      <option value="Thuyết trình ngắn: Cách duy trì thói quen tự học mỗi ngày|Share your personal routine for staying consistent when learning English.|Speaking">📌 [Speaking] Cách duy trì thói quen tự học (60s)</option>
+                      <option value="CUSTOM||">✏️ Tự nhập tiêu đề bài nộp khác...</option>
+                    </select>
+                  </div>
+                </div>
+
                 <div class="form-group">
-                  <label class="form-label">Tiêu đề bài tập</label>
-                  <input class="input" id="sb-title" required placeholder="vd: Giới thiệu bản thân & mục tiêu nghề nghiệp" />
+                  <label class="form-label" for="sb-title">Tiêu đề bài tập</label>
+                  <input class="input" id="sb-title" required placeholder="Nhập tiêu đề bài nộp..." />
+                </div>
+
+                <div id="sb-prompt-box" style="padding:11px 14px;border-radius:11px;background:rgba(13,148,136,0.08);border:1px solid rgba(13,148,136,0.25);font-size:13px;color:var(--text-secondary);margin-bottom:14px;"></div>
+
+                <!-- Speaking Recorder Strip (shown when Speaking is selected) -->
+                <div id="sb-speaking-bar" style="display:none;align-items:center;gap:10px;flex-wrap:wrap;padding:12px 14px;border-radius:12px;background:var(--bg-surface-2);border:1px solid var(--border-subtle);margin-bottom:12px;">
+                  <button type="button" class="btn btn-secondary btn-sm" id="btn-sb-mic">🎙️ Bắt đầu thu âm (Speech-to-Text)</button>
+                  <button type="button" class="btn btn-secondary btn-sm" id="btn-sb-play">🔊 Nghe lại bản nói</button>
+                  <span id="sb-wave-slot"></span>
+                  <span style="font-size:12.5px;color:var(--text-muted);margin-left:auto;">Có thể thu âm trực tiếp hoặc chỉnh sửa lại transcript bên dưới</span>
+                </div>
+
+                <div class="form-group">
+                  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+                    <label class="form-label" for="sb-body" id="sb-body-label" style="margin:0;">Nội dung bài viết tiếng Anh</label>
+                    <span class="badge badge-muted" id="sb-wc-badge">0 từ</span>
+                  </div>
+                  <textarea class="textarea" id="sb-body" rows="6" required placeholder="Viết bài luận tiếng Anh hoặc thu âm transcript bài nói tại đây (tối thiểu 20 từ)..."></textarea>
+                </div>
+
+                <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
+                  <button class="btn btn-primary btn-lg" type="submit" id="btn-sb-submit">📤 Nộp bài &amp; Chạy AI Sơ chấm</button>
+                  <button class="btn btn-secondary btn-sm" type="button" id="btn-sb-sample">📋 Điền bài mẫu để test nhanh</button>
+                </div>
+              </form>
+            </section>
+
+            <!-- Submission History & Live Teacher Grading Feedback -->
+            <section class="card" data-reveal data-reveal-delay="1">
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px;">
+                <div>
+                  <h2 class="card-title" style="font-size:18px;">📂 Lịch sử Bài đã nộp &amp; Kết quả Giảng viên Chấm</h2>
+                  <p class="card-sub">Đồng bộ hai chiều với trang <strong>Chấm bài &amp; Nhận xét</strong> của Giảng viên — khi GV lưu điểm, kết quả và 4 tiêu chí sẽ cập nhật ngay tại đây.</p>
+                </div>
+                <div class="hub-tabs" id="sb-filter-tabs">
+                  <button type="button" class="hub-tab active" data-f="ALL">Tất cả (<span id="cnt-all">0</span>)</button>
+                  <button type="button" class="hub-tab" data-f="pending">⏳ Chờ chấm</button>
+                  <button type="button" class="hub-tab" data-f="done">✅ Đã có điểm</button>
                 </div>
               </div>
-              <div class="form-group">
-                <label class="form-label">Nội dung bài viết / Transcript bài nói</label>
-                <textarea class="textarea" id="sb-body" rows="5" required placeholder="Nhập bài viết tiếng Anh của bạn..."></textarea>
-              </div>
-              <button class="btn btn-primary btn-lg" type="submit">Nộp bài cho Giảng viên</button>
-            </form>
-          </section>
+              <div id="sb-history-list" style="display:flex;flex-direction:column;gap:12px;"></div>
+            </section>
+          </div>
+
           <aside class="right-panel" id="app-right-panel"></aside>
         </div>
       </main>
     </div>
   </div>
+
   <script src="../js/config.js"></script>
   <script src="../js/app.js"></script>
+  <script src="../js/db-fallback.js"></script>
+  <script src="../js/api.js"></script>
+  <script src="../js/main.js"></script>
+  <script src="../js/student-visuals.js"></script>
   <script>
-    const { user } = LinguaFlowApp.renderShell({ role: 'student', active: 'student-submission.html', pageTitle: 'Nộp Bài Nói/Viết' });
-    document.getElementById('sub-form').addEventListener('submit', (e) => {
-      e.preventDefault();
-      const store = LinguaFlowApp.getStore();
-      store.submissions.unshift({
-        id: 'sub-' + Date.now(), student: user.name, classCode: user.classCode || 'Tự do',
-        type: document.getElementById('sb-type').value,
-        title: document.getElementById('sb-title').value.trim(),
-        submittedAt: 'Vừa xong', status: 'pending',
-        aiHint: 'AI sơ chấm: Bố cục rõ ràng, từ vựng đạt chuẩn B1.'
+    (function () {
+      const { user } = LinguaFlowApp.renderShell({
+        role: 'student',
+        active: 'student-submission.html',
+        pageTitle: 'Nộp Bài Nói/Viết'
       });
-      LinguaFlowApp.saveStore(store);
-      e.target.reset();
-      LinguaFlowApp.toast('✅ Đã nộp bài thành công! Giảng viên đã nhận được trên hệ thống.', 'gold');
-    });
+
+      const TEACHER_BY_CLASS = {
+        LOP01: 'GV. Lê Đình Đức',
+        LOP02: 'GV. Nguyễn Hoàng Minh',
+        LOP03: 'GV. Lê Phương Thảo',
+        LOP04: 'GV. Phạm Đức Thành',
+        LOP05: 'GV. Đặng Ngọc Hân'
+      };
+
+      const clsCode = user.classCode || null;
+      const teacherName = clsCode ? (TEACHER_BY_CLASS[clsCode] || 'Giảng viên phụ trách') : null;
+      document.getElementById('sb-class-badge').textContent = clsCode
+        ? `🏫 Lớp ${clsCode} • ${teacherName}`
+        : '🌐 Người học Tự do • AI Chấm tự động';
+      document.getElementById('sb-target-note').textContent = clsCode
+        ? `Bài nộp được AI sơ chấm 4 tiêu chí CEFR và đẩy trực tiếp vào hàng đợi chấm bài của ${teacherName} (Lớp ${clsCode}).`
+        : 'Chế độ Người học Tự do: Bài nộp được AI chấm tự động ngay lập tức theo khung 4 tiêu chí CEFR.';
+
+      const waveSlot = document.getElementById('sb-wave-slot');
+      if (waveSlot && window.LinguaFlowVisuals) {
+        waveSlot.innerHTML = LinguaFlowVisuals.createWaveformHtml('sb-wave', 'Sóng âm thu âm');
+      }
+
+      const typeSel = document.getElementById('sb-type');
+      const presetSel = document.getElementById('sb-preset');
+      const titleIn = document.getElementById('sb-title');
+      const promptBox = document.getElementById('sb-prompt-box');
+      const bodyIn = document.getElementById('sb-body');
+      const wcBadge = document.getElementById('sb-wc-badge');
+      const spBar = document.getElementById('sb-speaking-bar');
+      const bodyLbl = document.getElementById('sb-body-label');
+
+      let activeFilter = 'ALL';
+      let activeRec = null;
+      let recording = false;
+
+      function esc(s) {
+        return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+      }
+
+      function countWords(t) {
+        const c = String(t || '').trim();
+        return c ? c.split(/\s+/).filter(Boolean).length : 0;
+      }
+
+      function applyPreset() {
+        const val = presetSel.value;
+        if (val.startsWith('CUSTOM')) {
+          titleIn.value = '';
+          promptBox.textContent = '💡 Đề tự chọn: Hãy trình bày rõ ý chính, sử dụng từ nối mạch lạc và kiểm tra ngữ pháp trước khi nộp.';
+          titleIn.focus();
+          return;
+        }
+        const [t, p, sk] = val.split('|');
+        if (sk) typeSel.value = sk;
+        titleIn.value = t || '';
+        promptBox.innerHTML = `<strong>📌 Yêu cầu đề bài:</strong> ${esc(p)}`;
+        syncTypeUI();
+      }
+
+      function syncTypeUI() {
+        const isSp = typeSel.value === 'Speaking';
+        spBar.style.display = isSp ? 'flex' : 'none';
+        bodyLbl.textContent = isSp
+          ? 'Transcript bài nói tiếng Anh (tự động điền khi thu âm hoặc gõ trực tiếp)'
+          : 'Nội dung bài viết tiếng Anh';
+      }
+
+      typeSel.addEventListener('change', syncTypeUI);
+      presetSel.addEventListener('change', applyPreset);
+      bodyIn.addEventListener('input', () => {
+        const w = countWords(bodyIn.value);
+        wcBadge.textContent = w + ' từ';
+        wcBadge.className = 'badge ' + (w >= 40 ? 'badge-teal' : 'badge-muted');
+      });
+
+      // Speech-to-Text + Audio playback
+      const micBtn = document.getElementById('btn-sb-mic');
+      micBtn.addEventListener('click', () => {
+        const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+        if (!SpeechRec) {
+          LinguaFlowApp.toast('Trình duyệt này chưa hỗ trợ Speech-to-Text trực tiếp. Bạn có thể nhập nội dung vào ô bên dưới!', 'warning');
+          bodyIn.focus();
+          return;
+        }
+        if (recording && activeRec) {
+          activeRec.stop();
+          return;
+        }
+        const rec = new SpeechRec();
+        rec.lang = 'en-US';
+        rec.continuous = true;
+        activeRec = rec;
+        recording = true;
+        micBtn.textContent = '⏹ Đang thu âm... (Bấm để dừng)';
+        LinguaFlowVisuals && LinguaFlowVisuals.setWaveformActive('sb-wave', true);
+        rec.onresult = (ev) => {
+          let chunk = '';
+          for (let i = ev.resultIndex; i < ev.results.length; i++) {
+            chunk += ev.results[i][0].transcript + ' ';
+          }
+          bodyIn.value = (bodyIn.value + ' ' + chunk).trim();
+          wcBadge.textContent = countWords(bodyIn.value) + ' từ';
+        };
+        rec.onend = () => {
+          recording = false;
+          micBtn.textContent = '🎙️ Bắt đầu thu âm (Speech-to-Text)';
+          LinguaFlowVisuals && LinguaFlowVisuals.setWaveformActive('sb-wave', false);
+        };
+        rec.onerror = rec.onend;
+        rec.start();
+      });
+
+      document.getElementById('btn-sb-play').addEventListener('click', () => {
+        const txt = bodyIn.value.trim();
+        if (!txt) return LinguaFlowApp.toast('Chưa có nội dung để đọc thử!', 'warning');
+        if ('speechSynthesis' in window) {
+          window.speechSynthesis.cancel();
+          LinguaFlowVisuals && LinguaFlowVisuals.setWaveformActive('sb-wave', true);
+          const u = new SpeechSynthesisUtterance(txt);
+          u.lang = 'en-US'; u.rate = 0.95;
+          u.onend = () => LinguaFlowVisuals && LinguaFlowVisuals.setWaveformActive('sb-wave', false);
+          u.onerror = u.onend;
+          window.speechSynthesis.speak(u);
+        }
+      });
+
+      document.getElementById('btn-sb-sample').addEventListener('click', () => {
+        if (typeSel.value === 'Speaking') {
+          bodyIn.value = 'Hello everyone! Today I would like to walk through our LinguaFlow web project architecture. I was responsible for building the interactive student learning modules, including the four-skill exam runner and real-time SVG progress analytics. Working on this project significantly improved both my JavaScript skills and my confidence in English communication.';
+        } else {
+          bodyIn.value = 'Dear Hiring Manager,\n\nI am writing to apply for the Frontend Developer Intern position at your company. As an Information Technology student, I recently co-developed LinguaFlow, an interactive English learning web application built with clean HTML5, CSS3, and vanilla JavaScript.\n\nFurthermore, I implemented responsive two-column quiz layouts, SVG skill radar charts, and an offline-capable REST API fallback layer. I would be honored to bring my enthusiasm and problem-solving mindset to your engineering team.\n\nYours faithfully,\n' + (user.name || 'Student');
+        }
+        bodyIn.dispatchEvent(new Event('input'));
+      });
+
+      function buildAiPrecheck(text, type) {
+        const words = countWords(text);
+        const connectors = (text.match(/\b(however|furthermore|moreover|therefore|consequently|although|firstly|finally)\b/gi) || []).length;
+        const hasLowerI = /\bi\b/.test(text);
+        const c1 = Number(Math.min(9.0, 6.5 + Math.min(2.2, words / 65)).toFixed(1));
+        const c2 = Number(Math.min(9.0, 6.8 + Math.min(2.0, connectors * 0.6)).toFixed(1));
+        const c3 = Number(Math.min(9.0, 7.0 + Math.min(1.8, words / 80)).toFixed(1));
+        const c4 = Number(Math.max(6.0, 8.2 - (hasLowerI ? 0.7 : 0)).toFixed(1));
+        const avg = Number(((c1 + c2 + c3 + c4) / 4).toFixed(1));
+
+        const hint = type === 'Speaking'
+          ? `AI sơ chấm IPA (~${avg}/10): Độ dài ${words} từ, mạch nói rõ; lưu ý giữ âm cuối /s/, /ed/ và trọng âm từ dài.`
+          : `AI sơ chấm Writing (~${avg}/10): ${words} từ, ${connectors} từ nối học thuật${hasLowerI ? ' (chú ý viết hoa đại từ "I")' : ', bố cục sáng rõ'}.`;
+
+        const wordTokens = text.split(/\s+/).slice(0, 28).map(w => ({
+          w,
+          ipa: '/' + w.toLowerCase().replace(/[^a-z]/g, '').slice(0, 8) + '/',
+          score: w.length > 9 ? 76 : 92
+        }));
+
+        return { rubric: { c1, c2, c3, c4 }, avg, hint, wordTokens, words };
+      }
+
+      document.getElementById('sub-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const text = bodyIn.value.trim();
+        const wc = countWords(text);
+        if (wc < 15) {
+          LinguaFlowApp.toast(`Nội dung còn quá ngắn (${wc} từ). Hãy viết/nói ít nhất 15 từ trước khi nộp!`, 'warning');
+          return;
+        }
+        const type = typeSel.value;
+        const title = titleIn.value.trim();
+        const promptText = promptBox.textContent.replace('📌 Yêu cầu đề bài: ', '');
+        const pre = buildAiPrecheck(text, type);
+        const nowStr = new Date().toLocaleString('vi-VN', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+        const isFree = !clsCode;
+
+        const record = {
+          id: 'sub-' + Date.now(),
+          userId: user.id || 'sv-001',
+          student: user.name || 'Học viên',
+          classCode: clsCode || null,
+          level: user.level || 'B1',
+          type,
+          title,
+          prompt: promptText,
+          submittedAt: nowStr,
+          durationSec: Math.max(25, Math.round(wc * 0.5)),
+          wpm: 128,
+          clarityPct: Math.round(pre.avg * 10),
+          status: isFree ? 'ai-graded' : 'pending',
+          score: isFree ? pre.avg : null,
+          aiHint: pre.hint,
+          aiRubric: pre.rubric,
+          aiDraftFeedback: `${user.name} hoàn thành bài ${type} (${wc} từ) bám sát chủ đề. ${pre.hint}`,
+          rubric: { ...pre.rubric },
+          feedback: isFree ? `Chế độ Tự do — AI đánh giá chi tiết: ${pre.hint}` : '',
+          praiseBonus: false,
+          teacherPins: [],
+          essayText: text,
+          highlights: [],
+          words: pre.wordTokens
+        };
+
+        const store = LinguaFlowApp.getStore();
+        store.submissions = Array.isArray(store.submissions) ? store.submissions : [];
+        store.submissions.unshift(record);
+        LinguaFlowApp.saveStore(store);
+
+        if (window.LinguaFlowVisuals) LinguaFlowVisuals.launchConfetti();
+        LinguaFlowApp.awardEffortStars('submit_' + record.id, 85, 20, 3);
+        const stEl = document.getElementById('topbar-stars');
+        if (stEl) stEl.textContent = LinguaFlowApp.getActiveUser('student').stars;
+
+        bodyIn.value = '';
+        wcBadge.textContent = '0 từ';
+        renderHistory();
+        LinguaFlowApp.toast(
+          isFree
+            ? `✅ AI đã chấm xong bài của bạn: ${pre.avg}/10 điểm (+3 ⭐)!`
+            : `✅ Đã nộp bài sang ${teacherName} (Lớp ${clsCode}) & cộng +3 ⭐!`,
+          'gold'
+        );
+      });
+
+      function renderHistory() {
+        const store = LinguaFlowApp.getStore();
+        const allSubs = Array.isArray(store.submissions) ? store.submissions : [];
+        // Hiển thị bài nộp của học viên hiện tại (khớp id hoặc tên)
+        const mine = allSubs.filter(s =>
+          String(s.userId) === String(user.id) ||
+          String(s.student || '').toLowerCase() === String(user.name || '').toLowerCase() ||
+          (user.email === 'studentdvta@linguaflow.edu.vn' && s.id === 'sub1')
+        );
+
+        document.getElementById('cnt-all').textContent = mine.length;
+        const filtered = mine.filter(s => {
+          if (activeFilter === 'pending') return s.status === 'pending';
+          if (activeFilter === 'done') return s.status === 'graded' || s.status === 'ai-graded';
+          return true;
+        });
+
+        const host = document.getElementById('sb-history-list');
+        if (!filtered.length) {
+          host.innerHTML = '<div style="padding:22px;text-align:center;border-radius:14px;background:var(--bg-surface-2);color:var(--text-muted);font-size:13.5px;">Chưa có bài nộp nào trong mục này. Hãy nộp thử một bài Speaking hoặc Writing ở khung phía trên!</div>';
+          return;
+        }
+
+        host.innerHTML = filtered.map(s => {
+          const isGraded = s.status === 'graded' || s.status === 'ai-graded';
+          const statusBadge = s.status === 'graded'
+            ? `<span class="badge badge-green">✅ GV đã chấm: ${Number(s.score).toFixed(1)} / 10</span>`
+            : s.status === 'ai-graded'
+              ? `<span class="badge badge-teal">🤖 AI đã chấm: ${Number(s.score).toFixed(1)} / 10</span>`
+              : `<span class="badge badge-gold">⏳ Đang chờ ${teacherName || 'GV'} chấm</span>`;
+
+          const rub = s.rubric || s.aiRubric || null;
+          const labels = s.type === 'Speaking'
+            ? ['Phát âm IPA', 'Độ trôi chảy', 'Từ vựng', 'Ngữ pháp']
+            : ['Đáp ứng đề', 'Mạch lạc', 'Từ vựng', 'Ngữ pháp'];
+
+          return `
+            <article class="sub-item-card">
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
+                <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+                  <span class="badge ${s.type === 'Speaking' ? 'badge-indigo' : 'badge-teal'}">${s.type === 'Speaking' ? '🎙️ Speaking' : '✍️ Writing'}</span>
+                  <strong>${esc(s.title)}</strong>
+                </div>
+                <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+                  <small style="color:var(--text-muted);">${esc(s.submittedAt || '')}</small>
+                  ${statusBadge}
+                </div>
+              </div>
+
+              ${s.essayText ? `<div style="font-size:13px;color:var(--text-secondary);padding:10px 12px;border-radius:10px;background:var(--bg-surface);max-height:96px;overflow-y:auto;white-space:pre-line;">${esc(s.essayText.replace(/\[\[h\d+\|([^\]]+)\]\]/g, '$1'))}</div>` : ''}
+
+              ${rub ? `
+                <div class="sub-rubric-grid">
+                  <div class="sub-rubric-pill"><span style="color:var(--text-muted);">${labels[0]}</span><strong style="display:block;font-size:14px;color:var(--brand-teal);">${rub.c1} / 10</strong></div>
+                  <div class="sub-rubric-pill"><span style="color:var(--text-muted);">${labels[1]}</span><strong style="display:block;font-size:14px;color:var(--brand-teal);">${rub.c2} / 10</strong></div>
+                  <div class="sub-rubric-pill"><span style="color:var(--text-muted);">${labels[2]}</span><strong style="display:block;font-size:14px;color:var(--brand-teal);">${rub.c3} / 10</strong></div>
+                  <div class="sub-rubric-pill"><span style="color:var(--text-muted);">${labels[3]}</span><strong style="display:block;font-size:14px;color:var(--brand-teal);">${rub.c4} / 10</strong></div>
+                </div>
+              ` : ''}
+
+              <div style="font-size:12.8px;color:var(--text-secondary);padding:9px 12px;border-radius:10px;background:var(--bg-surface);border-left:3px solid ${isGraded ? 'var(--progress-green)' : 'var(--brand-teal)'};">
+                ${isGraded && s.feedback
+                  ? `<strong>💬 Nhận xét của Giảng viên:</strong> ${esc(s.feedback)} ${s.praiseBonus ? '<span class="badge badge-gold" style="margin-left:6px;">🌟 +2 Sao Khen thưởng GV</span>' : ''}`
+                  : `<strong>🤖 Nhận xét sơ bộ từ AI:</strong> ${esc(s.aiHint || 'Đã ghi nhận bài nộp và chuyển sang hàng đợi Giảng viên.')}`}
+              </div>
+            </article>
+          `;
+        }).join('');
+      }
+
+      document.getElementById('sb-filter-tabs').addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-f]');
+        if (!btn) return;
+        activeFilter = btn.dataset.f;
+        document.querySelectorAll('#sb-filter-tabs .hub-tab').forEach(b => b.classList.toggle('active', b === btn));
+        renderHistory();
+      });
+
+      window.addEventListener('storage', (e) => {
+        if (e.key === 'lf_store_v2') renderHistory();
+      });
+
+      applyPreset();
+      renderHistory();
+    })();
   </script>
 </body>
 </html>

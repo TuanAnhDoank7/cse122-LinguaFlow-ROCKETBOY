@@ -166,6 +166,7 @@
         if (stEl) stEl.textContent = LinguaFlowApp.getActiveUser('student').stars;
         setTimeout(() => {
           renderBlindspotGrid();
+          LinguaFlowAICoach.renderBlindspotSVG(document.getElementById('bs-svg-chart'), cachedTestResults, cachedLearningCfg);
           LinguaFlowApp.toast(`🧭 Kỹ năng "${bs.skill}" đã tăng lên ${bs.score}%!`, 'gold');
         }, 1450);
       } else {

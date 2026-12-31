@@ -3,10 +3,78 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Luyện Reading &amp; Chatbot Dịch Nghĩa — LinguaFlow</title>
+  <title>Phòng Luyện Reading Tương tác &amp; Sổ Từ — LinguaFlow</title>
   <link rel="stylesheet" href="../css/style.css" />
   <link rel="stylesheet" href="../css/motion.css" />
   <link rel="stylesheet" href="../css/responsive.css" />
+  <link rel="stylesheet" href="../css/student-visuals.css" />
+  <style>
+    .rd-toolbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      padding-bottom: 14px;
+      margin-bottom: 14px;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+    .rd-passage {
+      line-height: 1.9;
+      color: var(--text-primary);
+      font-size: 16px;
+      transition: font-size 0.15s ease;
+    }
+    .rd-passage p { margin: 0 0 14px; }
+    .rd-word {
+      cursor: pointer;
+      border-radius: 5px;
+      padding: 1px 2px;
+      transition: background 0.14s ease, color 0.14s ease;
+    }
+    .rd-word:hover {
+      background: rgba(13, 148, 136, 0.18);
+      color: var(--brand-teal);
+    }
+    .rd-word.active-w {
+      background: var(--brand-teal);
+      color: #fff !important;
+      padding: 1px 5px;
+    }
+    .rd-passage.hl-on .rd-word.in-dict {
+      border-bottom: 1.5px dashed rgba(13, 148, 136, 0.55);
+      color: var(--brand-teal);
+      font-weight: 600;
+    }
+    .dict-card-box {
+      padding: 15px;
+      border-radius: 14px;
+      background: var(--bg-surface-2);
+      border: 1px solid var(--border-subtle);
+      min-height: 148px;
+    }
+    .wb-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 10px;
+      border-radius: 10px;
+      background: var(--bg-surface-2);
+      border: 1px solid var(--border-subtle);
+      font-size: 12.8px;
+    }
+    .rd-q-opt {
+      width: 100%;
+      text-align: left;
+      justify-content: flex-start;
+      padding: 9px 12px;
+      font-size: 13.5px;
+    }
+    .rd-q-opt.selected { border-color: var(--brand-teal); background: rgba(13, 148, 136, 0.12); color: var(--brand-teal); font-weight: 700; }
+    .rd-q-opt.right { border-color: var(--progress-green) !important; background: var(--progress-green-bg) !important; color: var(--progress-green) !important; font-weight: 700; }
+    .rd-q-opt.wrong { border-color: var(--alert-coral) !important; background: var(--alert-coral-bg) !important; color: var(--alert-coral) !important; }
+  </style>
 </head>
 <body>
   <div class="app-shell">
@@ -14,47 +82,476 @@
     <div class="main-area">
       <header class="topbar" id="app-topbar"></header>
       <main class="page-content">
-        <div class="grid-main-side">
-          <article class="card" data-reveal>
-            <span class="badge badge-teal">Cambridge Reading B1 • Công nghệ</span>
-            <h1 class="card-title" style="font-size:22px;margin:10px 0 12px;">How Artificial Intelligence Transforms Modern Learning</h1>
-            <p style="line-height:1.85;color:var(--text-secondary);">
-              Modern students often struggle with <strong style="color:var(--brand-teal);cursor:pointer;" onclick="explainWord('pronunciation','/prəˌnʌnsiˈeɪʃn/','phát âm')">pronunciation</strong> and real-time feedback when studying alone. By using adaptive platforms, learners can <strong style="color:var(--brand-teal);cursor:pointer;" onclick="explainWord('accomplish','/əˈkʌmplɪʃ/','hoàn thành, đạt được')">accomplish</strong> their weekly goals faster and identify knowledge <strong style="color:var(--brand-teal);cursor:pointer;" onclick="explainWord('blind spots','/blaɪnd spɒts/','điểm mù kiến thức')">blind spots</strong> before final exams.
-            </p>
-            <p style="margin-top:12px;font-size:13px;color:var(--text-muted);">💡 Mẹo: Bấm trực tiếp vào các từ tô xanh để Smiley Chatbot dịch nghĩa &amp; đọc phát âm ngay lập tức (Chatbot tự động tắt khi sang trang Quiz/Thi thử).</p>
-          </article>
+        <!-- Top Bar: CEFR Filter + Article Picker -->
+        <section class="card" style="padding:16px 18px;margin-bottom:18px;" data-reveal>
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;">
+            <div>
+              <h1 class="card-title" style="font-size:21px;">📖 Phòng Luyện Reading Tương tác &amp; Tra từ Tức thì</h1>
+              <p class="card-sub">Bấm vào <strong>bất kỳ từ tiếng Anh nào</strong> trong bài đọc để tra phiên âm IPA + nghĩa tiếng Việt từ kho 3.098 từ Oxford 3000™ và lưu vào Sổ từ.</p>
+            </div>
+            <span class="badge badge-teal" id="rd-dict-status">📚 Đang nạp từ điển 3,098 từ...</span>
+          </div>
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-top:14px;padding-top:12px;border-top:1px solid var(--border-subtle);">
+            <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;" id="rd-lvl-pills">
+              <strong style="font-size:12.5px;color:var(--text-muted);margin-right:4px;">CEFR:</strong>
+              <button type="button" class="cefr-pill active" data-lvl="ALL">Tất cả (8 bài)</button>
+              <button type="button" class="cefr-pill" data-lvl="A1-A2">A1–A2</button>
+              <button type="button" class="cefr-pill" data-lvl="B1">B1</button>
+              <button type="button" class="cefr-pill" data-lvl="B2">B2</button>
+              <button type="button" class="cefr-pill" data-lvl="C1">C1</button>
+            </div>
+            <select class="select" id="rd-select" style="width:auto;min-width:260px;max-width:100%;font-size:13px;padding:7px 12px;"></select>
+          </div>
+        </section>
 
-          <aside class="card" data-reveal data-reveal-delay="1">
-            <div class="card-header">
-              <h2 class="card-title">😊 Smiley Chatbot Dịch</h2>
-              <span class="badge badge-green">Reading Only</span>
-            </div>
-            <div id="sm-out" style="padding:14px;border-radius:12px;background:var(--bg-surface-2);font-size:13.5px;min-height:130px;">
-              Bấm vào từ bôi xanh trong bài đọc hoặc gõ từ cần tra bên dưới nhé!
-            </div>
-            <form id="sm-form" style="display:flex;gap:8px;margin-top:12px;">
-              <input class="input" id="sm-in" placeholder="Nhập từ cần dịch..." required />
-              <button class="btn btn-primary btn-sm" type="submit">Dịch</button>
-            </form>
-          </aside>
+        <div class="grid-main-side">
+          <!-- Left: Interactive Passage + Mini Comprehension Check -->
+          <div style="display:flex;flex-direction:column;gap:18px;">
+            <article class="card" data-reveal>
+              <div class="rd-toolbar">
+                <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+                  <span class="badge badge-indigo" id="rd-badge-lvl">CEFR B1</span>
+                  <span class="badge badge-muted" id="rd-badge-wc">0 từ • ~2 phút đọc</span>
+                </div>
+                <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
+                  <button type="button" class="btn btn-secondary btn-sm" id="btn-rd-listen">🔊 Nghe đọc bài</button>
+                  <button type="button" class="btn btn-secondary btn-sm" id="btn-rd-stop" style="display:none;">⏹ Dừng</button>
+                  <span id="rd-wave-slot"></span>
+                  <button type="button" class="btn btn-secondary btn-sm" id="btn-rd-hl">✨ Gạch chân từ Oxford: BẬT</button>
+                  <button type="button" class="btn btn-secondary btn-sm" id="btn-font-dec" title="Giảm cỡ chữ">A-</button>
+                  <button type="button" class="btn btn-secondary btn-sm" id="btn-font-inc" title="Tăng cỡ chữ">A+</button>
+                </div>
+              </div>
+
+              <h2 class="card-title" id="rd-title" style="font-size:22px;margin-bottom:14px;">Reading Passage</h2>
+              <div class="rd-passage hl-on" id="rd-body"></div>
+              <div style="margin-top:12px;font-size:12.5px;color:var(--text-muted);" id="rd-source-note"></div>
+            </article>
+
+            <!-- Quick 3-Question Comprehension Check -->
+            <section class="card" data-reveal data-reveal-delay="1">
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:14px;">
+                <div>
+                  <h3 class="card-title" style="font-size:17px;">✅ Kiểm tra Đọc hiểu Nhanh (3 câu trọng tâm)</h3>
+                  <p class="card-sub">Hoàn thành đúng ≥ 2/3 câu để nhận ngay Sao Nỗ Lực!</p>
+                </div>
+                <span class="badge badge-gold" id="rd-quiz-score">Chưa nộp</span>
+              </div>
+              <div id="rd-quiz-list" style="display:flex;flex-direction:column;gap:14px;"></div>
+              <div style="display:flex;gap:10px;margin-top:16px;flex-wrap:wrap;">
+                <button type="button" class="btn btn-primary" id="btn-rd-submit">Chấm điểm Đọc hiểu</button>
+                <button type="button" class="btn btn-secondary" id="btn-rd-retry" style="display:none;">Làm lại câu hỏi ↻</button>
+              </div>
+            </section>
+          </div>
+
+          <!-- Right: Smiley Instant Dictionary + Personal Wordbook -->
+          <div style="display:flex;flex-direction:column;gap:18px;">
+            <aside class="card" data-reveal data-reveal-delay="1">
+              <div class="card-header" style="margin-bottom:10px;">
+                <h2 class="card-title" style="font-size:16.5px;">😊 Từ điển Oxford Tức thì</h2>
+                <span class="badge badge-green">Click-to-Lookup</span>
+              </div>
+              <form id="sm-form" style="display:flex;gap:8px;margin-bottom:12px;">
+                <input class="input" id="sm-in" autocomplete="off" placeholder="Bấm từ trong bài hoặc gõ từ..." required style="font-size:13px;" />
+                <button class="btn btn-primary btn-sm" type="submit">Tra</button>
+              </form>
+              <div class="dict-card-box" id="sm-out">
+                <div style="color:var(--text-muted);font-size:13.2px;line-height:1.6;">
+                  👆 Hãy <strong>bấm vào bất kỳ từ nào</strong> trong bài đọc bên trái để nghe phát âm chuẩn Anh–Mỹ, xem phiên âm IPA và nghĩa tiếng Việt ngay tại đây!
+                </div>
+              </div>
+            </aside>
+
+            <aside class="card" data-reveal data-reveal-delay="2">
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+                <h3 class="card-title" style="font-size:15.5px;">⭐ Sổ Từ Cá Nhân</h3>
+                <span class="badge badge-teal" id="wb-count">0 từ</span>
+              </div>
+              <p class="card-sub" style="font-size:12.2px;margin-bottom:10px;">Lưu các từ mới gặp khi đọc để ôn lại nhanh trước kỳ thi.</p>
+              <div id="wb-list" style="display:flex;flex-direction:column;gap:8px;max-height:280px;overflow-y:auto;"></div>
+            </aside>
+          </div>
         </div>
       </main>
     </div>
   </div>
+
   <script src="../js/config.js"></script>
   <script src="../js/app.js"></script>
+  <script src="../assets/data/openVocabulary.js"></script>
+  <script src="../assets/data/examBank.js"></script>
+  <script src="../js/db-fallback.js"></script>
+  <script src="../js/api.js"></script>
+  <script src="../js/main.js"></script>
+  <script src="../js/student-visuals.js"></script>
   <script>
-    LinguaFlowApp.renderShell({ role: 'student', active: 'student-reading.html', pageTitle: 'Luyện Reading (Chatbot 😊)' });
-    function explainWord(w, ipa, vi) {
-      LinguaFlowApp.speak(w);
-      document.getElementById('sm-out').innerHTML = `<strong>${w}</strong> <span class="mono" style="color:var(--brand-teal);">${ipa}</span><p style="margin-top:8px;">👉 Nghĩa: <strong>${vi}</strong></p>`;
-    }
-    document.getElementById('sm-form').addEventListener('submit', (e) => {
-      e.preventDefault();
-      const w = document.getElementById('sm-in').value.trim();
-      explainWord(w, '/ˈsæmpəl/', `Bản dịch gợi ý cho "${w}" (chuẩn Oxford 3000™).`);
-      document.getElementById('sm-in').value = '';
-    });
+    (function () {
+      const { user } = LinguaFlowApp.renderShell({
+        role: 'student',
+        active: 'student-reading.html',
+        pageTitle: 'Luyện Reading & Tra từ'
+      });
+
+      const WB_KEY = 'lf_wordbook_' + ((user && user.id) || 'guest');
+      let fontSize = 16;
+      let highlightOn = true;
+      let activeLevel = 'ALL';
+      let passages = [];
+      let curPassage = null;
+      let quizAnswers = {};
+      let quizSubmitted = false;
+      let currentLookedUp = null;
+
+      // Build fast O(1) dictionary map from 3,098 openVocabulary words + common academic extras
+      const dictMap = new Map();
+      const EXTRA_ACADEMIC = {
+        transform: { word: 'transform', partOfSpeech: 'v', phonetic: '/trænsˈfɔːrm/', meaningVi: 'chuyển đổi, thay đổi mạnh mẽ', level: 'B2' },
+        adaptive: { word: 'adaptive', partOfSpeech: 'adj', phonetic: '/əˈdæp.tɪv/', meaningVi: 'thích ứng theo trình độ', level: 'B2' },
+        hippocampus: { word: 'hippocampus', partOfSpeech: 'n', phonetic: '/ˌhɪp.əˈkæm.pəs/', meaningVi: 'hồi hải mã (vùng não lưu trí nhớ)', level: 'C1' },
+        neuroscience: { word: 'neuroscience', partOfSpeech: 'n', phonetic: '/ˈnjʊə.rəʊˌsaɪ.əns/', meaningVi: 'khoa học thần kinh', level: 'C1' },
+        consistency: { word: 'consistency', partOfSpeech: 'n', phonetic: '/kənˈsɪs.tən.si/', meaningVi: 'sự kiên trì, đều đặn', level: 'B2' },
+        flashcard: { word: 'flashcard', partOfSpeech: 'n', phonetic: '/ˈflæʃ.kɑːrd/', meaningVi: 'thẻ học từ vựng hai mặt', level: 'A2' },
+        bilingual: { word: 'bilingual', partOfSpeech: 'adj', phonetic: '/baɪˈlɪŋ.ɡwəl/', meaningVi: 'song ngữ (hai thứ tiếng)', level: 'B2' },
+        dormitory: { word: 'dormitory', partOfSpeech: 'n', phonetic: '/ˈdɔːr.mɪ.tɔːr.i/', meaningVi: 'ký túc xá sinh viên', level: 'B1' },
+        commuter: { word: 'commuter', partOfSpeech: 'n', phonetic: '/kəˈmjuː.tər/', meaningVi: 'người đi làm/đi học hàng ngày', level: 'B2' },
+        microlearning: { word: 'microlearning', partOfSpeech: 'n', phonetic: '/ˈmaɪ.krəʊˌlɜː.nɪŋ/', meaningVi: 'học tập vi mô (bài ngắn 3–7 phút)', level: 'B2' },
+        paradox: { word: 'paradox', partOfSpeech: 'n', phonetic: '/ˈpær.ə.dɒks/', meaningVi: 'nghịch lý', level: 'C1' },
+        indigenous: { word: 'indigenous', partOfSpeech: 'adj', phonetic: '/ɪnˈdɪdʒ.ɪ.nəs/', meaningVi: 'bản địa, lâu đời', level: 'C1' },
+        correlation: { word: 'correlation', partOfSpeech: 'n', phonetic: '/ˌkɒr.əˈleɪ.ʃən/', meaningVi: 'mối tương quan', level: 'C1' },
+        causation: { word: 'causation', partOfSpeech: 'n', phonetic: '/kɔːˈzeɪ.ʃən/', meaningVi: 'quan hệ nhân quả', level: 'C1' }
+      };
+      Object.keys(EXTRA_ACADEMIC).forEach(k => dictMap.set(k, EXTRA_ACADEMIC[k]));
+
+      function esc(s) {
+        return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+      }
+
+      // Smart lemmatizer / stemmer to match plural & inflected English words to Oxford 3000 headwords
+      function lookupWord(rawToken) {
+        const clean = String(rawToken || '').toLowerCase().replace(/^[^a-z]+|[^a-z]+$/g, '');
+        if (!clean) return null;
+        if (dictMap.has(clean)) return dictMap.get(clean);
+        const candidates = [];
+        if (clean.endsWith('ies') && clean.length > 4) candidates.push(clean.slice(0, -3) + 'y');
+        if (clean.endsWith('es') && clean.length > 3) candidates.push(clean.slice(0, -2), clean.slice(0, -1));
+        if (clean.endsWith('s') && clean.length > 2) candidates.push(clean.slice(0, -1));
+        if (clean.endsWith('ied') && clean.length > 4) candidates.push(clean.slice(0, -3) + 'y');
+        if (clean.endsWith('ed') && clean.length > 3) {
+          candidates.push(clean.slice(0, -2), clean.slice(0, -1));
+          if (clean.length > 4 && clean[clean.length - 3] === clean[clean.length - 4]) candidates.push(clean.slice(0, -3));
+        }
+        if (clean.endsWith('ing') && clean.length > 4) {
+          candidates.push(clean.slice(0, -3), clean.slice(0, -3) + 'e');
+          if (clean.length > 5 && clean[clean.length - 4] === clean[clean.length - 5]) candidates.push(clean.slice(0, -4));
+        }
+        if (clean.endsWith('ly') && clean.length > 4) candidates.push(clean.slice(0, -2));
+        if (clean.endsWith('er') && clean.length > 4) candidates.push(clean.slice(0, -2), clean.slice(0, -1));
+        if (clean.endsWith('est') && clean.length > 5) candidates.push(clean.slice(0, -3), clean.slice(0, -2));
+
+        for (const cand of candidates) {
+          if (dictMap.has(cand)) return dictMap.get(cand);
+        }
+        return null;
+      }
+
+      function getWordbook() {
+        try {
+          const raw = localStorage.getItem(WB_KEY);
+          return raw ? JSON.parse(raw) : [];
+        } catch (_) { return []; }
+      }
+
+      function saveWordbook(list) {
+        try { localStorage.setItem(WB_KEY, JSON.stringify(list)); } catch (_) {}
+      }
+
+      function renderWordbook() {
+        const list = getWordbook();
+        document.getElementById('wb-count').textContent = list.length + ' từ';
+        const box = document.getElementById('wb-list');
+        if (!list.length) {
+          box.innerHTML = '<div style="font-size:12.5px;color:var(--text-muted);padding:10px;border-radius:10px;background:var(--bg-surface-2);">Chưa có từ nào được lưu. Hãy tra một từ và bấm <strong>+ Lưu vào Sổ từ</strong>.</div>';
+          return;
+        }
+        box.innerHTML = list.map((it, idx) => `
+          <div class="wb-item">
+            <div style="min-width:0;cursor:pointer;" data-wb-speak="${esc(it.word)}">
+              <strong>🔊 ${esc(it.word)}</strong> <span class="mono" style="font-size:11.5px;color:var(--brand-teal);">${esc(it.phonetic || '')}</span>
+              <div style="font-size:12px;color:var(--text-secondary);">${esc(it.meaningVi)}</div>
+            </div>
+            <button type="button" class="btn btn-secondary btn-sm" style="padding:3px 8px;font-size:11.5px;" data-wb-del="${idx}" title="Xóa">✕</button>
+          </div>
+        `).join('');
+      }
+
+      function showDictionaryResult(rawWord) {
+        const cleaned = String(rawWord || '').trim().replace(/^[^a-zA-Z]+|[^a-zA-Z]+$/g, '');
+        if (!cleaned) return;
+        LinguaFlowApp.speak(cleaned);
+        const entry = lookupWord(cleaned);
+        const out = document.getElementById('sm-out');
+
+        if (entry) {
+          currentLookedUp = entry;
+          const saved = getWordbook().some(x => x.word.toLowerCase() === entry.word.toLowerCase());
+          out.innerHTML = `
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+              <div>
+                <strong style="font-size:19px;color:var(--text-primary);">${esc(entry.word)}</strong>
+                ${entry.word.toLowerCase() !== cleaned.toLowerCase() ? `<small style="color:var(--text-muted);"> (gốc của "${esc(cleaned)}")</small>` : ''}
+              </div>
+              <div style="display:flex;gap:5px;align-items:center;">
+                <span class="badge badge-indigo">${esc(entry.partOfSpeech || 'word')}</span>
+                <span class="badge badge-teal">CEFR ${esc(entry.level || 'B1')}</span>
+              </div>
+            </div>
+            <div style="display:flex;align-items:center;gap:8px;margin-top:6px;">
+              <span class="mono" style="color:var(--brand-teal);font-size:14px;">${esc(entry.phonetic || '/.../')}</span>
+              <button type="button" class="btn btn-secondary btn-sm" style="padding:3px 9px;font-size:12px;" id="btn-dict-say">🔊 Nghe lại</button>
+            </div>
+            <div style="margin-top:10px;padding:10px 12px;border-radius:10px;background:var(--bg-surface);border-left:3px solid var(--brand-teal);font-size:14px;">
+              👉 <strong>${esc(entry.meaningVi)}</strong>
+            </div>
+            <button type="button" class="btn ${saved ? 'btn-secondary' : 'btn-primary'} btn-sm" style="width:100%;margin-top:10px;" id="btn-save-wb" ${saved ? 'disabled' : ''}>
+              ${saved ? '✓ Đã có trong Sổ từ cá nhân' : '⭐ + Lưu vào Sổ từ cá nhân'}
+            </button>
+          `;
+          out.querySelector('#btn-dict-say').addEventListener('click', () => LinguaFlowApp.speak(entry.word));
+          const saveBtn = out.querySelector('#btn-save-wb');
+          if (saveBtn && !saved) {
+            saveBtn.addEventListener('click', () => {
+              const wb = getWordbook();
+              if (!wb.some(x => x.word.toLowerCase() === entry.word.toLowerCase())) {
+                wb.unshift(entry);
+                saveWordbook(wb);
+                renderWordbook();
+                showDictionaryResult(entry.word);
+                LinguaFlowApp.toast(`⭐ Đã lưu "${entry.word}" vào Sổ từ cá nhân!`, 'gold');
+              }
+            });
+          }
+        } else {
+          currentLookedUp = { word: cleaned.toLowerCase(), partOfSpeech: 'vocab', phonetic: '', meaningVi: 'Từ mở rộng ngoài Oxford 3000™ (đã phát âm chuẩn US)', level: curPassage ? curPassage.level : 'B2' };
+          out.innerHTML = `
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+              <strong style="font-size:18px;">${esc(cleaned)}</strong>
+              <span class="badge badge-muted">Từ mở rộng</span>
+            </div>
+            <p style="font-size:13px;color:var(--text-secondary);margin:8px 0 10px;">🔊 Đã đọc phát âm chuẩn Anh–Mỹ cho <strong>"${esc(cleaned)}"</strong>. Từ này nằm ngoài 3.098 từ cốt lõi Oxford 3000™ — bạn vẫn có thể lưu vào Sổ từ hoặc tra chi tiết trên Cambridge Dictionary.</p>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <button type="button" class="btn btn-secondary btn-sm" id="btn-dict-say-ext">🔊 Nghe lại</button>
+              <a href="https://dictionary.cambridge.org/dictionary/english/${encodeURIComponent(cleaned.toLowerCase())}" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm">Tra Cambridge ↗</a>
+            </div>
+          `;
+          out.querySelector('#btn-dict-say-ext').addEventListener('click', () => LinguaFlowApp.speak(cleaned));
+        }
+      }
+
+      // Tokenize passage into clickable words while preserving punctuation & paragraphs
+      function tokenizeParagraph(text) {
+        return esc(text).replace(/\b([A-Za-z][A-Za-z'-]*)\b/g, (match) => {
+          const hit = lookupWord(match);
+          const cls = hit && match.length >= 4 ? 'rd-word in-dict' : 'rd-word';
+          return `<span class="${cls}" data-word="${match}">${match}</span>`;
+        });
+      }
+
+      function renderPassage() {
+        if (!curPassage) return;
+        if (window.speechSynthesis) window.speechSynthesis.cancel();
+        LinguaFlowVisuals && LinguaFlowVisuals.setWaveformActive('rd-wave', false);
+        document.getElementById('btn-rd-stop').style.display = 'none';
+
+        const text = String(curPassage.passageText || '');
+        const wc = text.trim() ? text.trim().split(/\s+/).length : 0;
+        const mins = Math.max(1, Math.round(wc / 110));
+
+        document.getElementById('rd-badge-lvl').textContent = 'CEFR ' + curPassage.level;
+        document.getElementById('rd-badge-wc').textContent = `${wc} từ • ~${mins} phút đọc`;
+        document.getElementById('rd-title').textContent = curPassage.passageTitle || curPassage.title;
+        document.getElementById('rd-source-note').textContent = `📌 Nguồn học thuật: ${curPassage.source || 'Chuẩn CEFR'} — Chủ đề: ${curPassage.title}`;
+
+        const bodyEl = document.getElementById('rd-body');
+        bodyEl.style.fontSize = fontSize + 'px';
+        bodyEl.classList.toggle('hl-on', highlightOn);
+        const paras = text.split(/\n+/).filter(Boolean);
+        bodyEl.innerHTML = paras.map(p => `<p>${tokenizeParagraph(p)}</p>`).join('');
+
+        // Render 3 comprehension questions
+        quizAnswers = {};
+        quizSubmitted = false;
+        document.getElementById('rd-quiz-score').textContent = 'Chưa nộp';
+        document.getElementById('btn-rd-submit').style.display = 'inline-flex';
+        document.getElementById('btn-rd-retry').style.display = 'none';
+        const qs = (curPassage.questions || []).slice(0, 3);
+        const letters = ['A', 'B', 'C', 'D'];
+        document.getElementById('rd-quiz-list').innerHTML = qs.map((q, qi) => `
+          <div style="padding:14px;border-radius:12px;background:var(--bg-surface-2);border:1px solid var(--border-subtle);">
+            <div style="font-weight:700;font-size:14px;margin-bottom:8px;">Câu ${qi + 1}: ${esc(q.q)}</div>
+            <div style="display:flex;flex-direction:column;gap:6px;">
+              ${q.options.map((opt, oi) => `
+                <button type="button" class="btn btn-secondary rd-q-opt" data-qi="${qi}" data-oi="${oi}"><strong>${letters[oi]}.</strong>&nbsp;${esc(opt)}</button>
+              `).join('')}
+            </div>
+            <div id="rd-exp-${qi}" style="display:none;margin-top:8px;padding:9px 12px;border-radius:9px;background:var(--bg-surface);border-left:3px solid var(--brand-teal);font-size:12.8px;color:var(--text-secondary);">
+              💡 ${esc(q.explain)}
+            </div>
+          </div>
+        `).join('');
+      }
+
+      function populateSelect() {
+        const sel = document.getElementById('rd-select');
+        const list = activeLevel === 'ALL' ? passages : passages.filter(p => p.level === activeLevel);
+        sel.innerHTML = list.map(p => `<option value="${esc(p.id)}">[${esc(p.level)}] ${esc(p.passageTitle || p.title)}</option>`).join('');
+        curPassage = list[0] || passages[0] || null;
+        if (curPassage) sel.value = curPassage.id;
+        renderPassage();
+      }
+
+      // Waveform slot
+      const waveSlot = document.getElementById('rd-wave-slot');
+      if (waveSlot && window.LinguaFlowVisuals) {
+        waveSlot.innerHTML = LinguaFlowVisuals.createWaveformHtml('rd-wave', 'Sóng âm đọc bài');
+      }
+
+      document.getElementById('rd-lvl-pills').addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-lvl]');
+        if (!btn) return;
+        activeLevel = btn.dataset.lvl;
+        document.querySelectorAll('#rd-lvl-pills .cefr-pill').forEach(b => b.classList.toggle('active', b === btn));
+        populateSelect();
+      });
+
+      document.getElementById('rd-select').addEventListener('change', (e) => {
+        curPassage = passages.find(p => p.id === e.target.value) || passages[0];
+        renderPassage();
+      });
+
+      document.getElementById('rd-body').addEventListener('click', (e) => {
+        const wEl = e.target.closest('.rd-word');
+        if (!wEl) return;
+        document.querySelectorAll('#rd-body .rd-word.active-w').forEach(el => el.classList.remove('active-w'));
+        wEl.classList.add('active-w');
+        showDictionaryResult(wEl.dataset.word);
+      });
+
+      document.getElementById('sm-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const val = document.getElementById('sm-in').value.trim();
+        if (val) showDictionaryResult(val);
+        document.getElementById('sm-in').value = '';
+      });
+
+      document.getElementById('wb-list').addEventListener('click', (e) => {
+        const del = e.target.closest('[data-wb-del]');
+        if (del) {
+          const wb = getWordbook();
+          wb.splice(Number(del.dataset.wbDel), 1);
+          saveWordbook(wb);
+          renderWordbook();
+          return;
+        }
+        const sp = e.target.closest('[data-wb-speak]');
+        if (sp) LinguaFlowApp.speak(sp.dataset.wbSpeak);
+      });
+
+      document.getElementById('btn-rd-hl').addEventListener('click', (e) => {
+        highlightOn = !highlightOn;
+        document.getElementById('rd-body').classList.toggle('hl-on', highlightOn);
+        e.target.textContent = highlightOn ? '✨ Gạch chân từ Oxford: BẬT' : '✨ Gạch chân từ Oxford: TẮT';
+      });
+
+      document.getElementById('btn-font-inc').addEventListener('click', () => {
+        fontSize = Math.min(22, fontSize + 1.5);
+        document.getElementById('rd-body').style.fontSize = fontSize + 'px';
+      });
+      document.getElementById('btn-font-dec').addEventListener('click', () => {
+        fontSize = Math.max(13.5, fontSize - 1.5);
+        document.getElementById('rd-body').style.fontSize = fontSize + 'px';
+      });
+
+      document.getElementById('btn-rd-listen').addEventListener('click', () => {
+        if (!curPassage || !('speechSynthesis' in window)) return;
+        window.speechSynthesis.cancel();
+        const u = new SpeechSynthesisUtterance(curPassage.passageText);
+        u.lang = 'en-US';
+        u.rate = 0.94;
+        LinguaFlowVisuals && LinguaFlowVisuals.setWaveformActive('rd-wave', true);
+        document.getElementById('btn-rd-stop').style.display = 'inline-flex';
+        u.onend = () => {
+          LinguaFlowVisuals && LinguaFlowVisuals.setWaveformActive('rd-wave', false);
+          document.getElementById('btn-rd-stop').style.display = 'none';
+        };
+        u.onerror = u.onend;
+        window.speechSynthesis.speak(u);
+      });
+
+      document.getElementById('btn-rd-stop').addEventListener('click', () => {
+        if (window.speechSynthesis) window.speechSynthesis.cancel();
+        LinguaFlowVisuals && LinguaFlowVisuals.setWaveformActive('rd-wave', false);
+        document.getElementById('btn-rd-stop').style.display = 'none';
+      });
+
+      // Mini quiz interaction
+      document.getElementById('rd-quiz-list').addEventListener('click', (e) => {
+        if (quizSubmitted) return;
+        const opt = e.target.closest('.rd-q-opt');
+        if (!opt) return;
+        const qi = Number(opt.dataset.qi);
+        const oi = Number(opt.dataset.oi);
+        quizAnswers[qi] = oi;
+        document.querySelectorAll(`.rd-q-opt[data-qi="${qi}"]`).forEach(b => b.classList.toggle('selected', Number(b.dataset.oi) === oi));
+      });
+
+      document.getElementById('btn-rd-submit').addEventListener('click', () => {
+        if (!curPassage || quizSubmitted) return;
+        const qs = (curPassage.questions || []).slice(0, 3);
+        if (Object.keys(quizAnswers).length < qs.length) {
+          LinguaFlowApp.toast('Hãy chọn đủ 3 câu hỏi đọc hiểu trước khi chấm điểm!', 'warning');
+          return;
+        }
+        quizSubmitted = true;
+        let correct = 0;
+        qs.forEach((q, qi) => {
+          const chosen = quizAnswers[qi];
+          if (chosen === q.answer) correct++;
+          document.querySelectorAll(`.rd-q-opt[data-qi="${qi}"]`).forEach(b => {
+            const oi = Number(b.dataset.oi);
+            b.classList.remove('selected');
+            if (oi === q.answer) b.classList.add('right');
+            else if (oi === chosen) b.classList.add('wrong');
+          });
+          const exp = document.getElementById('rd-exp-' + qi);
+          if (exp) exp.style.display = 'block';
+        });
+        const pct = Math.round((correct / qs.length) * 100);
+        document.getElementById('rd-quiz-score').textContent = `Đúng ${correct}/${qs.length} (${pct}%)`;
+        document.getElementById('btn-rd-submit').style.display = 'none';
+        document.getElementById('btn-rd-retry').style.display = 'inline-flex';
+        if (correct >= 2 && window.LinguaFlowVisuals) LinguaFlowVisuals.launchConfetti();
+        const res = LinguaFlowApp.awardEffortStars('reading_' + curPassage.id, pct, 20, 3);
+        LinguaFlowApp.toast(res.awarded > 0 ? `⭐ +${res.awarded} Sao Nỗ Lực! Đúng ${correct}/${qs.length} câu Reading!` : `Kết quả: ${correct}/${qs.length} câu (${pct}%)`, 'gold');
+        const stEl = document.getElementById('topbar-stars');
+        if (stEl) stEl.textContent = LinguaFlowApp.getActiveUser('student').stars;
+      });
+
+      document.getElementById('btn-rd-retry').addEventListener('click', renderPassage);
+
+      // Boot dictionary + passages
+      renderWordbook();
+      const bank = (window.LINGUAFLOW_EXAM_BANK && window.LINGUAFLOW_EXAM_BANK.skillExams) || [];
+      passages = bank.filter(x => x.skill === 'Reading');
+
+      LinguaFlowApp.loadOpenVocabulary().then(list => {
+        list.forEach(item => {
+          if (item && item.word) dictMap.set(item.word.toLowerCase(), item);
+        });
+        document.getElementById('rd-dict-status').textContent = `📚 Từ điển ${dictMap.size.toLocaleString('vi-VN')} từ sẵn sàng`;
+        populateSelect();
+      });
+    })();
   </script>
 </body>
 </html>

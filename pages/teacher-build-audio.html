@@ -3,10 +3,53 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Dựng Bài Nghe &amp; Quiz — LinguaFlow</title>
+  <title>Xưởng Dựng Bài Nghe &amp; Đục Lỗ AI — LinguaFlow</title>
   <link rel="stylesheet" href="../css/style.css" />
   <link rel="stylesheet" href="../css/motion.css" />
   <link rel="stylesheet" href="../css/responsive.css" />
+  <style>
+    .ba-grid { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(320px, 0.9fr); gap: 20px; align-items: start; }
+    .ba-token-box {
+      padding: 16px; border-radius: 14px; background: var(--bg-surface-2);
+      border: 1px solid var(--border-subtle); line-height: 2.1; font-size: 14.5px;
+    }
+    .ba-word {
+      display: inline-block; padding: 1px 6px; margin: 2px; border-radius: 7px;
+      cursor: pointer; border: 1px solid transparent; transition: all .14s ease;
+    }
+    .ba-word:hover { background: rgba(13,148,136,.12); border-color: rgba(13,148,136,.4); }
+    .ba-word.blanked {
+      background: var(--effort-gold-bg); border-color: var(--effort-gold);
+      color: var(--effort-gold-text); font-weight: 800;
+    }
+    .ba-preview-card {
+      padding: 16px; border-radius: 14px; background: var(--bg-surface-2);
+      border: 1px solid var(--border-subtle); display: flex; flex-direction: column; gap: 12px;
+    }
+    .ba-player {
+      padding: 14px 16px; border-radius: 14px;
+      background: linear-gradient(135deg, #0A2540 0%, #0E7C9B 100%);
+      color: #fff; display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+    }
+    .ba-speed { display: inline-flex; gap: 4px; background: rgba(255,255,255,.14); padding: 3px; border-radius: 999px; }
+    .ba-speed button {
+      border: 0; background: transparent; color: rgba(255,255,255,.85);
+      font-size: 11.5px; font-weight: 700; padding: 4px 9px; border-radius: 999px; cursor: pointer;
+    }
+    .ba-speed button.active { background: #fff; color: #0A2540; }
+    .ba-blank-input {
+      width: 110px; padding: 3px 8px; border-radius: 7px;
+      border: 1.5px solid var(--brand-teal); background: var(--bg-surface);
+      color: var(--text-primary); font-weight: 700; font-size: 13.5px; margin: 0 4px;
+    }
+    .ba-blank-input.ok { border-color: var(--progress-green); background: var(--progress-green-bg); }
+    .ba-blank-input.err { border-color: var(--alert-coral); background: var(--alert-coral-bg); }
+    .ba-lib-item {
+      display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap;
+      padding: 12px 14px; border-radius: 12px; background: var(--bg-surface-2); border: 1px solid var(--border-subtle);
+    }
+    @media (max-width: 1020px) { .ba-grid { grid-template-columns: 1fr; } }
+  </style>
 </head>
 <body>
   <div class="app-shell">
@@ -14,29 +57,286 @@
     <div class="main-area">
       <header class="topbar" id="app-topbar"></header>
       <main class="page-content">
-        <div class="bento-body">
+        <div class="ba-grid">
+          <!-- Left: Studio Editor + Click-to-Blank -->
           <section class="card" data-reveal>
-            <h1 class="card-title" style="font-size:22px;margin-bottom:6px;">🎧 Dựng Bài Nghe &amp; Bộ Câu Hỏi Quiz</h1>
-            <p class="card-sub" style="margin-bottom:18px;">Nhập lời thoại Transcript theo câu và thiết lập từ khuyết để sinh viên luyện nghe tương tác.</p>
-            <form id="ba-form">
-              <div class="grid-2">
-                <div class="form-group"><label class="form-label">Tiêu đề bài nghe</label><input class="input" required placeholder="Bài 4: Đặt phòng khách sạn (Cambridge B1)" /></div>
-                <div class="form-group"><label class="form-label">Cấp độ CEFR</label><select class="select"><option>A2</option><option selected>B1</option><option>B2</option></select></div>
+            <div class="card-header">
+              <div>
+                <span class="badge badge-teal">🎧 Audio &amp; Gap-Fill Studio</span>
+                <h1 class="card-title" style="font-size:21px;margin-top:6px;">Xưởng Dựng Bài Nghe &amp; Đục Lỗ Thông Minh</h1>
+                <p class="card-sub">Soạn lời thoại, nghe thử giọng AI ở 3 tốc độ (0.75x / 1.0x / 1.25x) và <strong>bấm vào từ</strong> để tạo ô điền từ khuyết.</p>
               </div>
-              <div class="form-group"><label class="form-label">Nội dung Transcript đối chiếu (Anh – Việt)</label><textarea class="textarea" rows="4" required placeholder="00:00 Staff: Welcome to our hotel..."></textarea></div>
-              <button class="btn btn-primary" type="submit">Lưu &amp; Xuất bản Bài Nghe</button>
+              <button type="button" class="btn btn-secondary btn-sm" id="ba-sample-btn">✨ Nạp mẫu hội thoại</button>
+            </div>
+
+            <form id="ba-form">
+              <div class="grid-3">
+                <div class="form-group" style="grid-column:span 2;">
+                  <label class="form-label" for="ba-title">Tiêu đề bài nghe</label>
+                  <input class="input" id="ba-title" required value="Bài 4: Đặt phòng khách sạn & Nghe nối âm (B1)" />
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="ba-level">Cấp độ CEFR</label>
+                  <select class="select" id="ba-level">
+                    <option value="A2">A2</option>
+                    <option value="B1" selected>B1</option>
+                    <option value="B2">B2</option>
+                    <option value="C1">C1</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="grid-2">
+                <div class="form-group">
+                  <label class="form-label" for="ba-vis">Phạm vi xuất bản</label>
+                  <select class="select" id="ba-vis">
+                    <option value="class">🏫 Riêng lớp đang chọn</option>
+                    <option value="public">🌐 Công khai (Cả Người học Tự do)</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="ba-vi">Bản dịch tóm tắt (Tiếng Việt)</label>
+                  <input class="input" id="ba-vi" value="Hội thoại nhận phòng khách sạn và yêu cầu phòng hướng biển." />
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label class="form-label" for="ba-script">Lời thoại tiếng Anh (Transcript)</label>
+                <textarea class="textarea" id="ba-script" rows="4" required>Good afternoon! Welcome to Ocean View Hotel. May I check your reservation and passport please? Sure, I booked a quiet room with an ocean view for three nights.</textarea>
+              </div>
+
+              <div class="form-group">
+                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;flex-wrap:wrap;gap:6px;">
+                  <label class="form-label" style="margin:0;">👆 Bấm vào từ bất kỳ để đục lỗ điền từ khuyết</label>
+                  <span class="badge badge-gold" id="ba-blank-count">Đã chọn 0 từ khuyết</span>
+                </div>
+                <div class="ba-token-box" id="ba-token-box"></div>
+              </div>
+
+              <div style="display:flex;gap:10px;flex-wrap:wrap;">
+                <button class="btn btn-primary" type="submit" style="flex:1;">💾 Lưu &amp; Xuất bản Bài Nghe</button>
+                <button class="btn btn-secondary" type="button" id="ba-clear-blanks">Bỏ chọn từ khuyết</button>
+              </div>
             </form>
           </section>
-          <aside class="right-panel" id="app-right-panel"></aside>
+
+          <!-- Right: Live Audio Player + Student Preview + Published Library -->
+          <div style="display:flex;flex-direction:column;gap:18px;">
+            <section class="card" data-reveal data-reveal-delay="1">
+              <div class="card-header" style="margin-bottom:12px;">
+                <h2 class="card-title" style="font-size:16px;">👀 Xem trước Góc nhìn Sinh viên</h2>
+                <span class="badge badge-indigo">Live Preview</span>
+              </div>
+
+              <div class="ba-player">
+                <div style="display:flex;align-items:center;gap:10px;">
+                  <button type="button" class="btn btn-primary btn-sm" id="ba-play-btn" style="border-radius:999px;padding:7px 14px;">▶ Nghe thử AI</button>
+                  <button type="button" class="btn btn-secondary btn-sm" id="ba-stop-btn" style="background:rgba(255,255,255,.15);color:#fff;border:0;">⏹</button>
+                </div>
+                <div class="ba-speed" id="ba-speed-group">
+                  <button type="button" data-rate="0.75">0.75x</button>
+                  <button type="button" class="active" data-rate="1.0">1.0x</button>
+                  <button type="button" data-rate="1.25">1.25x</button>
+                </div>
+              </div>
+
+              <div class="ba-preview-card" style="margin-top:12px;">
+                <div id="ba-student-preview" style="font-size:14.5px;line-height:2.1;"></div>
+                <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;padding-top:8px;border-top:1px solid var(--border-subtle);">
+                  <small id="ba-check-result" style="color:var(--text-muted);font-weight:600;">Điền thử vào ô trống rồi bấm kiểm tra</small>
+                  <button type="button" class="btn btn-secondary btn-sm" id="ba-check-btn">✓ Chấm thử</button>
+                </div>
+              </div>
+            </section>
+
+            <section class="card" data-reveal data-reveal-delay="2">
+              <div class="card-header" style="margin-bottom:10px;">
+                <h2 class="card-title" style="font-size:16px;">📚 Kho Bài Nghe đã xuất bản</h2>
+                <span class="badge badge-teal" id="ba-lib-count">0 bài</span>
+              </div>
+              <div id="ba-lib-list" style="display:flex;flex-direction:column;gap:8px;"></div>
+            </section>
+          </div>
         </div>
       </main>
     </div>
   </div>
+
   <script src="../js/config.js"></script>
   <script src="../js/app.js"></script>
   <script>
-    LinguaFlowApp.renderShell({ role: 'teacher', active: 'teacher-build-audio.html', pageTitle: 'Dựng Bài Nghe & Quiz' });
-    document.getElementById('ba-form').addEventListener('submit', (e) => { e.preventDefault(); e.target.reset(); LinguaFlowApp.toast('✅ Đã xuất bản bài nghe + Transcript mới!'); });
+    LinguaFlowApp.renderShell({ role: 'teacher', active: 'teacher-build-audio.html', pageTitle: 'Dựng Bài Nghe & Đục Lỗ AI' });
+
+    const scriptEl = document.getElementById('ba-script');
+    const tokenBox = document.getElementById('ba-token-box');
+    const previewEl = document.getElementById('ba-student-preview');
+    const blankCountEl = document.getElementById('ba-blank-count');
+    const checkResultEl = document.getElementById('ba-check-result');
+    let selectedIndices = new Set([9, 11, 21]); // default: reservation, passport, ocean
+    let playRate = 1.0;
+
+    function esc(s) {
+      return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
+
+    function getTokens() {
+      return scriptEl.value.trim().split(/\s+/).filter(Boolean);
+    }
+
+    function renderTokensAndPreview() {
+      const tokens = getTokens();
+      selectedIndices = new Set([...selectedIndices].filter(i => i < tokens.length));
+      blankCountEl.textContent = `Đã chọn ${selectedIndices.size} từ khuyết`;
+
+      tokenBox.innerHTML = tokens.map((w, idx) => {
+        const clean = w.replace(/[^a-zA-Z'-]/g, '');
+        const isBlank = selectedIndices.has(idx) && clean.length >= 2;
+        return `<span class="ba-word ${isBlank ? 'blanked' : ''}" data-idx="${idx}">${isBlank ? `[ ${esc(w)} ]` : esc(w)}</span>`;
+      }).join(' ');
+
+      previewEl.innerHTML = tokens.map((w, idx) => {
+        const clean = w.replace(/[^a-zA-Z'-]/g, '');
+        const punct = w.slice(clean.length);
+        if (selectedIndices.has(idx) && clean.length >= 2) {
+          return `<input class="ba-blank-input" data-ans="${esc(clean.toLowerCase())}" placeholder="(${clean.length} ký tự)" />${esc(punct)}`;
+        }
+        return esc(w);
+      }).join(' ');
+      checkResultEl.textContent = selectedIndices.size ? 'Điền thử vào ô trống rồi bấm kiểm tra' : 'Hãy bấm chọn ít nhất 1 từ bên trái để tạo ô trống.';
+    }
+
+    function renderLibrary() {
+      const store = LinguaFlowApp.getStore();
+      const list = store.listeningLessons || [];
+      document.getElementById('ba-lib-count').textContent = `${list.length} bài`;
+      document.getElementById('ba-lib-list').innerHTML = list.map(ls => `
+        <div class="ba-lib-item">
+          <div style="min-width:0;flex:1;">
+            <strong style="font-size:13.5px;display:block;">${esc(ls.title)}</strong>
+            <div style="font-size:11.5px;color:var(--text-muted);margin-top:2px;">
+              ${esc(ls.level || 'B1')} • ${(ls.blanks || []).length} từ khuyết • ${ls.visibility === 'public' ? '🌐 Công khai' : `🏫 ${esc(ls.classCode || 'Lớp')}`}
+            </div>
+          </div>
+          <div style="display:flex;gap:6px;">
+            <button type="button" class="btn btn-secondary btn-sm" data-play-id="${esc(ls.id)}">🔊</button>
+            <button type="button" class="btn btn-danger btn-sm" data-del-id="${esc(ls.id)}">Xóa</button>
+          </div>
+        </div>
+      `).join('') || '<div class="state-empty">Chưa có bài nghe nào.</div>';
+    }
+
+    tokenBox.addEventListener('click', (e) => {
+      const sp = e.target.closest('[data-idx]');
+      if (!sp) return;
+      const idx = Number(sp.dataset.idx);
+      if (selectedIndices.has(idx)) selectedIndices.delete(idx);
+      else selectedIndices.add(idx);
+      renderTokensAndPreview();
+    });
+
+    scriptEl.addEventListener('input', renderTokensAndPreview);
+    document.getElementById('ba-clear-blanks').addEventListener('click', () => {
+      selectedIndices.clear();
+      renderTokensAndPreview();
+    });
+
+    document.getElementById('ba-sample-btn').addEventListener('click', () => {
+      document.getElementById('ba-title').value = 'Bài 5: Daily Standup Meeting — Nghe nối âm CNTT (B1)';
+      document.getElementById('ba-vi').value = 'Cuộc họp đứng 5 phút hằng ngày trong nhóm phát triển phần mềm.';
+      scriptEl.value = 'Yesterday our frontend team accomplished the responsive dashboard and updated the database schema. Today we will collaborate with QA to verify accessibility.';
+      selectedIndices = new Set([4, 6, 11, 16, 21]);
+      renderTokensAndPreview();
+      LinguaFlowApp.toast('✨ Đã nạp mẫu hội thoại CNTT + tự động chọn 5 từ khuyết!');
+    });
+
+    document.getElementById('ba-speed-group').addEventListener('click', (e) => {
+      const b = e.target.closest('[data-rate]');
+      if (!b) return;
+      playRate = Number(b.dataset.rate) || 1.0;
+      document.querySelectorAll('#ba-speed-group button').forEach(x => x.classList.toggle('active', x === b));
+    });
+
+    document.getElementById('ba-play-btn').addEventListener('click', () => {
+      if (!('speechSynthesis' in window)) return LinguaFlowApp.toast('Trình duyệt không hỗ trợ Web Speech API.', 'error');
+      window.speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(scriptEl.value.trim());
+      u.lang = 'en-US';
+      u.rate = playRate;
+      window.speechSynthesis.speak(u);
+      LinguaFlowApp.toast(`🔊 Đang phát bài nghe tốc độ ${playRate}x...`);
+    });
+
+    document.getElementById('ba-stop-btn').addEventListener('click', () => {
+      if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+    });
+
+    document.getElementById('ba-check-btn').addEventListener('click', () => {
+      const inputs = previewEl.querySelectorAll('.ba-blank-input');
+      if (!inputs.length) return;
+      let ok = 0;
+      inputs.forEach(inp => {
+        const right = inp.value.trim().toLowerCase() === inp.dataset.ans;
+        inp.classList.toggle('ok', right);
+        inp.classList.toggle('err', !right);
+        if (right) ok++;
+      });
+      checkResultEl.textContent = `Kết quả thử nghiệm: ${ok} / ${inputs.length} từ chính xác!`;
+      checkResultEl.style.color = ok === inputs.length ? 'var(--progress-green)' : 'var(--effort-gold-text)';
+    });
+
+    document.getElementById('ba-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const tokens = getTokens();
+      const blanks = [...selectedIndices].sort((a, b) => a - b).map((idx, n) => {
+        const ans = tokens[idx].replace(/[^a-zA-Z'-]/g, '');
+        return {
+          id: 'bl-' + Date.now() + '-' + n,
+          before: tokens.slice(Math.max(0, idx - 3), idx).join(' ') + ' ',
+          answer: ans,
+          after: ' ' + tokens.slice(idx + 1, idx + 4).join(' ')
+        };
+      });
+      const vis = document.getElementById('ba-vis').value;
+      const cls = LinguaFlowApp.getSelectedTeacherClass();
+      const store = LinguaFlowApp.getStore();
+      store.listeningLessons = store.listeningLessons || [];
+      store.listeningLessons.unshift({
+        id: 'ls-' + Date.now(),
+        title: document.getElementById('ba-title').value.trim(),
+        level: document.getElementById('ba-level').value,
+        source: LinguaFlowApp.getActiveUser('teacher').name,
+        visibility: vis,
+        classCode: vis === 'public' ? null : (cls === 'ALL' ? 'LOP01' : cls),
+        authorRole: 'teacher',
+        duration: '01:45',
+        transcript: [{ time: '00:00', speaker: 'Audio', en: scriptEl.value.trim(), vi: document.getElementById('ba-vi').value.trim() }],
+        blanks
+      });
+      LinguaFlowApp.saveStore(store);
+      renderLibrary();
+      LinguaFlowApp.toast(`✅ Đã xuất bản bài nghe mới (${blanks.length} từ khuyết) vào hệ thống!`, 'gold');
+    });
+
+    document.getElementById('ba-lib-list').addEventListener('click', (e) => {
+      const playB = e.target.closest('[data-play-id]');
+      if (playB) {
+        const ls = (LinguaFlowApp.getStore().listeningLessons || []).find(x => x.id === playB.dataset.playId);
+        const text = (ls?.transcript || []).map(t => t.en).join(' ');
+        if (text) LinguaFlowApp.speak(text);
+        return;
+      }
+      const delB = e.target.closest('[data-del-id]');
+      if (delB) {
+        const store = LinguaFlowApp.getStore();
+        store.listeningLessons = (store.listeningLessons || []).filter(x => x.id !== delB.dataset.delId);
+        LinguaFlowApp.saveStore(store);
+        renderLibrary();
+        LinguaFlowApp.toast('Đã xóa bài nghe khỏi kho.');
+      }
+    });
+
+    renderTokensAndPreview();
+    renderLibrary();
   </script>
 </body>
 </html>

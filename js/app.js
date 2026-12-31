@@ -692,8 +692,7 @@
         group: 'Chấm bài & AI Insight',
         items: [
           { label: 'Chấm Bài & Nhận xét', href: 'teacher-grading.html', icon: '✅', pill: '12' },
-          { label: 'Bản đồ điểm mù kiến thức', href: 'teacher-blindspot.html', icon: '🧭', pill: 'AI', ai: true },
-          { label: 'Insight AI Chatbot', href: 'teacher-insight.html', icon: '🤖', pill: 'NEW', ai: true }
+          { label: 'Điểm mù & AI Insight', href: 'teacher-blindspot.html', icon: '🧭', pill: 'AI', ai: true }
         ]
       },
       {
@@ -777,7 +776,7 @@
         { text: 'Duyệt bộ từ vựng CEFR cho cả 5 lớp LOP01–LOP05', done: true },
         { text: 'Gửi nhắc nhở nhóm 11 SV nguy cơ mất Streak', done: true },
         { text: 'Chấm 24 bài Speaking & Writing chờ duyệt (5 lớp)', done: false, href: 'teacher-grading.html', cta: 'Chấm ngay →', color: 'var(--brand-teal)' },
-        { text: 'Xem lại 3 điểm mù kiến thức nổi bật toàn khóa', done: false, href: 'teacher-insight.html', cta: 'Mở →', color: 'var(--quiz-indigo)' }
+        { text: 'Xem lại 3 điểm mù kiến thức nổi bật toàn khóa', done: false, href: 'teacher-blindspot.html#insight', cta: 'Mở →', color: 'var(--quiz-indigo)' }
       ],
       blindSpots: [
         { id: 'bs-c3', topic: 'Câu điều kiện loại 3', shortTopic: 'ĐK loại 3', category: 'Ngữ pháp B1', weakPct: 62, weakCount: 161, total: 260, detail: '161/260 SV nhầm cấu trúc had + V3 và would have + V3.', cta: '⚡ Bơm Mini-Test 3 phút', toastMsg: '⚡ Đã bơm Mini-Test Câu điều kiện loại 3 tới 161 SV (5 lớp)!' },
@@ -873,6 +872,12 @@
     if (chip) {
       chip.textContent = valid === 'ALL' ? 'GIẢNG VIÊN • TẤT CẢ 5 LỚP' : `GIẢNG VIÊN • ${valid}`;
     }
+    const rightPanelEl = document.getElementById('app-right-panel');
+    if (rightPanelEl) {
+      const store = getStore();
+      const user = getActiveUser('teacher');
+      rightPanelEl.innerHTML = renderRightPanel('teacher', user, store);
+    }
     window.dispatchEvent(new CustomEvent('lf:teacher-class-change', {
       detail: { classCode: valid, data: TEACHER_CLASSES[valid] }
     }));
@@ -948,11 +953,114 @@
 
   function renderRightPanel(role, user, store) {
     const apWidgets = (store.systemConfig && store.systemConfig.appearance && store.systemConfig.appearance.widgets) || { leaderboard: true, streak: true };
-    const students = store.users.filter(u => u.role === 'student').sort((a, b) => (b.weeklyStars || 0) - (a.weeklyStars || 0)).slice(0, 3);
     const initials = user.name.split(' ').slice(-2).map(w => w[0]).join('').toUpperCase();
-    const modeText = role === 'teacher'
-      ? `Giảng viên • Lớp ${user.classCode || 'LF-67TTNT1'}`
-      : role === 'admin'
+
+    if (role === 'teacher') {
+      const selectedCls = getSelectedTeacherClass();
+      const clsData = TEACHER_CLASSES[selectedCls] || TEACHER_CLASSES.ALL;
+      const topBlind = [...(clsData.blindSpots || [])].sort((a, b) => b.weakPct - a.weakPct)[0];
+
+      const allSubs = Array.isArray(store.submissions) ? store.submissions : [];
+      const classSubs = allSubs.filter(s => s.status !== 'ai-graded' && (selectedCls === 'ALL' || !s.classCode || s.classCode === selectedCls || s.classCode === 'LF-67TTNT1'));
+      const gradedCount = classSubs.filter(s => s.status === 'graded').length;
+      const pendingLocal = classSubs.filter(s => s.status !== 'graded').length;
+      const totalQueue = classSubs.length;
+      const gradedPct = totalQueue ? Math.round((gradedCount / totalQueue) * 100) : 100;
+
+      const classStudents = (store.users || [])
+        .filter(u => u.role === 'student' && (selectedCls === 'ALL' || u.classCode === selectedCls))
+        .sort((a, b) => (b.weeklyStars || b.stars || 0) - (a.weeklyStars || a.stars || 0))
+        .slice(0, 3);
+      const fallbackStudents = classStudents.length
+        ? classStudents
+        : (store.users || []).filter(u => u.role === 'student').sort((a, b) => (b.weeklyStars || 0) - (a.weeklyStars || 0)).slice(0, 3);
+
+      const onGradingPage = location.pathname.includes('teacher-grading.html');
+
+      return `
+        <div class="card" style="padding:16px;">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px;">
+            <div style="display:flex;align-items:center;gap:10px;min-width:0;">
+              <div style="width:40px;height:40px;border-radius:12px;background:var(--flow-gradient);color:#fff;display:grid;place-items:center;font-weight:800;font-size:13.5px;flex-shrink:0;box-shadow:0 6px 14px rgba(14,124,155,.25);">${initials}</div>
+              <div style="min-width:0;">
+                <strong style="font-size:13.5px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${user.name}</strong>
+                <small style="color:var(--brand-teal);font-size:11.5px;font-weight:700;">${clsData.shortLabel} • ${clsData.studentCount} SV</small>
+              </div>
+            </div>
+            <a href="notifications.html" class="theme-toggle" style="width:32px;height:32px;font-size:14px;flex-shrink:0;" title="Thông báo">🔔</a>
+          </div>
+          <div style="padding:12px;border-radius:12px;background:linear-gradient(135deg, rgba(13,148,136,.10), rgba(79,70,229,.08));border:1px solid rgba(13,148,136,.24);">
+            <div style="display:flex;justify-content:space-between;align-items:center;font-size:12px;font-weight:700;margin-bottom:6px;">
+              <span style="color:var(--text-primary);">✅ Tiến độ chấm bài</span>
+              <span style="color:var(--brand-teal);">${gradedCount}/${totalQueue} bài (${gradedPct}%)</span>
+            </div>
+            <div class="progress" style="height:6px;background:rgba(13,148,136,.16);">
+              <div class="progress-bar" style="width:${gradedPct}%;background:var(--brand-teal);"></div>
+            </div>
+            <div style="display:flex;justify-content:space-between;font-size:11.5px;margin-top:8px;color:var(--text-secondary);">
+              <span>🔥 Streak dạy: <strong style="color:var(--brand-teal);">${clsData.streak} ngày</strong></span>
+              <span>📊 Nộp bài: <strong>${clsData.avgCompletion}</strong></span>
+            </div>
+          </div>
+        </div>
+
+        <div class="card" style="padding:16px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+            <strong style="font-size:13.5px;">⚡ Việc cần xử lý gấp</strong>
+            <span class="badge badge-coral" style="font-size:10.5px;">${clsData.shortLabel}</span>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:8px;">
+            <a href="teacher-grading.html" style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 11px;border-radius:11px;background:var(--effort-gold-bg);border:1px solid rgba(245,158,11,.28);font-size:12.5px;transition:transform .15s ease;">
+              <div>
+                <strong style="display:block;color:var(--effort-gold-text);">🎙️ Chấm Nói / Viết AI</strong>
+                <small style="color:var(--text-secondary);font-size:11px;">${pendingLocal > 0 ? `${pendingLocal} bài đang chờ trong Studio` : 'Đã chấm xong hàng đợi!'}</small>
+              </div>
+              <span style="font-weight:800;color:var(--effort-gold-text);">→</span>
+            </a>
+            ${topBlind ? `
+            <a href="teacher-blindspot.html" style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 11px;border-radius:11px;background:var(--alert-coral-bg);border:1px solid rgba(244,63,94,.24);font-size:12.5px;">
+              <div style="min-width:0;">
+                <strong style="display:block;color:var(--alert-coral);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">🧭 Điểm mù: ${topBlind.shortTopic}</strong>
+                <small style="color:var(--text-secondary);font-size:11px;">${topBlind.weakPct}% SV yếu (${topBlind.weakCount}/${topBlind.total} SV)</small>
+              </div>
+              <span style="font-weight:800;color:var(--alert-coral);">→</span>
+            </a>` : ''}
+            <a href="teacher-class-roster.html" style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 11px;border-radius:11px;background:var(--bg-surface-2);border:1px solid var(--border-subtle);font-size:12.5px;">
+              <div>
+                <strong style="display:block;color:var(--text-primary);">🚨 Hỗ trợ SV mất Streak</strong>
+                <small style="color:var(--text-muted);font-size:11px;">${clsData.urgentSupport} SV cần nhắc nhở hôm nay</small>
+              </div>
+              <span style="font-weight:800;color:var(--text-muted);">→</span>
+            </a>
+          </div>
+        </div>
+
+        <div class="card" style="padding:16px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+            <strong style="font-size:13.5px;">🌟 SV Nổi bật ${clsData.shortLabel}</strong>
+            <a href="teacher-class-roster.html" style="font-size:12px;color:var(--brand-teal);font-weight:600;">Xem ${clsData.studentCount} SV</a>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:7px;">
+            ${fallbackStudents.map((s, idx) => `
+              <div style="display:flex;align-items:center;justify-content:space-between;padding:8px 10px;border-radius:10px;background:var(--bg-surface-2);font-size:12px;">
+                <div style="min-width:0;">
+                  <strong style="display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">#${idx + 1} ${s.name}</strong>
+                  <div style="font-size:10.5px;color:var(--text-muted);">${s.level || 'B1'} • 🔥 ${s.streak || 0} ngày</div>
+                </div>
+                <strong style="color:var(--effort-gold-text);white-space:nowrap;">${s.stars || s.weeklyStars || 0} ⭐</strong>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+
+        <a href="${onGradingPage ? 'teacher-upload-exam.html' : 'teacher-grading.html'}" class="btn btn-lg" style="background:var(--flow-gradient);color:#fff;width:100%;border-radius:999px;font-size:13.5px;box-shadow:0 8px 20px rgba(13,148,136,.25);">
+          ${onGradingPage ? '📤 Giao bài tập mới cho lớp' : '✨ Mở AI Co-Grading Studio'}
+        </a>
+      `;
+    }
+
+    const students = store.users.filter(u => u.role === 'student').sort((a, b) => (b.weeklyStars || 0) - (a.weeklyStars || 0)).slice(0, 3);
+    const modeText = role === 'admin'
         ? 'Quản trị Kho Công khai & Hệ thống'
         : (user.classCode ? `SV Lớp ${user.classCode}` : '🌐 Người học Tự do (Kho Công khai)');
     const goalCur = role === 'student' ? Math.min(15, user.weeklyStars || 12) : 15;
@@ -992,8 +1100,8 @@
           `).join('')}
         </div>
       </div>` : ''}
-      <a href="${role === 'teacher' ? 'teacher-upload-exam.html' : role === 'admin' ? 'admin-config.html' : 'student-quiz.html'}" class="btn btn-lg" style="background:#0A2540;color:#fff;width:100%;border-radius:999px;font-size:13.5px;">
-        ⚡ ${role === 'teacher' ? 'Giao bài mới cho lớp' : role === 'admin' ? 'Quản lý Kho Công khai' : 'Làm Quiz +3 Sao ngay'}
+      <a href="${role === 'admin' ? 'admin-config.html' : 'student-quiz.html'}" class="btn btn-lg" style="background:#0A2540;color:#fff;width:100%;border-radius:999px;font-size:13.5px;">
+        ⚡ ${role === 'admin' ? 'Quản lý Kho Công khai' : 'Làm Quiz +3 Sao ngay'}
       </a>
     `;
   }
@@ -1013,6 +1121,12 @@
           ? (selectedTeacherCls === 'ALL' ? 'GIẢNG VIÊN • TẤT CẢ 5 LỚP' : `GIẢNG VIÊN • ${selectedTeacherCls}`)
           : 'QUẢN TRỊ HỆ THỐNG';
       const items = MENUS[role] || MENUS.student;
+      if (role === 'teacher' && Array.isArray(store.submissions) && store.submissions.length) {
+        const livePending = store.submissions.filter(s => s.status !== 'graded' && s.status !== 'ai-graded').length;
+        items.forEach(g => (g.items || []).forEach(it => {
+          if (it.href === 'teacher-grading.html') it.pill = livePending > 0 ? String(livePending) : '✓';
+        }));
+      }
       const isGrouped = Boolean(items[0] && items[0].group);
 
       sidebarEl.innerHTML = `

@@ -3,10 +3,11 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Quản lý Lớp &amp; Chấm bài — LinguaFlow</title>
+  <title>AI Co-Grading Studio — Chấm bài Nói &amp; Viết | LinguaFlow</title>
   <link rel="stylesheet" href="../css/style.css" />
   <link rel="stylesheet" href="../css/motion.css" />
   <link rel="stylesheet" href="../css/responsive.css" />
+  <link rel="stylesheet" href="../css/teacher-grading.css" />
 </head>
 <body>
   <div class="app-shell">
@@ -14,60 +15,72 @@
     <div class="main-area">
       <header class="topbar" id="app-topbar"></header>
       <main class="page-content">
-        <section class="card" data-reveal style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:14px;">
-          <div>
-            <h1 class="card-title" style="font-size:20px;">✅ Quản lý Lớp học &amp; Chấm bài Nói / Viết</h1>
-            <p class="card-sub">Chia sẻ mã lớp để sinh viên tham gia; người học tự do bên ngoài vẫn học bình thường.</p>
-          </div>
-          <div style="display:flex;gap:10px;align-items:center;">
-            <span class="badge badge-teal mono" style="font-size:14px;padding:8px 14px;">LF-67TTNT1</span>
-            <button class="btn btn-secondary btn-sm" id="btn-copy-code">📋 Sao chép mã lớp</button>
-          </div>
-        </section>
+        <div class="gs-shell">
+          <!-- Studio Command Header -->
+          <section class="gs-header" data-reveal>
+            <div class="gs-header-left">
+              <h1>
+                <span>✨ AI Co-Grading Studio</span>
+                <span class="badge badge-indigo">CEFR Rubric 4 Trục</span>
+              </h1>
+              <p class="gs-header-sub">Chấm bài Nói (Waveform + IPA từng từ) &amp; Viết (AI Highlight + Ghim nhận xét) đồng bộ trực tiếp vào hồ sơ sinh viên.</p>
+            </div>
+            <div class="gs-header-actions">
+              <div style="min-width:230px;">
+                <div style="display:flex;justify-content:space-between;gap:14px;font-size:12px;font-weight:700;margin-bottom:5px;white-space:nowrap;">
+                  <span style="color:var(--text-muted);">Tiến độ hàng đợi</span>
+                  <span style="color:var(--brand-teal);" id="gs-progress-text">Đang tải...</span>
+                </div>
+                <div class="progress" style="height:7px;">
+                  <div class="progress-bar" id="gs-progress-bar" style="width:0%;background:var(--brand-teal);"></div>
+                </div>
+              </div>
+              <button class="btn btn-secondary btn-sm" id="btn-copy-code" type="button">📋 Copy mã lớp</button>
+            </div>
+          </section>
 
-        <section class="card" data-reveal data-reveal-delay="1">
-          <h2 class="card-title" style="margin-bottom:14px;">Danh sách bài nộp gần nhất</h2>
-          <div class="table-wrap">
-            <table class="table">
-              <thead><tr><th>Sinh viên</th><th>Loại bài</th><th>Nội dung</th><th>Gợi ý từ AI</th><th>Trạng thái</th><th>Chấm điểm</th></tr></thead>
-              <tbody id="sub-body"></tbody>
-            </table>
-          </div>
-        </section>
+          <!-- Filter & Queue Navigation -->
+          <section class="gs-toolbar" data-reveal data-reveal-delay="1">
+            <div class="gs-filters" id="gs-filters" role="tablist" aria-label="Lọc danh sách bài nộp">
+              <button type="button" class="gs-filter-pill active" data-filter="ALL">Tất cả bài nộp</button>
+              <button type="button" class="gs-filter-pill" data-filter="pending">⏳ Chờ chấm</button>
+              <button type="button" class="gs-filter-pill" data-filter="graded">✅ Đã chấm</button>
+              <button type="button" class="gs-filter-pill" data-filter="Speaking">🎙️ Speaking</button>
+              <button type="button" class="gs-filter-pill" data-filter="Writing">✍️ Writing</button>
+            </div>
+            <div class="gs-nav-controls">
+              <button type="button" class="btn btn-secondary btn-sm" id="gs-prev-btn">← Bài trước <span class="gs-kbd">K</span></button>
+              <button type="button" class="btn btn-secondary btn-sm" id="gs-next-btn">Bài tiếp → <span class="gs-kbd">J</span></button>
+            </div>
+          </section>
+
+          <!-- Horizontal Submission Queue Rail -->
+          <section class="gs-queue-rail" id="gs-queue-rail" aria-label="Hàng đợi bài nộp" data-reveal data-reveal-delay="1"></section>
+
+          <!-- Split-Screen Co-Grading Workspace -->
+          <section class="gs-workspace" data-reveal data-reveal-delay="2">
+            <div class="gs-pane" id="gs-left-pane"></div>
+            <aside class="gs-pane" id="gs-right-pane"></aside>
+          </section>
+        </div>
       </main>
     </div>
   </div>
 
   <script src="../js/config.js"></script>
   <script src="../js/app.js"></script>
+  <script src="../js/modules/teacher-grading.js"></script>
   <script>
-    LinguaFlowApp.renderShell({ role: 'teacher', active: 'teacher-grading.html', pageTitle: 'Lớp học & Chấm bài' });
+    LinguaFlowApp.renderShell({ role: 'teacher', active: 'teacher-grading.html', pageTitle: 'AI Co-Grading Studio' });
+
     document.getElementById('btn-copy-code').addEventListener('click', () => {
-      navigator.clipboard?.writeText('LF-67TTNT1');
-      LinguaFlowApp.toast('📋 Đã sao chép mã lớp LF-67TTNT1!');
+      const cls = LinguaFlowApp.getSelectedTeacherClass();
+      const code = cls === 'ALL' ? 'LOP01' : cls;
+      navigator.clipboard?.writeText(code);
+      LinguaFlowApp.toast(`📋 Đã sao chép mã lớp ${code}!`);
     });
 
-    function renderSubs() {
-      const store = LinguaFlowApp.getStore();
-      document.getElementById('sub-body').innerHTML = store.submissions.map(s => `
-        <tr>
-          <td><strong>${s.student}</strong><div style="font-size:12px;color:var(--text-muted)">${s.submittedAt}</div></td>
-          <td><span class="badge badge-indigo">${s.type}</span></td>
-          <td>${s.title}</td>
-          <td style="font-size:13px;color:var(--text-secondary);">${s.aiHint}</td>
-          <td>${s.status === 'graded' ? `<span class="badge badge-green">Đã chấm: ${s.score}/10</span>` : '<span class="badge badge-gold">Chờ chấm</span>'}</td>
-          <td><button class="btn btn-primary btn-sm btn-grade" data-id="${s.id}">${s.status === 'graded' ? 'Sửa điểm' : 'Chấm 9.0'}</button></td>
-        </tr>
-      `).join('');
-    }
-    document.getElementById('sub-body').addEventListener('click', (e) => {
-      const b = e.target.closest('.btn-grade');
-      if (!b) return;
-      const store = LinguaFlowApp.getStore();
-      const s = store.submissions.find(x => x.id === b.dataset.id);
-      if (s) { s.status = 'graded'; s.score = 9.0; LinguaFlowApp.saveStore(store); renderSubs(); LinguaFlowApp.toast(`✅ Đã chấm 9.0 cho bài của ${s.student}!`, 'gold'); }
-    });
-    renderSubs();
+    LinguaFlowGradingStudio.mountGradingStudio();
   </script>
 </body>
 </html>

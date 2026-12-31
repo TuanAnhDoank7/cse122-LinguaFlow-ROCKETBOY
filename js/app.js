@@ -699,13 +699,14 @@
         group: 'Tương tác',
         items: [
           { label: 'Chat SV & Đồng nghiệp', href: 'teacher-chat.html', icon: '💬', pill: 'CHAT' },
-          { label: 'Feedback SV & Báo Admin', href: 'teacher-feedback.html', icon: '📩', pill: '3' }
+          { label: 'Feedback & Báo Admin', href: 'teacher-feedback.html', icon: '📩', pill: '3' }
         ]
       }
     ],
     admin: [
       { label: 'Dashboard Quản trị', href: 'admin-dashboard.html', icon: '🛡️' },
       { label: 'Quản lý Tài khoản', href: 'admin-users.html', icon: '👥' },
+      { label: 'Giám sát Gian lận', href: 'admin-anticheat.html', icon: '🚨', pill: 'NEW' },
       { label: 'Kho Công khai & Cấu hình', href: 'admin-config.html', icon: '⚙️', pill: '4 TAB' },
       { label: 'Kiểm soát AI & Chatbot', href: 'admin-ai-control.html', icon: '🤖', pill: 'AI', ai: true },
       { label: 'Quản lý Giao diện', href: 'admin-appearance.html', icon: '🎨', pill: 'UI' },

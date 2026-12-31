@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Giám sát Gian lận &amp; Cảnh báo Thi cử — LinguaFlow Admin</title>
+  <link rel="stylesheet" href="../css/style.css" />
+  <link rel="stylesheet" href="../css/motion.css" />
+  <link rel="stylesheet" href="../css/responsive.css" />
+  <style>
+    .ac-rules-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+    .ac-rule-box {
+      padding: 14px 16px;
+      border-radius: 14px;
+      background: var(--bg-surface-2);
+      border: 1px solid var(--border-subtle);
+      font-size: 13px;
+    }
+    .ac-rule-box strong { display: block; font-size: 13.5px; margin-bottom: 4px; color: var(--text-primary); }
+    .ac-rule-box span { color: var(--text-muted); line-height: 1.45; }
+    @media (max-width: 960px) { .ac-rules-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    @media (max-width: 600px) { .ac-rules-grid { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar" id="app-sidebar"></aside>
+    <div class="main-area">
+      <header class="topbar" id="app-topbar"></header>
+      <main class="page-content">
+        <div class="bento-body">
+          <div style="display:flex;flex-direction:column;gap:20px;">
+            <!-- KPI Row -->
+            <section class="grid-4" data-reveal>
+              <div class="stat-card">
+                <div class="stat-label">Tổng cảnh báo ghi nhận</div>
+                <div class="stat-value" id="ac-total">0</div>
+                <div class="stat-trend">Theo dõi thời gian thực</div>
+              </div>
+              <div class="stat-card">
+                <div class="stat-label">🔴 Mức 3 — Nghiêm trọng</div>
+                <div class="stat-value" style="color:var(--alert-coral);" id="ac-high">0</div>
+                <div class="stat-trend">Tự động gắn cờ GV phụ trách</div>
+              </div>
+              <div class="stat-card">
+                <div class="stat-label">🟠 Mức 2 — Trung bình</div>
+                <div class="stat-value" style="color:var(--effort-gold-text);" id="ac-medium">0</div>
+                <div class="stat-trend">Copy/Paste, gõ quá nhanh</div>
+              </div>
+              <div class="stat-card">
+                <div class="stat-label">📢 Đã liên kết báo GV</div>
+                <div class="stat-value" style="color:var(--brand-teal);" id="ac-notified">0</div>
+                <div class="stat-trend">Hiện trực tiếp ở Dashboard GV</div>
+              </div>
+            </section>
+
+            <!-- 4 Monitored Behaviors Legend -->
+            <section class="card" data-reveal data-reveal-delay="1">
+              <div class="card-header" style="flex-wrap:wrap;gap:10px;">
+                <div>
+                  <h1 class="card-title" style="font-size:19px;">🛡️ Hệ thống Giám sát Hành vi Lạ &amp; Liên kết Giảng viên</h1>
+                  <p class="card-sub">Phát hiện tự động 4 nhóm dấu hiệu bất thường trong bài Quiz/Thi, phân 3 mức cảnh báo và đẩy thẳng tới tài khoản Giảng viên phụ trách lớp.</p>
+                </div>
+                <button type="button" class="btn btn-primary btn-sm" id="btn-sim-alert">🧪 Giả lập cảnh báo mới (Test)</button>
+              </div>
+              <div class="ac-rules-grid">
+                <div class="ac-rule-box">
+                  <strong>🪟 1. Thoát trang khi làm bài</strong>
+                  <span>Bắt sự kiện rời tab / đổi cửa sổ (<code>visibilitychange</code>). 1 lần: Nhẹ • 2 lần: Trung bình • ≥3 lần: Nghiêm trọng.</span>
+                </div>
+                <div class="ac-rule-box">
+                  <strong>⚡ 2. Chọn đúng quá nhanh</strong>
+                  <span>Đạt ≥80% câu đúng nhưng tốc độ trung bình &lt;2.5 giây/câu → Cảnh báo Mức 2–3.</span>
+                </div>
+                <div class="ac-rule-box">
+                  <strong>⌨️ 3. Gõ phím nhanh &amp; mượt bất thường</strong>
+                  <span>Theo dõi tốc độ nhập liệu &gt;115 WPM liên tục không khoảng dừng tự nhiên trong Writing/Speaking.</span>
+                </div>
+                <div class="ac-rule-box">
+                  <strong>📋 4. Hành động Copy / Paste</strong>
+                  <span>Phát hiện thao tác dán văn bản (<code>paste</code>) hoặc sao chép đề thi → Ghi nhận số từ &amp; báo GV.</span>
+                </div>
+              </div>
+            </section>
+
+            <!-- Filterable Alerts Table -->
+            <section class="card" data-reveal data-reveal-delay="2">
+              <div class="card-header" style="flex-wrap:wrap;gap:10px;">
+                <div>
+                  <h2 class="card-title" style="font-size:17px;">📋 Nhật ký Cảnh báo Hành vi Bất thường</h2>
+                  <p class="card-sub" id="ac-summary">Đang nạp nhật ký giám sát...</p>
+                </div>
+                <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+                  <input class="input" id="ac-search" autocomplete="off" placeholder="Tìm tên SV, bài thi..." style="width:185px;" />
+                  <select class="select" id="ac-sev" autocomplete="off" style="width:150px;">
+                    <option value="ALL" selected>Mọi mức cảnh báo</option>
+                    <option value="high">🔴 Mức 3: Nghiêm trọng</option>
+                    <option value="medium">🟠 Mức 2: Trung bình</option>
+                    <option value="low">🟡 Mức 1: Nhẹ</option>
+                  </select>
+                  <select class="select" id="ac-type" autocomplete="off" style="width:170px;">
+                    <option value="ALL" selected>Mọi hành vi</option>
+                    <option value="tab_switch">🪟 Thoát trang</option>
+                    <option value="fast_accuracy">⚡ Chọn đúng quá nhanh</option>
+                    <option value="fast_typing">⌨️ Gõ phím bất thường</option>
+                    <option value="copy_paste">📋 Copy / Paste</option>
+                  </select>
+                  <select class="select" id="ac-class" autocomplete="off" style="width:130px;">
+                    <option value="ALL" selected>Tất cả lớp</option>
+                    <option value="LOP01">LOP01</option>
+                    <option value="LOP02">LOP02</option>
+                    <option value="LOP03">LOP03</option>
+                    <option value="LOP04">LOP04</option>
+                    <option value="LOP05">LOP05</option>
+                    <option value="Tự do">Tự do</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="table-wrap" style="overflow-x:auto;">
+                <table class="table">
+                  <thead>
+                    <tr>
+                      <th>Học viên &amp; Lớp</th>
+                      <th>Hành vi phát hiện</th>
+                      <th>Mức cảnh báo</th>
+                      <th>Giảng viên liên kết</th>
+                      <th>Trạng thái</th>
+                      <th>Thao tác</th>
+                    </tr>
+                  </thead>
+                  <tbody id="ac-body"></tbody>
+                </table>
+              </div>
+            </section>
+          </div>
+          <aside class="right-panel" id="app-right-panel"></aside>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <script src="../js/config.js"></script>
+  <script src="../js/app.js"></script>
+  <script src="../js/db-fallback.js"></script>
+  <script src="../js/api.js"></script>
+  <script src="../js/main.js"></script>
+  <script src="../js/anticheat.js"></script>
+  <script>
+    LinguaFlowApp.renderShell({ role: 'admin', active: 'admin-anticheat.html', pageTitle: 'Giám sát Gian lận' });
+    LinguaFlowMain.boot({ role: 'admin' });
+
+    function esc(s) {
+      return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    }
+
+    function fmtTime(iso) {
+      try {
+        return new Date(iso).toLocaleString('vi-VN', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
+      } catch (_) { return iso || ''; }
+    }
+
+    function renderAlerts() {
+      const logs = LinguaFlowAntiCheat.getLogs();
+      document.getElementById('ac-total').textContent = logs.length;
+      document.getElementById('ac-high').textContent = logs.filter(l => l.severity === 'high').length;
+      document.getElementById('ac-medium').textContent = logs.filter(l => l.severity === 'medium').length;
+      document.getElementById('ac-notified').textContent = logs.filter(l => l.status === 'notified_teacher').length;
+
+      const q = (document.getElementById('ac-search').value || '').trim().toLowerCase();
+      const sev = document.getElementById('ac-sev').value;
+      const type = document.getElementById('ac-type').value;
+      const cls = document.getElementById('ac-class').value;
+
+      const filtered = logs.filter(l => {
+        if (sev !== 'ALL' && l.severity !== sev) return false;
+        if (type !== 'ALL' && l.type !== type) return false;
+        if (cls !== 'ALL' && l.classCode !== cls) return false;
+        if (q && !(l.studentName.toLowerCase().includes(q) || l.examTitle.toLowerCase().includes(q) || l.detail.toLowerCase().includes(q))) return false;
+        return true;
+      });
+
+      document.getElementById('ac-summary').textContent = `Hiển thị ${filtered.length} / ${logs.length} cảnh báo (tự động đồng bộ với Dashboard Giảng viên).`;
+
+      const tbody = document.getElementById('ac-body');
+      tbody.innerHTML = filtered.length ? filtered.map(l => {
+        const tm = LinguaFlowAntiCheat.TYPE_META[l.type] || { icon: '⚠️', label: l.type };
+        const sm = LinguaFlowAntiCheat.SEVERITY_META[l.severity] || LinguaFlowAntiCheat.SEVERITY_META.medium;
+        const statusHtml = l.status === 'resolved'
+          ? '<span class="badge badge-green">✓ Đã xử lý</span>'
+          : l.status === 'notified_teacher'
+            ? '<span class="badge badge-indigo">📢 Đã báo GV</span>'
+            : '<span class="badge badge-gold">🆕 Mới ghi nhận</span>';
+
+        return `
+          <tr>
+            <td>
+              <strong>${esc(l.studentName)}</strong>
+              <div style="font-size:12px;color:var(--text-muted);">${esc(l.classCode)} • ${fmtTime(l.createdAt)}</div>
+            </td>
+            <td>
+              <div style="font-weight:700;font-size:13px;">${tm.icon} ${esc(tm.label)}</div>
+              <div style="font-size:12.2px;color:var(--text-secondary);margin-top:2px;">${esc(l.detail)}</div>
+              <div style="font-size:11.5px;color:var(--text-muted);margin-top:2px;">Bài: ${esc(l.examTitle)}</div>
+            </td>
+            <td><span class="badge ${sm.badge}">${esc(sm.label)}</span></td>
+            <td>
+              <strong style="font-size:12.8px;">${esc(l.teacherName)}</strong>
+              <div style="font-size:11.5px;color:var(--text-muted);">Phụ trách ${esc(l.classCode)}</div>
+            </td>
+            <td>${statusHtml}</td>
+            <td>
+              <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                ${l.status !== 'notified_teacher' && l.status !== 'resolved'
+                  ? `<button type="button" class="btn btn-primary btn-sm" data-act="notify" data-id="${esc(l.id)}">📢 Báo GV</button>`
+                  : ''}
+                ${l.status !== 'resolved'
+                  ? `<button type="button" class="btn btn-secondary btn-sm" data-act="resolve" data-id="${esc(l.id)}">✓ Xử lý</button>`
+                  : ''}
+              </div>
+            </td>
+          </tr>
+        `;
+      }).join('') : '<tr><td colspan="6" style="text-align:center;padding:24px;color:var(--text-muted);">Không có cảnh báo nào khớp bộ lọc.</td></tr>';
+    }
+
+    ['ac-search', 'ac-sev', 'ac-type', 'ac-class'].forEach(id => {
+      document.getElementById(id).addEventListener('input', renderAlerts);
+      document.getElementById(id).addEventListener('change', renderAlerts);
+    });
+
+    document.getElementById('ac-body').addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-act]');
+      if (!btn) return;
+      const act = btn.dataset.act;
+      const id = btn.dataset.id;
+      if (act === 'notify') {
+        LinguaFlowAntiCheat.updateLogStatus(id, 'notified_teacher');
+        LinguaFlowApp.toast('📢 Đã đẩy cảnh báo trực tiếp sang Dashboard của Giảng viên phụ trách!', 'gold');
+      } else if (act === 'resolve') {
+        LinguaFlowAntiCheat.updateLogStatus(id, 'resolved');
+        LinguaFlowApp.toast('✅ Đã đánh dấu cảnh báo hoàn tất xử lý.');
+      }
+      renderAlerts();
+    });
+
+    document.getElementById('btn-sim-alert').addEventListener('click', () => {
+      const samples = [
+        { type: 'copy_paste', severity: 'high', detail: 'Phát hiện dán 145 từ vào khung Writing và chuyển tab 2 lần.' },
+        { type: 'fast_accuracy', severity: 'high', detail: 'Chọn đúng 10/10 câu (100%) chỉ trong 12 giây (~1.2s/câu).' },
+        { type: 'fast_typing', severity: 'medium', detail: 'Tốc độ gõ đạt 138 WPM liên tục bất thường trong bài Speaking/Writing.' },
+        { type: 'tab_switch', severity: 'medium', detail: 'Rời tab làm bài 2 lần liên tiếp trong khi đồng hồ vẫn chạy.' }
+      ];
+      const pick = samples[Math.floor(Math.random() * samples.length)];
+      LinguaFlowAntiCheat.recordEvent({
+        user: { id: 'sv-001', name: 'Đoàn Văn Tuấn Anh', email: 'studentdvta@linguaflow.edu.vn', classCode: 'LOP01' },
+        type: pick.type,
+        severity: pick.severity,
+        examTitle: 'Quiz Kiểm thử Anti-Cheat (LOP01)',
+        detail: pick.detail
+      });
+      renderAlerts();
+      LinguaFlowApp.toast('🧪 Đã tạo cảnh báo thử nghiệm & liên kết sang GV. Lê Đình Đức (LOP01)!', 'gold');
+    });
+
+    window.addEventListener('storage', (e) => {
+      if (e.key === 'lf_anticheat_logs_v1') renderAlerts();
+    });
+
+    renderAlerts();
+  </script>
+</body>
+</html>

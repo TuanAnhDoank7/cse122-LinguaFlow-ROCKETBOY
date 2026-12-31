@@ -1,0 +1,204 @@
+/* =========================================================
+   LinguaFlow Student Visuals — css/student-visuals.css
+   Pure CSS3 (SVG Radar, 28-Day Streak Heatmap, Audio Waveform,
+   Pulsing Roadmap & Quick-Fix Blindspot Cards)
+   ========================================================= */
+
+/* Interactive 4-Skill Radar Chart */
+.lf-radar-wrap {
+  display: grid;
+  grid-template-columns: minmax(210px, 240px) minmax(0, 1fr);
+  gap: 18px;
+  align-items: center;
+}
+@media (max-width: 720px) {
+  .lf-radar-wrap { grid-template-columns: 1fr; }
+}
+.lf-radar-svg {
+  width: 100%;
+  max-width: 240px;
+  height: auto;
+  display: block;
+  margin: 0 auto;
+  overflow: visible;
+}
+.lf-radar-poly {
+  fill: rgba(13, 148, 136, 0.22);
+  stroke: var(--brand-teal);
+  stroke-width: 2.5;
+  stroke-linejoin: round;
+  transition: all 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.lf-radar-dot {
+  fill: var(--bg-surface);
+  stroke: var(--brand-teal);
+  stroke-width: 2.6;
+  cursor: pointer;
+  transition: r 0.16s ease, fill 0.16s ease;
+}
+.lf-radar-dot:hover {
+  r: 6.5;
+  fill: var(--brand-teal);
+}
+.lf-radar-label {
+  font-size: 11px;
+  font-weight: 700;
+  fill: var(--text-secondary);
+}
+.lf-skill-row {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: var(--bg-surface-2);
+  border: 1px solid var(--border-subtle);
+  transition: border-color 0.16s ease, transform 0.16s ease;
+}
+.lf-skill-row:hover, .lf-skill-row.highlight {
+  border-color: var(--brand-teal);
+  transform: translateY(-1px);
+}
+
+/* 28-Day Streak Heatmap */
+.lf-hm-grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 6px;
+  margin-top: 10px;
+}
+.lf-hm-day-hdr {
+  font-size: 10.5px;
+  font-weight: 700;
+  color: var(--text-muted);
+  text-align: center;
+  padding-bottom: 2px;
+}
+.lf-hm-cell {
+  aspect-ratio: 1 / 1;
+  border-radius: 7px;
+  background: var(--bg-surface-2);
+  border: 1px solid var(--border-subtle);
+  position: relative;
+  cursor: pointer;
+  transition: transform 0.14s ease, border-color 0.14s ease;
+}
+.lf-hm-cell:hover {
+  transform: scale(1.12);
+  border-color: var(--brand-teal);
+  z-index: 4;
+}
+.lf-hm-cell.lv1 { background: rgba(13, 148, 136, 0.22); border-color: rgba(13, 148, 136, 0.3); }
+.lf-hm-cell.lv2 { background: rgba(13, 148, 136, 0.45); border-color: rgba(13, 148, 136, 0.5); }
+.lf-hm-cell.lv3 { background: rgba(13, 148, 136, 0.72); border-color: rgba(13, 148, 136, 0.75); }
+.lf-hm-cell.lv4 { background: var(--brand-teal); border-color: var(--brand-teal); box-shadow: 0 2px 8px rgba(13, 148, 136, 0.32); }
+.lf-hm-cell.today { outline: 2px solid var(--effort-gold); outline-offset: 1px; }
+.lf-hm-tooltip {
+  margin-top: 10px;
+  padding: 8px 12px;
+  border-radius: 10px;
+  background: var(--bg-surface-2);
+  border: 1px solid var(--border-subtle);
+  font-size: 12.2px;
+  color: var(--text-secondary);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.lf-hm-legend {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 11px;
+  color: var(--text-muted);
+}
+.lf-hm-swatch {
+  width: 11px;
+  height: 11px;
+  border-radius: 3px;
+  display: inline-block;
+}
+
+/* Live Audio Equalizer Waveform */
+.lf-wave-box {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  height: 28px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: rgba(13, 148, 136, 0.10);
+  border: 1px solid rgba(13, 148, 136, 0.25);
+}
+.lf-wave-bar {
+  width: 3px;
+  height: 6px;
+  border-radius: 999px;
+  background: var(--brand-teal);
+  opacity: 0.45;
+  transition: height 0.18s ease, opacity 0.18s ease;
+}
+.lf-wave-box.playing .lf-wave-bar {
+  opacity: 1;
+  animation: lfWaveDance 0.72s ease-in-out infinite alternate;
+}
+.lf-wave-box.playing .lf-wave-bar:nth-child(2n) { animation-duration: 0.56s; animation-delay: 0.12s; }
+.lf-wave-box.playing .lf-wave-bar:nth-child(3n) { animation-duration: 0.84s; animation-delay: 0.24s; }
+.lf-wave-box.playing .lf-wave-bar:nth-child(4n) { animation-duration: 0.62s; animation-delay: 0.08s; }
+.lf-wave-box.playing .lf-wave-bar:nth-child(5n) { animation-duration: 0.78s; animation-delay: 0.30s; }
+
+@keyframes lfWaveDance {
+  0% { height: 5px; }
+  50% { height: 20px; }
+  100% { height: 10px; }
+}
+
+/* Pulsing Status Dot (Active Station & Weak Blindspot) */
+.lf-pulse-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  display: inline-block;
+  position: relative;
+  flex-shrink: 0;
+}
+.lf-pulse-dot.teal { background: var(--brand-teal); }
+.lf-pulse-dot.coral { background: var(--alert-coral); }
+.lf-pulse-dot::after {
+  content: '';
+  position: absolute;
+  inset: -4px;
+  border-radius: 50%;
+  border: 2px solid currentColor;
+  opacity: 0.55;
+  animation: lfRingPulse 1.6s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+.lf-pulse-dot.teal::after { border-color: var(--brand-teal); }
+.lf-pulse-dot.coral::after { border-color: var(--alert-coral); }
+
+@keyframes lfRingPulse {
+  0% { transform: scale(0.65); opacity: 0.8; }
+  100% { transform: scale(1.7); opacity: 0; }
+}
+
+/* Quick-Fix Blindspot Inline Quiz */
+.lf-quickfix-box {
+  margin-top: 12px;
+  padding: 14px;
+  border-radius: 12px;
+  background: var(--bg-surface);
+  border: 1.5px solid rgba(13, 148, 136, 0.32);
+  display: none;
+}
+.lf-quickfix-box.open { display: block; }
+.lf-qf-opt {
+  width: 100%;
+  text-align: left;
+  justify-content: flex-start;
+  padding: 8px 12px;
+  font-size: 13px;
+}
+.lf-qf-opt.ok { border-color: var(--progress-green) !important; background: var(--progress-green-bg) !important; color: var(--progress-green) !important; font-weight: 700; }
+.lf-qf-opt.bad { border-color: var(--alert-coral) !important; background: var(--alert-coral-bg) !important; color: var(--alert-coral) !important; }

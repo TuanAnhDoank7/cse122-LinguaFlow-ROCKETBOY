@@ -7,6 +7,7 @@
   <link rel="stylesheet" href="../css/style.css" />
   <link rel="stylesheet" href="../css/motion.css" />
   <link rel="stylesheet" href="../css/responsive.css" />
+  <link rel="stylesheet" href="../css/student-visuals.css" />
 </head>
 <body>
   <div class="app-shell">
@@ -18,7 +19,7 @@
           <div class="card-header">
             <div>
               <h1 class="card-title" style="font-size:22px;">🧭 Bản đồ Điểm mù Kiến thức Tương tác</h1>
-              <p class="card-sub">Bấm trực tiếp vào các kỹ năng màu Đỏ / Vàng để mở ngay bài ôn ngắn 3 phút</p>
+              <p class="card-sub">Bấm <strong>⚡ Vá nhanh 1 câu tại chỗ (30s)</strong> để tăng điểm trực tiếp và đổi màu kỹ năng ngay trên bản đồ!</p>
             </div>
             <div style="display:flex;gap:8px;flex-wrap:wrap;" id="bs-legend">
               <span class="badge badge-coral">Đỏ: Cần ôn ngay</span>
@@ -39,42 +40,149 @@
   <script src="../js/api.js"></script>
   <script src="../js/main.js"></script>
   <script src="../js/modules/ai-coach.js"></script>
-  <script>
-    LinguaFlowMain.boot({ role: 'student' }).then(async ({ learningConfig }) => {
-      const results = await LinguaFlowAPI.get('testResults');
-      LinguaFlowAICoach.renderBlindspotSVG(document.getElementById('bs-svg-chart'), results, learningConfig);
-    });
-  </script>
+  <script src="../js/student-visuals.js"></script>
   <script>
     const { store } = LinguaFlowApp.renderShell({ role: 'student', active: 'student-blindspot.html', pageTitle: 'Bản đồ Điểm mù Kiến thức' });
     const bsCfg = (store.systemConfig && store.systemConfig.blindspotConfig) || { redMax: 50, orangeMax: 75 };
     const redMax = Number(bsCfg.redMax) || 50;
     const orangeMax = Number(bsCfg.orangeMax) || 75;
+
     document.getElementById('bs-legend').innerHTML = `
       <span class="badge badge-coral">Đỏ (&lt; ${redMax}%): Cần ôn ngay</span>
       <span class="badge badge-gold">Cam (${redMax}–${orangeMax}%): Đang cải thiện</span>
       <span class="badge badge-green">Xanh (&gt; ${orangeMax}%): Thành thạo</span>
     `;
+
+    // Mini Quick-Fix bank gắn trực tiếp cho từng nút điểm mù
+    const QUICK_FIX_BANK = {
+      bs1: {
+        q: "Trong hội thoại tốc độ tự nhiên, cụm 'check it out' được nối âm nghe giống thế nào?",
+        options: ["check-out", "che-ki-tout", "che-it", "check-tout"],
+        answer: 1,
+        explain: "Phụ âm cuối /k/ nối sang /ɪ/ và /t/ nối sang /aʊ/ → nghe liền thành 'che-ki-tout'."
+      },
+      bs2: {
+        q: "Từ kết thúc bằng đuôi '-tion' như 'information' có trọng âm chính rơi vào đâu?",
+        options: ["IN-for-ma-tion", "in-FOR-ma-tion", "in-for-MA-tion", "in-for-ma-TION"],
+        answer: 2,
+        explain: "Quy tắc vàng: Từ đuôi -tion/-sion luôn nhấn trọng âm vào âm tiết ngay trước nó: in-for-MA-tion."
+      },
+      bs3: {
+        q: "Chọn đáp án đúng: 'She has studied at this university ___ 2024.'",
+        options: ["for", "since", "during", "from"],
+        answer: 1,
+        explain: "'since' đi với mốc thời gian xác định (năm 2024); 'for' đi với khoảng thời gian (for 2 years)."
+      },
+      bs4: {
+        q: "Từ nào trong Oxford 3000™ B1 mang nghĩa 'hoàn thành mục tiêu'?",
+        options: ["accomplish", "postpone", "hesitate", "abandon"],
+        answer: 0,
+        explain: "'accomplish' (/əˈkʌmplɪʃ/) = hoàn thành, đạt được mục tiêu."
+      }
+    };
+
     function getStatusByScore(score) {
-      if (score < redMax) return { cls: 'badge-coral', text: '● Yếu • Cần ôn ngay', bar: 'var(--alert-coral)' };
-      if (score <= orangeMax) return { cls: 'badge-gold', text: '● Đang cải thiện', bar: 'var(--effort-gold)' };
-      return { cls: 'badge-green', text: '✓ Thành thạo', bar: 'var(--progress-green)' };
+      if (score < redMax) return { cls: 'badge-coral', text: '● Yếu • Cần ôn ngay', bar: 'var(--alert-coral)', weak: true };
+      if (score <= orangeMax) return { cls: 'badge-gold', text: '● Đang cải thiện', bar: 'var(--effort-gold)', weak: false };
+      return { cls: 'badge-green', text: '✓ Thành thạo', bar: 'var(--progress-green)', weak: false };
     }
-    document.getElementById('bs-grid').innerHTML = store.knowledgeBlindSpots.map(bs => {
-      const b = getStatusByScore(bs.score);
-      return `
-        <article class="card card-hover" style="background:var(--bg-surface-2);">
-          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
-            <span class="badge ${b.cls}">${b.text}</span>
-            <strong style="font-family:var(--font-display);font-size:22px;">${bs.score}%</strong>
-          </div>
-          <h3 class="card-title">${bs.skill}</h3>
-          <p class="card-sub" style="margin:6px 0 14px;">${bs.detail}</p>
-          <div class="progress" style="margin-bottom:14px;"><div class="progress-bar" style="width:${bs.score}%;background:${b.bar};"></div></div>
-          <a href="${bs.targetUrl}" class="btn btn-primary btn-sm">${bs.cta} →</a>
-        </article>
-      `;
-    }).join('');
+
+    let cachedLearningCfg = null;
+    let cachedTestResults = [];
+
+    function renderBlindspotGrid() {
+      const curStore = LinguaFlowApp.getStore();
+      const list = curStore.knowledgeBlindSpots || [];
+      document.getElementById('bs-grid').innerHTML = list.map((bs, idx) => {
+        const b = getStatusByScore(bs.score);
+        const qf = QUICK_FIX_BANK[bs.id] || QUICK_FIX_BANK.bs1;
+        return `
+          <article class="card card-hover" style="background:var(--bg-surface-2);" data-bs-card="${idx}">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+              <span style="display:inline-flex;align-items:center;gap:8px;">
+                ${b.weak ? '<span class="lf-pulse-dot coral" title="Ưu tiên ôn ngay"></span>' : ''}
+                <span class="badge ${b.cls}">${b.text}</span>
+              </span>
+              <strong style="font-family:var(--font-display);font-size:22px;color:${b.bar};">${bs.score}%</strong>
+            </div>
+            <h3 class="card-title">${bs.skill}</h3>
+            <p class="card-sub" style="margin:6px 0 12px;">${bs.detail}</p>
+            <div class="progress" style="margin-bottom:14px;"><div class="progress-bar" style="width:${bs.score}%;background:${b.bar};transition:width 0.5s ease,background 0.4s ease;"></div></div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <button type="button" class="btn btn-primary btn-sm" data-open-qf="${idx}">⚡ Vá nhanh 1 câu (30s)</button>
+              <a href="${bs.targetUrl}" class="btn btn-secondary btn-sm">${bs.cta} →</a>
+            </div>
+            <div class="lf-quickfix-box" id="qf-box-${idx}">
+              <div style="font-weight:700;font-size:13.2px;margin-bottom:8px;color:var(--brand-teal);">⚡ Câu hỏi vá lỗ hổng tức thì (+15% điểm kỹ năng):</div>
+              <div style="font-size:13.5px;font-weight:600;margin-bottom:10px;">${qf.q}</div>
+              <div style="display:flex;flex-direction:column;gap:6px;">
+                ${qf.options.map((opt, oi) => `
+                  <button type="button" class="btn btn-secondary lf-qf-opt" data-qf-card="${idx}" data-qf-opt="${oi}">${String.fromCharCode(65 + oi)}. ${opt}</button>
+                `).join('')}
+              </div>
+              <div id="qf-fb-${idx}" style="margin-top:10px;font-size:12.8px;display:none;"></div>
+            </div>
+          </article>
+        `;
+      }).join('');
+    }
+
+    document.getElementById('bs-grid').addEventListener('click', (e) => {
+      const openBtn = e.target.closest('[data-open-qf]');
+      if (openBtn) {
+        const box = document.getElementById('qf-box-' + openBtn.dataset.openQf);
+        if (box) box.classList.toggle('open');
+        return;
+      }
+      const optBtn = e.target.closest('[data-qf-opt]');
+      if (!optBtn || optBtn.disabled) return;
+      const idx = Number(optBtn.dataset.qfCard);
+      const chosen = Number(optBtn.dataset.qfOpt);
+      const curStore = LinguaFlowApp.getStore();
+      const bs = curStore.knowledgeBlindSpots[idx];
+      const qf = QUICK_FIX_BANK[bs.id] || QUICK_FIX_BANK.bs1;
+      const box = document.getElementById('qf-box-' + idx);
+      const fb = document.getElementById('qf-fb-' + idx);
+
+      box.querySelectorAll('.lf-qf-opt').forEach(b => {
+        b.disabled = true;
+        const oi = Number(b.dataset.qfOpt);
+        if (oi === qf.answer) b.classList.add('ok');
+        else if (oi === chosen) b.classList.add('bad');
+      });
+
+      if (chosen === qf.answer) {
+        const oldScore = bs.score;
+        bs.score = Math.min(95, oldScore + 15);
+        bs.detail = `Vừa vá lỗ hổng thành công (${oldScore}% → ${bs.score}%)! Tiếp tục duy trì phong độ nhé.`;
+        LinguaFlowApp.saveStore(curStore);
+        LinguaFlowVisuals.launchConfetti();
+        if (fb) {
+          fb.style.display = 'block';
+          fb.innerHTML = `<strong style="color:var(--progress-green);">🎉 Chính xác! +15% điểm kỹ năng (${oldScore}% → ${bs.score}%) &amp; +2 ⭐</strong><div style="color:var(--text-secondary);margin-top:3px;">💡 ${qf.explain}</div>`;
+        }
+        LinguaFlowApp.awardEffortStars('blindspot_' + bs.id + '_' + Date.now(), 100, 15, 2);
+        const stEl = document.getElementById('topbar-stars');
+        if (stEl) stEl.textContent = LinguaFlowApp.getActiveUser('student').stars;
+        setTimeout(() => {
+          renderBlindspotGrid();
+          LinguaFlowApp.toast(`🧭 Kỹ năng "${bs.skill}" đã tăng lên ${bs.score}%!`, 'gold');
+        }, 1450);
+      } else {
+        if (fb) {
+          fb.style.display = 'block';
+          fb.innerHTML = `<strong style="color:var(--alert-coral);">❌ Chưa chính xác — Đáp án đúng là ${String.fromCharCode(65 + qf.answer)}</strong><div style="color:var(--text-secondary);margin-top:3px;">💡 ${qf.explain}</div>`;
+        }
+      }
+    });
+
+    renderBlindspotGrid();
+
+    LinguaFlowMain.boot({ role: 'student' }).then(async ({ learningConfig }) => {
+      cachedLearningCfg = learningConfig;
+      cachedTestResults = await LinguaFlowAPI.get('testResults');
+      LinguaFlowAICoach.renderBlindspotSVG(document.getElementById('bs-svg-chart'), cachedTestResults, cachedLearningCfg);
+    });
   </script>
 </body>
 </html>

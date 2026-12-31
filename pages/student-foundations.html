@@ -70,6 +70,7 @@
   <script src="../js/config.js"></script>
   <script src="../assets/data/foundationalLessons.js"></script>
   <script src="../js/app.js"></script>
+  <script src="../js/student-visuals.js"></script>
   <script>
     const { store } = LinguaFlowApp.renderShell({ role: 'student', active: 'student-foundations.html', pageTitle: 'Kiến thức nền tảng' });
     let lessons = store.foundationalLessons || [];
@@ -262,6 +263,7 @@
           }
         });
         const pct = total ? Math.round((right / total) * 100) : 0;
+        if (pct >= 80 && window.LinguaFlowVisuals) LinguaFlowVisuals.launchConfetti();
         el.querySelector('#fl-score-out').textContent = `Kết quả: ${right}/${total} câu (${pct}%)`;
         el.querySelector('#fl-reset-ex').style.display = 'inline-flex';
         const elapsed = Math.round((Date.now() - startedAt) / 1000);

@@ -7,11 +7,13 @@
   <link rel="stylesheet" href="../css/style.css" />
   <link rel="stylesheet" href="../css/motion.css" />
   <link rel="stylesheet" href="../css/responsive.css" />
+  <link rel="stylesheet" href="../css/student-visuals.css" />
   <style>
     .station-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
-    .station { padding: 14px; border-radius: 14px; border: 1px solid var(--border-subtle); background: var(--bg-surface-2); display: flex; flex-direction: column; gap: 6px; }
-    .station.done { border-color: rgba(16, 185, 129, 0.4); }
-    .station.current { border-color: var(--brand-teal); background: rgba(20, 184, 166, 0.08); }
+    .station { padding: 14px; border-radius: 14px; border: 1px solid var(--border-subtle); background: var(--bg-surface-2); display: flex; flex-direction: column; gap: 6px; position: relative; transition: transform 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease; }
+    .station.done { border-color: rgba(16, 185, 129, 0.42); background: rgba(16, 185, 129, 0.04); }
+    .station.current { border-color: var(--brand-teal); background: rgba(20, 184, 166, 0.09); box-shadow: 0 6px 18px rgba(13, 148, 136, 0.12); }
+    .station-top { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
     @media (max-width: 900px) { .station-grid { grid-template-columns: repeat(2, 1fr); } }
   </style>
 </head>
@@ -60,9 +62,34 @@
             <div class="stat-trend"><a href="student-blindspot.html" style="color:var(--brand-teal);">Xem bản đồ →</a></div>
           </div>
           <div class="stat-card">
-            <div class="stat-label">Xếp hạng lớp 67TTNT1</div>
-            <div class="stat-value">#3 Top Tuần</div>
+            <div class="stat-label" id="kpi-rank-label">Xếp hạng lớp LOP01</div>
+            <div class="stat-value" id="kpi-rank-val">#1 Top Tuần</div>
             <div class="stat-trend"><a href="student-leaderboard.html" style="color:var(--brand-teal);">Xem bảng vinh danh →</a></div>
+          </div>
+        </section>
+
+        <!-- Interactive Visual Analytics Row (SVG 4-Skill Radar + 28-Day Streak Heatmap) -->
+        <section class="grid-2" data-reveal data-reveal-delay="1">
+          <div class="card">
+            <div class="card-header" style="margin-bottom:10px;">
+              <div>
+                <h2 class="card-title" style="font-size:16px;">🕸️ Hồ sơ Năng lực 4 Kỹ năng</h2>
+                <p class="card-sub" style="font-size:12.5px;">Biểu đồ Radar SVG tương tác • Rê chuột vào đỉnh để xem điểm</p>
+              </div>
+              <span class="badge badge-teal">SVG Live</span>
+            </div>
+            <div id="st-radar-host"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-header" style="margin-bottom:10px;">
+              <div>
+                <h2 class="card-title" style="font-size:16px;">📅 Bản đồ Nhiệt Chuỗi Học 28 Ngày</h2>
+                <p class="card-sub" style="font-size:12.5px;">Theo dõi nhịp học hàng ngày &amp; duy trì Streak</p>
+              </div>
+              <span class="badge badge-gold">🔥 Streak</span>
+            </div>
+            <div id="st-heatmap-host"></div>
           </div>
         </section>
 
@@ -77,15 +104,18 @@
             </div>
             <span class="badge badge-teal">Tiến độ: 68%</span>
           </div>
+          <div class="progress" style="height:8px;margin-bottom:14px;">
+            <div class="progress-bar" style="width:68%;background:var(--flow-gradient);transition:width 0.8s ease;"></div>
+          </div>
           <div class="station-grid">
-            <a class="station done card-hover" href="student-flashcard.html"><span class="badge badge-green">Trạm 1 • Xong</span><strong>Từ vựng Oxford B1</strong><small style="color:var(--text-muted)">Flashcard 3D + IPA</small></a>
-            <a class="station done card-hover" href="student-flashcard.html?mode=shooter"><span class="badge badge-green">Trạm 2 • Xong</span><strong>Word Shooter</strong><small style="color:var(--text-muted)">Game phản xạ gõ từ</small></a>
-            <a class="station current card-hover" href="student-listening.html"><span class="badge badge-teal">Trạm 3 • Đang học</span><strong>Nghe + Transcript</strong><small style="color:var(--text-muted)">Hội thoại Sân bay</small></a>
-            <a class="station current card-hover" href="student-ai-coach.html"><span class="badge badge-indigo">Trạm 4 • AI Coach</span><strong>Học cùng AI Coach</strong><small style="color:var(--text-muted)">Luyện Nói &amp; Viết AI</small></a>
-            <a class="station card-hover" href="student-blindspot.html"><span class="badge badge-coral">Trạm 5 • Ưu tiên</span><strong>Bản đồ Điểm mù</strong><small style="color:var(--text-muted)">Vá lỗ hổng 3 phút</small></a>
-            <a class="station card-hover" href="student-community.html"><span class="badge badge-indigo">Trạm 6 • Cộng đồng</span><strong>Cộng đồng &amp; Ẩn danh</strong><small style="color:var(--text-muted)">Trao đổi &amp; Feedback GV</small></a>
-            <a class="station card-hover" href="student-quiz.html"><span class="badge badge-gold">Trạm 7 • +3 Sao</span><strong>Quiz Unit 3</strong><small style="color:var(--text-muted)">Chống gian lận</small></a>
-            <a class="station card-hover" href="student-leaderboard.html"><span class="badge badge-gold">Trạm 8 • Vinh danh</span><strong>Hall of Fame</strong><small style="color:var(--text-muted)">Đua Top Tuần/Tháng</small></a>
+            <a class="station done card-hover" href="student-flashcard.html"><div class="station-top"><span class="badge badge-green">Trạm 1 • ✓ Xong</span></div><strong>Từ vựng Oxford B1</strong><small style="color:var(--text-muted)">Flashcard 3D + IPA</small></a>
+            <a class="station done card-hover" href="student-flashcard.html?mode=shooter"><div class="station-top"><span class="badge badge-green">Trạm 2 • ✓ Xong</span></div><strong>Word Shooter</strong><small style="color:var(--text-muted)">Game phản xạ gõ từ</small></a>
+            <a class="station current card-hover" href="student-listening.html"><div class="station-top"><span class="badge badge-teal">Trạm 3 • Đang học</span><span class="lf-pulse-dot teal" title="Đang học"></span></div><strong>Nghe + Transcript</strong><small style="color:var(--text-muted)">Sóng âm &amp; Karaoke</small></a>
+            <a class="station current card-hover" href="student-ai-coach.html"><div class="station-top"><span class="badge badge-indigo">Trạm 4 • AI Coach</span><span class="lf-pulse-dot teal" title="Đang mở"></span></div><strong>Học cùng AI Coach</strong><small style="color:var(--text-muted)">Luyện Nói &amp; Viết 7 bước</small></a>
+            <a class="station card-hover" href="student-blindspot.html"><div class="station-top"><span class="badge badge-coral">Trạm 5 • Ưu tiên</span><span class="lf-pulse-dot coral" title="Cần vá"></span></div><strong>Bản đồ Điểm mù</strong><small style="color:var(--text-muted)">Vá lỗ hổng tại chỗ 30s</small></a>
+            <a class="station card-hover" href="student-community.html"><div class="station-top"><span class="badge badge-indigo">Trạm 6 • Cộng đồng</span></div><strong>Cộng đồng &amp; Ẩn danh</strong><small style="color:var(--text-muted)">Trao đổi &amp; Feedback GV</small></a>
+            <a class="station card-hover" href="student-quiz.html"><div class="station-top"><span class="badge badge-gold">Trạm 7 • 64 Đề</span></div><strong>Quiz &amp; Kho Đề</strong><small style="color:var(--text-muted)">4 kỹ năng + Anti-Cheat</small></a>
+            <a class="station card-hover" href="student-leaderboard.html"><div class="station-top"><span class="badge badge-gold">Trạm 8 • Vinh danh</span></div><strong>Hall of Fame</strong><small style="color:var(--text-muted)">Đua Top 310 SV</small></a>
           </div>
         </section>
           </div>
@@ -97,14 +127,60 @@
 
   <script src="../js/config.js"></script>
   <script src="../js/app.js"></script>
+  <script src="../js/db-fallback.js"></script>
+  <script src="../js/api.js"></script>
+  <script src="../js/main.js"></script>
+  <script src="../js/student-visuals.js"></script>
   <script>
     const { user } = LinguaFlowApp.renderShell({ role: 'student', active: 'student-dashboard.html', pageTitle: 'Tổng quan Sinh viên' });
     document.getElementById('st-name').textContent = user.name;
     document.getElementById('st-level').textContent = user.level || 'B1';
-    document.getElementById('st-streak').textContent = user.streak || 12;
     document.getElementById('st-shield').textContent = user.streakShields || 2;
-    document.getElementById('kpi-stars').textContent = user.stars || 0;
-    document.getElementById('kpi-week').textContent = user.weeklyStars || 0;
+    LinguaFlowVisuals.animateCount(document.getElementById('st-streak'), user.streak || 12, 650);
+    LinguaFlowVisuals.animateCount(document.getElementById('kpi-stars'), user.stars || 0, 750);
+    LinguaFlowVisuals.animateCount(document.getElementById('kpi-week'), user.weeklyStars || 0, 650);
+
+    // Đồng bộ tên lớp & thứ hạng thật + Biểu đồ Radar 4 kỹ năng + Heatmap 28 ngày
+    const rankLbl = document.getElementById('kpi-rank-label');
+    if (rankLbl) rankLbl.textContent = user.classCode ? `Xếp hạng lớp ${user.classCode}` : 'Xếp hạng Người học Tự do';
+    LinguaFlowVisuals.renderStudyHeatmap(document.getElementById('st-heatmap-host'), user);
+    LinguaFlowVisuals.renderSkillRadarSVG(document.getElementById('st-radar-host'), {
+      Listening: 66, Speaking: 54, Reading: 82, Writing: 68
+    });
+
+    LinguaFlowMain.boot({ role: 'student' }).then(async () => {
+      const [users, results] = await Promise.all([
+        LinguaFlowAPI.get('users').catch(() => []),
+        LinguaFlowAPI.get('testResults').catch(() => [])
+      ]);
+      // Tính thứ hạng thật trong lớp hoặc toàn hệ thống
+      const pool = LinguaFlowAPI.filterRecords(users, u => u.role === 'student' && (user.classCode ? u.classCode === user.classCode : (u.isIndependent || !u.classCode)));
+      const sorted = LinguaFlowAPI.sortRecords(pool, (a, b) => (b.weeklyStars || 0) - (a.weeklyStars || 0));
+      const myRank = sorted.findIndex(u => String(u.id) === String(user.id) || String(u.email).toLowerCase() === String(user.email || '').toLowerCase());
+      const rankValEl = document.getElementById('kpi-rank-val');
+      if (rankValEl && myRank >= 0) rankValEl.textContent = `#${myRank + 1} / ${sorted.length} SV`;
+
+      // Tính điểm trung bình 4 kỹ năng cho Radar Chart từ testResults
+      if (Array.isArray(results) && results.length) {
+        const buckets = { Listening: [], Speaking: [], Reading: [], Writing: [] };
+        results.forEach(r => {
+          const sk = String(r.skill || '');
+          const sc = Number(r.score || r.scorePct || 0);
+          if (!sc) return;
+          if (/listen/i.test(sk)) buckets.Listening.push(sc);
+          else if (/speak/i.test(sk)) buckets.Speaking.push(sc);
+          else if (/read/i.test(sk)) buckets.Reading.push(sc);
+          else if (/writ/i.test(sk)) buckets.Writing.push(sc);
+        });
+        const avgOr = (arr, fb) => arr.length ? Math.round(arr.reduce((a, b) => a + b, 0) / arr.length) : fb;
+        LinguaFlowVisuals.renderSkillRadarSVG(document.getElementById('st-radar-host'), {
+          Listening: avgOr(buckets.Listening, 66),
+          Speaking: avgOr(buckets.Speaking, 54),
+          Reading: avgOr(buckets.Reading, 82),
+          Writing: avgOr(buckets.Writing, 68)
+        });
+      }
+    });
 
     // Render Admin Event Banner & Pinned Content
     (function renderAdminAppearance() {

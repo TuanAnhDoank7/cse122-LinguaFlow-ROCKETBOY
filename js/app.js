@@ -635,19 +635,54 @@
     window.speechSynthesis.speak(u);
   }
 
-  /* Apple Scroll Reveal */
+  /* Apple Scroll Reveal + Interactive Cursor Spotlight + Button Ripple */
+  let __motionBound = false;
   function initReveal() {
     const els = document.querySelectorAll('[data-reveal]');
-    if (!els.length) return;
-    const io = new IntersectionObserver((entries) => {
-      entries.forEach(en => {
-        if (en.isIntersecting) {
-          en.target.classList.add('revealed');
-          io.unobserve(en.target);
-        }
-      });
-    }, { threshold: 0.08 });
-    els.forEach(el => io.observe(el));
+    if (els.length) {
+      const io = new IntersectionObserver((entries) => {
+        entries.forEach(en => {
+          if (en.isIntersecting) {
+            en.target.classList.add('revealed');
+            io.unobserve(en.target);
+          }
+        });
+      }, { threshold: 0.08 });
+      els.forEach(el => io.observe(el));
+    }
+
+    if (__motionBound) return;
+    __motionBound = true;
+
+    // 1. Passive radial spotlight following cursor across cards
+    document.addEventListener('pointermove', (e) => {
+      const card = e.target.closest && e.target.closest('.card-hover, .stat-card, .exam-card, .station');
+      if (!card) return;
+      const rect = card.getBoundingClientRect();
+      card.style.setProperty('--mx', (e.clientX - rect.left) + 'px');
+      card.style.setProperty('--my', (e.clientY - rect.top) + 'px');
+    }, { passive: true });
+
+    // 2. Tactile click ripple on primary & gold buttons + spin animation on theme toggle
+    document.addEventListener('click', (e) => {
+      const themeBtn = e.target.closest && e.target.closest('[data-theme-toggle]');
+      if (themeBtn) {
+        themeBtn.classList.remove('spin-once');
+        void themeBtn.offsetWidth;
+        themeBtn.classList.add('spin-once');
+      }
+      const btn = e.target.closest && e.target.closest('.btn-primary, .btn-gold');
+      if (!btn) return;
+      const rect = btn.getBoundingClientRect();
+      const size = Math.max(rect.width, rect.height);
+      const span = document.createElement('span');
+      span.className = 'lf-ripple';
+      span.style.width = span.style.height = size + 'px';
+      span.style.left = (e.clientX - rect.left - size / 2) + 'px';
+      span.style.top = (e.clientY - rect.top - size / 2) + 'px';
+      btn.appendChild(span);
+      setTimeout(() => span.remove(), 560);
+    });
   }
 
   const LOGO_SVG = `
@@ -1107,6 +1142,67 @@
     `;
   }
 
+  function buildGlobalFooterHtml(prefix = '') {
+    const homeHref = prefix ? 'index.html' : '../index.html';
+    const p = prefix || '';
+    const isJsonServer = window.LinguaFlowAPI && typeof window.LinguaFlowAPI.getMode === 'function' && window.LinguaFlowAPI.getMode() === 'json-server';
+    const modeText = isJsonServer ? 'Kết nối JSON Server (localhost:3000)' : 'Chế độ Offline (LocalStorage)';
+    return `
+      <div class="lf-footer-grid">
+        <div>
+          <a href="${homeHref}" class="lf-footer-brand">
+            <span class="mark">${LOGO_SVG}</span>
+            <span>Lingua<em>Flow</em></span>
+          </a>
+          <p class="lf-footer-desc">
+            Hệ thống hỗ trợ giảng dạy và tự học Tiếng Anh chuẩn khung CEFR (A1 – C1) tích hợp kho 3.098 từ vựng Oxford 3000™, phòng luyện 4 kỹ năng, AI Coach 7 bước và Bản đồ điểm mù tương tác thời gian thực.
+          </p>
+        </div>
+
+        <div class="lf-footer-col">
+          <h4>Học tập</h4>
+          <ul class="lf-footer-links">
+            <li><a href="${p}student-foundations.html">Kiến thức nền tảng (A2–B2)</a></li>
+            <li><a href="${p}student-flashcard.html">Flashcard 3D &amp; Game từ vựng</a></li>
+            <li><a href="${p}student-listening.html">Luyện Nghe &amp; Transcript</a></li>
+            <li><a href="${p}student-reading.html">Phòng Reading &amp; Tra từ</a></li>
+            <li><a href="${p}student-quiz.html">Quiz &amp; Kho Đề 4 Kỹ năng</a></li>
+          </ul>
+        </div>
+
+        <div class="lf-footer-col">
+          <h4>Giảng dạy</h4>
+          <ul class="lf-footer-links">
+            <li><a href="${p}teacher-dashboard.html">Quản trị Lớp học (LOP01–05)</a></li>
+            <li><a href="${p}teacher-build-audio.html">Soạn Bài Nghe &amp; Giao Đề</a></li>
+            <li><a href="${p}teacher-grading.html">Chấm bài &amp; Nhận xét AI</a></li>
+            <li><a href="${p}teacher-blindspot.html">Bản đồ Điểm mù 3D &amp; Insight</a></li>
+            <li><a href="${p}teacher-class-roster.html">Thống kê Tiến độ Lớp học</a></li>
+          </ul>
+        </div>
+
+        <div class="lf-footer-col">
+          <h4>Hệ thống</h4>
+          <ul class="lf-footer-links">
+            <li><a href="${p}admin-dashboard.html">Bảng điều khiển Admin</a></li>
+            <li><a href="${p}admin-users.html">Quản lý 316 Người dùng</a></li>
+            <li><a href="${p}admin-anticheat.html">Giám sát Gian lận (Anti-Cheat)</a></li>
+            <li><a href="${p}notifications.html">Trung tâm Thông báo</a></li>
+            <li><a href="${p}settings.html">Cài đặt Hệ thống</a></li>
+            <li><a href="${p}profile.html">Hồ sơ Cá nhân</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="lf-footer-bottom">
+        <div class="lf-footer-copy">© 2026 LinguaFlow EdTech — Xây dựng bằng HTML5, CSS3, ES6+, SVG &amp; Web Speech API.</div>
+        <div class="lf-footer-mode-pill">
+          <span class="lf-footer-mode-dot"></span>
+          <span class="lf-footer-mode-label">${modeText}</span>
+        </div>
+      </div>
+    `;
+  }
+
   function renderShell({ role = 'student', active = '', pageTitle = '' }) {
     const store = getStore();
     const user = getActiveUser(role);
@@ -1234,6 +1330,21 @@
     if (role === 'student') {
       mountStudentMascot(user, store);
     }
+
+    const mainAreaEl = document.querySelector('.main-area');
+    if (mainAreaEl && !mainAreaEl.querySelector('.lf-global-footer')) {
+      const footerEl = document.createElement('footer');
+      footerEl.className = 'lf-global-footer';
+      footerEl.innerHTML = buildGlobalFooterHtml('');
+      mainAreaEl.appendChild(footerEl);
+      setTimeout(() => {
+        if (window.LinguaFlowAPI && typeof window.LinguaFlowAPI.getMode === 'function') {
+          const isJson = window.LinguaFlowAPI.getMode() === 'json-server';
+          const lbl = footerEl.querySelector('.lf-footer-mode-label');
+          if (lbl) lbl.textContent = isJson ? 'Kết nối JSON Server (localhost:3000)' : 'Chế độ Offline (LocalStorage)';
+        }
+      }, 950);
+    }
     return { store, user };
   }
 
@@ -1259,6 +1370,9 @@
   document.addEventListener('DOMContentLoaded', () => {
     initTheme();
     initReveal();
+    document.querySelectorAll('.lf-footer-brand .mark').forEach(el => {
+      if (!el.querySelector('svg')) el.innerHTML = LOGO_SVG;
+    });
   });
 
   async function loadOpenVocabulary() {

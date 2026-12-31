@@ -93,6 +93,12 @@
                 <button class="btn btn-secondary" id="fc-next">Tiếp →</button>
               </div>
             </div>
+            <div style="margin-top:12px;text-align:center;font-size:12px;color:var(--text-muted);" id="fc-shortcut-hint">
+              ⌨️ Phím tắt nhanh: <kbd style="padding:2px 6px;border-radius:5px;border:1px solid var(--border-strong);background:var(--bg-surface-2);">Space</kbd> Lật thẻ •
+              <kbd style="padding:2px 6px;border-radius:5px;border:1px solid var(--border-strong);background:var(--bg-surface-2);">← / →</kbd> Chuyển thẻ •
+              <kbd style="padding:2px 6px;border-radius:5px;border:1px solid var(--border-strong);background:var(--bg-surface-2);">S</kbd> Nghe phát âm •
+              <kbd style="padding:2px 6px;border-radius:5px;border:1px solid var(--border-strong);background:var(--bg-surface-2);">Enter</kbd> Đã thuộc
+            </div>
           </section>
           <aside class="right-panel" id="app-right-panel"></aside>
         </div>
@@ -107,6 +113,7 @@
   <script src="../js/app.js"></script>
   <script src="../assets/data/openVocabulary.js"></script>
   <script src="../js/vocab-games.js"></script>
+  <script src="../js/student-visuals.js"></script>
   <script>
     const { user } = LinguaFlowApp.renderShell({ role: 'student', active: 'student-flashcard.html', pageTitle: 'Flashcard & Game CEFR' });
 
@@ -117,7 +124,16 @@
     if (!['flashcard', 'match', 'shooter'].includes(currentMode)) currentMode = 'flashcard';
 
     let idx = 0;
-    const known = new Set();
+    const KNOWN_STORAGE_KEY = 'lf_fc_known_' + ((user && user.id) || 'guest');
+    let initialKnown = [];
+    try {
+      const savedKnown = localStorage.getItem(KNOWN_STORAGE_KEY);
+      if (savedKnown) initialKnown = JSON.parse(savedKnown);
+    } catch (_) {}
+    const known = new Set(Array.isArray(initialKnown) ? initialKnown : []);
+    function persistKnown() {
+      try { localStorage.setItem(KNOWN_STORAGE_KEY, JSON.stringify([...known])); } catch (_) {}
+    }
     const startedAt = Date.now();
     let unmountGame = null;
 
@@ -239,17 +255,45 @@
     document.getElementById('fc-mark').addEventListener('click', () => {
       if (!filtered.length) return;
       known.add(filtered[idx].id);
+      persistKnown();
       if (known.size % 10 === 0) {
+        if (window.LinguaFlowVisuals) LinguaFlowVisuals.launchConfetti();
         const elapsed = Math.round((Date.now() - startedAt) / 1000);
         const res = LinguaFlowApp.awardEffortStars(`flashcard_${currentLevel}_${known.size}`, 100, elapsed, 5);
-        LinguaFlowApp.toast(res.awarded > 0 ? `⭐ +${res.awarded} Sao Nỗ Lực! Đã thuộc ${known.size} từ!` : `Đã thuộc ${known.size} từ!`, 'gold');
+        LinguaFlowApp.toast(res.awarded > 0 ? `⭐ +${res.awarded} Sao Nỗ Lực! Đã thuộc bền vững ${known.size} từ!` : `🎉 Đã thuộc ${known.size} từ!`, 'gold');
         const stEl = document.getElementById('topbar-stars');
         if (stEl) stEl.textContent = LinguaFlowApp.getActiveUser('student').stars;
       } else {
-        LinguaFlowApp.toast(`Đã đánh dấu thuộc "${filtered[idx].word}" (${known.size} từ)`);
+        LinguaFlowApp.toast(`✅ Đã lưu thuộc "${filtered[idx].word}" (${known.size} từ)`);
       }
       idx = (idx + 1) % filtered.length;
       renderFlashcard();
+    });
+
+    // Global keyboard shortcuts when in Flashcard 3D mode (ignored while typing in search input)
+    document.addEventListener('keydown', (e) => {
+      if (currentMode !== 'flashcard' || !filtered.length) return;
+      const tag = (document.activeElement && document.activeElement.tagName) || '';
+      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+      if (e.target === cardEl && (e.key === ' ' || e.key === 'Enter')) return;
+      if (e.key === ' ') {
+        e.preventDefault();
+        cardEl.classList.toggle('flipped');
+      } else if (e.key === 'ArrowRight') {
+        e.preventDefault();
+        idx = (idx + 1) % filtered.length;
+        renderFlashcard();
+      } else if (e.key === 'ArrowLeft') {
+        e.preventDefault();
+        idx = (idx - 1 + filtered.length) % filtered.length;
+        renderFlashcard();
+      } else if (e.key === 's' || e.key === 'S') {
+        e.preventDefault();
+        if (filtered[idx]) LinguaFlowApp.speak(filtered[idx].word);
+      } else if (e.key === 'Enter') {
+        e.preventDefault();
+        document.getElementById('fc-mark').click();
+      }
     });
 
     LinguaFlowApp.loadOpenVocabulary().then(list => {

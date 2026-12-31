@@ -7,6 +7,7 @@
   <link rel="stylesheet" href="../css/style.css" />
   <link rel="stylesheet" href="../css/motion.css" />
   <link rel="stylesheet" href="../css/responsive.css" />
+  <link rel="stylesheet" href="../css/student-visuals.css" />
   <style>
     .word-chip { display: inline-flex; flex-direction: column; align-items: center; padding: 10px 14px; border-radius: 12px; border: 1.5px solid var(--border-subtle); background: var(--bg-surface-2); margin: 5px; cursor: pointer; }
     .word-chip.ok { border-color: rgba(16, 185, 129, 0.5); background: var(--progress-green-bg); color: var(--progress-green); }
@@ -59,6 +60,7 @@
               <div style="display:flex;gap:12px;margin-top:20px;flex-wrap:wrap;align-items:center;">
                 <button class="btn btn-primary btn-lg" id="btn-record">🎙️ Thu âm / Chấm phát âm AI</button>
                 <button class="btn btn-secondary btn-lg" id="btn-listen-sample">🔊 Nghe câu mẫu</button>
+                <span id="sp-wave-slot"></span>
                 <span id="sp-status" style="font-weight:700;font-size:14px;color:var(--brand-teal);"></span>
               </div>
             </section>
@@ -114,6 +116,7 @@
   <script src="../js/api.js"></script>
   <script src="../js/main.js"></script>
   <script src="../js/modules/ai-coach.js"></script>
+  <script src="../js/student-visuals.js"></script>
   <script>
     LinguaFlowMain.boot({ role: 'student' }).then(({ systemSettings, learningConfig }) => {
       const u = LinguaFlowApp.getActiveUser('student');
@@ -173,7 +176,23 @@
         tipBox.innerHTML = `<strong>${item.w} ${item.ipa}:</strong> ${item.tip}`;
       }
     });
-    document.getElementById('btn-listen-sample').addEventListener('click', () => LinguaFlowApp.speak(prompts[pIdx].sentence));
+    const spWaveSlot = document.getElementById('sp-wave-slot');
+    if (spWaveSlot && window.LinguaFlowVisuals) {
+      spWaveSlot.innerHTML = LinguaFlowVisuals.createWaveformHtml('sp-wave', 'Sóng âm AI Speaking');
+    }
+    document.getElementById('btn-listen-sample').addEventListener('click', () => {
+      if ('speechSynthesis' in window) {
+        window.speechSynthesis.cancel();
+        LinguaFlowVisuals && LinguaFlowVisuals.setWaveformActive('sp-wave', true);
+        const u = new SpeechSynthesisUtterance(prompts[pIdx].sentence);
+        u.lang = 'en-US'; u.rate = 0.92;
+        u.onend = () => LinguaFlowVisuals && LinguaFlowVisuals.setWaveformActive('sp-wave', false);
+        u.onerror = () => LinguaFlowVisuals && LinguaFlowVisuals.setWaveformActive('sp-wave', false);
+        window.speechSynthesis.speak(u);
+      } else {
+        LinguaFlowApp.speak(prompts[pIdx].sentence);
+      }
+    });
     document.getElementById('sp-switch').addEventListener('click', () => { pIdx = (pIdx + 1) % prompts.length; evaluated = false; document.getElementById('sp-status').textContent = ''; renderPrompt(); });
     const aiCtrl = (store.systemConfig && store.systemConfig.aiControl) || { dailySpeakingLimit: 5, aiCoachEnabled: true, dailyUsage: {} };
     const activeSt = LinguaFlowApp.getActiveUser('student');
@@ -201,9 +220,11 @@
       }
       const btn = e.target;
       btn.classList.add('pulse-active');
+      LinguaFlowVisuals && LinguaFlowVisuals.setWaveformActive('sp-wave', true);
       document.getElementById('sp-status').textContent = 'Đang phân tích sóng âm & IPA...';
       setTimeout(() => {
         btn.classList.remove('pulse-active');
+        LinguaFlowVisuals && LinguaFlowVisuals.setWaveformActive('sp-wave', false);
         const st = LinguaFlowApp.getStore();
         st.systemConfig.aiControl.dailyUsage = st.systemConfig.aiControl.dailyUsage || {};
         st.systemConfig.aiControl.dailyUsage[usageKey] = (st.systemConfig.aiControl.dailyUsage[usageKey] || 0) + 1;
@@ -214,6 +235,7 @@
         const p = prompts[pIdx];
         const okCount = p.words.filter(x => x.ok).length;
         const pct = Math.round((okCount / p.words.length) * 100);
+        if (pct >= 80 && window.LinguaFlowVisuals) LinguaFlowVisuals.launchConfetti();
         document.getElementById('sp-status').textContent = `Độ chuẩn phát âm: ${pct}% (${okCount}/${p.words.length} từ chuẩn)`;
         const res = LinguaFlowApp.awardEffortStars('speaking_' + p.id, pct, 12, 5);
         if (res.awarded > 0) LinguaFlowApp.toast(`⭐ +${res.awarded} Sao Nỗ Lực! ${res.reason}`, 'gold');

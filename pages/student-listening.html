@@ -7,6 +7,7 @@
   <link rel="stylesheet" href="../css/style.css" />
   <link rel="stylesheet" href="../css/motion.css" />
   <link rel="stylesheet" href="../css/responsive.css" />
+  <link rel="stylesheet" href="../css/student-visuals.css" />
   <style>
     .tr-line { padding: 12px 14px; border-radius: 12px; border: 1px solid var(--border-subtle); background: var(--bg-surface-2); margin-bottom: 10px; cursor: pointer; }
     .tr-line:hover { border-color: var(--brand-teal); }
@@ -48,9 +49,11 @@
                   </div>
                   <h2 class="card-title" id="ls-title" style="font-size:20px;margin-top:8px;">Luyện nghe chủ động</h2>
                 </div>
-                <div style="display:flex;gap:8px;flex-wrap:wrap;">
-                  <select class="select" id="ls-select" style="width:auto;max-width:290px;font-size:13px;padding:7px 10px;"></select>
+                <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+                  <select class="select" id="ls-select" style="width:auto;max-width:260px;font-size:13px;padding:7px 10px;"></select>
                   <button class="btn btn-primary btn-sm" id="btn-play-all">▶ Nghe toàn bài</button>
+                  <button class="btn btn-secondary btn-sm" id="btn-stop-all">⏹ Dừng</button>
+                  <span id="ls-wave-slot"></span>
                   <button class="btn btn-secondary btn-sm" id="btn-toggle-tr">👁️ Transcript: BẬT</button>
                 </div>
               </div>
@@ -116,6 +119,7 @@
 
   <script src="../js/config.js"></script>
   <script src="../js/app.js"></script>
+  <script src="../js/student-visuals.js"></script>
   <script>
     const { store, user } = LinguaFlowApp.renderShell({ role: 'student', active: 'student-listening.html', pageTitle: 'Luyện nghe' });
     const params = new URLSearchParams(location.search);
@@ -170,17 +174,74 @@
       `).join('');
     }
 
-    sel.addEventListener('change', () => { curIdx = Number(sel.value); renderLesson(); });
+    const waveSlot = document.getElementById('ls-wave-slot');
+    if (waveSlot && window.LinguaFlowVisuals) {
+      waveSlot.innerHTML = LinguaFlowVisuals.createWaveformHtml('ls-wave', 'Sóng âm luyện nghe');
+    }
+
+    let playSeqToken = 0;
+    function speakLineWithWave(text, lineEl, onDone) {
+      if (!('speechSynthesis' in window)) {
+        LinguaFlowApp.toast('Trình duyệt không hỗ trợ đọc giọng nói.', 'warning');
+        return;
+      }
+      window.speechSynthesis.cancel();
+      trWrap.querySelectorAll('.tr-line').forEach(el => el.classList.remove('active'));
+      if (lineEl) {
+        lineEl.classList.add('active');
+        lineEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      }
+      LinguaFlowVisuals && LinguaFlowVisuals.setWaveformActive('ls-wave', true);
+      const u = new SpeechSynthesisUtterance(text);
+      u.lang = 'en-US';
+      u.rate = 0.92;
+      u.onend = () => {
+        LinguaFlowVisuals && LinguaFlowVisuals.setWaveformActive('ls-wave', false);
+        if (typeof onDone === 'function') onDone();
+      };
+      u.onerror = () => {
+        LinguaFlowVisuals && LinguaFlowVisuals.setWaveformActive('ls-wave', false);
+      };
+      window.speechSynthesis.speak(u);
+    }
+
+    sel.addEventListener('change', () => {
+      playSeqToken++;
+      if (window.speechSynthesis) window.speechSynthesis.cancel();
+      LinguaFlowVisuals && LinguaFlowVisuals.setWaveformActive('ls-wave', false);
+      curIdx = Number(sel.value);
+      renderLesson();
+    });
+
     trWrap.addEventListener('click', (e) => {
       const line = e.target.closest('.tr-line');
       if (!line) return;
-      trWrap.querySelectorAll('.tr-line').forEach(el => el.classList.remove('active'));
-      line.classList.add('active');
-      LinguaFlowApp.speak(lessons[curIdx].transcript[Number(line.dataset.idx)].en);
+      playSeqToken++;
+      const row = lessons[curIdx].transcript[Number(line.dataset.idx)];
+      if (row) speakLineWithWave(row.en, line);
     });
+
+    // Karaoke-style line-by-line sync when playing full dialogue
     document.getElementById('btn-play-all').addEventListener('click', () => {
-      LinguaFlowApp.speak(lessons[curIdx].transcript.map(r => r.en).join(' '));
-      LinguaFlowApp.toast('Đang phát hội thoại chuẩn giọng Anh–Mỹ...');
+      const rows = (lessons[curIdx] && lessons[curIdx].transcript) || [];
+      if (!rows.length) return;
+      const token = ++playSeqToken;
+      LinguaFlowApp.toast('🎧 Đang phát hội thoại & chạy sáng từng câu Transcript...');
+      function playNext(i) {
+        if (token !== playSeqToken || i >= rows.length) {
+          LinguaFlowVisuals && LinguaFlowVisuals.setWaveformActive('ls-wave', false);
+          return;
+        }
+        const lineEl = trWrap.querySelector(`.tr-line[data-idx="${i}"]`);
+        speakLineWithWave(rows[i].en, lineEl, () => playNext(i + 1));
+      }
+      playNext(0);
+    });
+
+    document.getElementById('btn-stop-all').addEventListener('click', () => {
+      playSeqToken++;
+      if (window.speechSynthesis) window.speechSynthesis.cancel();
+      LinguaFlowVisuals && LinguaFlowVisuals.setWaveformActive('ls-wave', false);
     });
     let showTr = true;
     document.getElementById('btn-toggle-tr').addEventListener('click', (e) => {
@@ -199,6 +260,7 @@
       });
       const pct = inputs.length ? Math.round((right / inputs.length) * 100) : 0;
       document.getElementById('ls-score').textContent = `Đúng ${right}/${inputs.length} câu (${pct}%)`;
+      if (pct >= 80 && window.LinguaFlowVisuals) LinguaFlowVisuals.launchConfetti();
       const elapsed = Math.round((Date.now() - startedAt) / 1000);
       const res = LinguaFlowApp.awardEffortStars('listening_' + lessons[curIdx].id, pct, elapsed, 5);
       LinguaFlowApp.toast(res.awarded > 0 ? `⭐ +${res.awarded} Sao Nỗ Lực! ${res.reason}` : res.reason, res.awarded > 0 ? 'gold' : 'teal');

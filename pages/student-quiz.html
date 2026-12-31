@@ -7,6 +7,7 @@
   <link rel="stylesheet" href="../css/style.css" />
   <link rel="stylesheet" href="../css/motion.css" />
   <link rel="stylesheet" href="../css/responsive.css" />
+  <link rel="stylesheet" href="../css/student-visuals.css" />
   <style>
     /* 4-Skill Equal Horizontal Tab Bar */
     .skill-tabs-4 {
@@ -352,6 +353,8 @@
   <script src="../js/db-fallback.js"></script>
   <script src="../js/api.js"></script>
   <script src="../js/main.js"></script>
+  <script src="../js/anticheat.js"></script>
+  <script src="../js/student-visuals.js"></script>
   <script>
     (function () {
       const { user } = LinguaFlowApp.renderShell({
@@ -372,6 +375,7 @@
       let activeTimer = null;
       let elapsedSec = 0;
       let activeRecognition = null;
+      let stopAntiCheatMonitor = null;
 
       const SKILL_ICON = {
         Listening: '🎧',
@@ -405,6 +409,7 @@
         if (activeTimer) { clearInterval(activeTimer); activeTimer = null; }
         if (window.speechSynthesis) { try { window.speechSynthesis.cancel(); } catch (_) {} }
         if (activeRecognition) { try { activeRecognition.stop(); } catch (_) {} activeRecognition = null; }
+        if (stopAntiCheatMonitor) { try { stopAntiCheatMonitor(); } catch (_) {} stopAntiCheatMonitor = null; }
       }
 
       function startTimer(elId) {
@@ -456,6 +461,9 @@
             durationSeconds: elapsedSec,
             completedAt: new Date().toISOString()
           }).catch(() => {});
+        }
+        if (meta.scorePct >= 80 && window.LinguaFlowVisuals) {
+          LinguaFlowVisuals.launchConfetti();
         }
         return starsEarned;
       }
@@ -569,6 +577,14 @@
         } else if (item.skill === 'Writing') {
           renderWritingRunner(runner, item);
         }
+        if (window.LinguaFlowAntiCheat && typeof window.LinguaFlowAntiCheat.startExamMonitor === 'function') {
+          const textBox = runner.querySelector('#wr-input, #sp-input');
+          stopAntiCheatMonitor = window.LinguaFlowAntiCheat.startExamMonitor({
+            user,
+            examTitle: item.title,
+            textareaEl: textBox || null
+          });
+        }
         runner.scrollIntoView({ behavior: 'smooth', block: 'start' });
       }
 
@@ -663,6 +679,16 @@
 
             const pct = Math.round((correct / questions.length) * 100);
             const score10 = ((correct / questions.length) * 10).toFixed(1);
+            if (window.LinguaFlowAntiCheat && typeof window.LinguaFlowAntiCheat.checkFastAccuracy === 'function') {
+              window.LinguaFlowAntiCheat.checkFastAccuracy({
+                user,
+                examTitle: item.title,
+                correct,
+                total: questions.length,
+                elapsedSec
+              });
+            }
+            if (stopAntiCheatMonitor) { try { stopAntiCheatMonitor(); } catch (_) {} stopAntiCheatMonitor = null; }
             const stars = saveAttempt({
               skill: item.skill,
               level: item.level,
@@ -713,6 +739,7 @@
           '<div class="audio-bar">' +
             '<button type="button" class="btn btn-primary btn-sm" id="btn-play-audio">▶ Phát đoạn hội thoại</button>' +
             '<button type="button" class="btn btn-secondary btn-sm" id="btn-stop-audio">⏹ Dừng</button>' +
+            (window.LinguaFlowVisuals ? LinguaFlowVisuals.createWaveformHtml('quiz-ls-wave', 'Sóng âm bài nghe') : '') +
             '<label style="display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600;color:var(--text-secondary);">' +
               'Tốc độ:' +
               '<select id="audio-rate" class="select" style="width:auto;padding:5px 10px;font-size:12.5px;">' +
@@ -751,13 +778,16 @@
 
         playBtn.addEventListener('click', () => {
           playBtn.textContent = '🔊 Đang phát...';
+          window.LinguaFlowVisuals && LinguaFlowVisuals.setWaveformActive('quiz-ls-wave', true);
           speakText(item.audioScript || lines.map(l => l.en).join(' '), rateSel.value, () => {
             playBtn.textContent = '▶ Phát lại hội thoại';
+            window.LinguaFlowVisuals && LinguaFlowVisuals.setWaveformActive('quiz-ls-wave', false);
           });
         });
         stopBtn.addEventListener('click', () => {
           if (window.speechSynthesis) window.speechSynthesis.cancel();
           playBtn.textContent = '▶ Phát đoạn hội thoại';
+          window.LinguaFlowVisuals && LinguaFlowVisuals.setWaveformActive('quiz-ls-wave', false);
         });
         toggleBtn.addEventListener('click', () => {
           const open = panel.classList.toggle('show');

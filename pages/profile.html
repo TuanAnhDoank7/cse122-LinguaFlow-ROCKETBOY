@@ -3,10 +3,31 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Hồ sơ &amp; Cài đặt Hệ thống — LinguaFlow</title>
+  <title>Hồ sơ Cá nhân &amp; Huy hiệu — LinguaFlow</title>
   <link rel="stylesheet" href="../css/style.css" />
   <link rel="stylesheet" href="../css/motion.css" />
   <link rel="stylesheet" href="../css/responsive.css" />
+  <style>
+    .badge-medal-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+      margin-top: 12px;
+    }
+    .medal-card {
+      padding: 12px;
+      border-radius: 12px;
+      background: var(--bg-surface-2);
+      border: 1px solid var(--border-subtle);
+      text-align: center;
+      font-size: 12.5px;
+    }
+    .medal-card.unlocked {
+      border-color: rgba(245, 158, 11, 0.48);
+      background: var(--effort-gold-bg);
+    }
+    @media (max-width: 600px) { .badge-medal-grid { grid-template-columns: 1fr; } }
+  </style>
 </head>
 <body>
   <div class="app-shell">
@@ -15,31 +36,54 @@
       <header class="topbar" id="app-topbar"></header>
       <main class="page-content">
         <div class="grid-2">
+          <!-- Left: Personal Info & Class Code -->
           <section class="card" data-reveal>
-            <h1 class="card-title" style="font-size:20px;margin-bottom:14px;">👤 Hồ sơ Cá nhân</h1>
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:14px;">
+              <h1 class="card-title" style="font-size:20px;">👤 Hồ sơ Cá nhân &amp; Mã lớp</h1>
+              <span class="badge badge-teal" id="p-role-badge">Sinh viên</span>
+            </div>
+
             <form id="prof-form">
-              <div class="form-group"><label class="form-label">Họ và tên</label><input class="input" id="p-name" /></div>
-              <div class="form-group"><label class="form-label">Email</label><input class="input" id="p-email" disabled /></div>
-              <div class="form-group"><label class="form-label">Mã lớp học (để trống nếu học tự do)</label><input class="input" id="p-class" /></div>
+              <div class="form-group">
+                <label class="form-label" for="p-name">Họ và tên</label>
+                <input class="input" id="p-name" required />
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="p-email">Email tài khoản</label>
+                <input class="input" id="p-email" disabled />
+              </div>
+              <div class="form-group" id="p-class-group">
+                <label class="form-label" for="p-class">Lớp học tham gia (chọn Tự do nếu không thuộc lớp)</label>
+                <select class="select" id="p-class">
+                  <option value="">🌐 Người học Tự do (Kho Công khai CEFR)</option>
+                  <option value="LOP01">🏫 LOP01 — Tiếng Anh Nền tảng A1-A2 (GV. Lê Đình Đức)</option>
+                  <option value="LOP02">🏫 LOP02 — Tiếng Anh Trung cấp B1 (GV. Nguyễn Hoàng Minh)</option>
+                  <option value="LOP03">🏫 LOP03 — Tiếng Anh CNTT &amp; Thuyết trình B1 (GV. Lê Phương Thảo)</option>
+                  <option value="LOP04">🏫 LOP04 — Tiếng Anh Trung cao cấp B2 (GV. Phạm Đức Thành)</option>
+                  <option value="LOP05">🏫 LOP05 — Tiếng Anh Học thuật C1 (GV. Đặng Ngọc Hân)</option>
+                </select>
+              </div>
               <div id="p-placement-info" style="margin-bottom:16px;padding:12px 14px;border-radius:12px;background:var(--bg-surface-2);border:1px solid var(--border-subtle);font-size:13px;"></div>
-              <button class="btn btn-primary" type="submit">Cập nhật hồ sơ</button>
+              <button class="btn btn-primary" type="submit">💾 Lưu cập nhật hồ sơ</button>
             </form>
           </section>
 
+          <!-- Right: Personal Achievements, Stats & Recent Activity -->
           <section class="card" data-reveal data-reveal-delay="1">
-            <h2 class="card-title" style="margin-bottom:14px;">⚙️ Cài đặt &amp; Nhắc nhở Học tập</h2>
-            <div style="display:flex;justify-content:space-between;align-items:center;padding:12px 0;border-bottom:1px solid var(--border-subtle);">
-              <div><strong>Giao diện Sáng / Tối</strong><div style="font-size:12.5px;color:var(--text-muted);">Đồng bộ trên toàn hệ thống</div></div>
-              <button class="btn btn-secondary btn-sm" data-theme-toggle>Đổi giao diện</button>
-            </div>
-            <div style="display:flex;justify-content:space-between;align-items:center;padding:12px 0;border-bottom:1px solid var(--border-subtle);">
-              <div><strong>Nhắc học hằng ngày (20:00)</strong><div style="font-size:12.5px;color:var(--text-muted);">Giữ vững chuỗi Streak và Sao Nỗ Lực</div></div>
-              <input type="checkbox" id="rem-toggle" checked style="width:18px;height:18px;" />
-            </div>
+            <h2 class="card-title" style="font-size:19px;margin-bottom:12px;">🏆 Thành tích &amp; Huy hiệu Cá nhân</h2>
+            <div class="grid-2" style="gap:10px;" id="p-stats-grid"></div>
+
             <div style="margin-top:16px;">
-              <strong>🔔 Thông báo gần đây</strong>
-              <p style="font-size:13px;color:var(--text-muted);margin-top:8px;">• GV. Trần Thị Bích vừa đăng tài liệu bổ trợ Nghe nối âm Bài 3.</p>
-              <p style="font-size:13px;color:var(--text-muted);margin-top:4px;">• Bạn đang giữ vị trí Top 3 Sao Nỗ Lực tuần này!</p>
+              <strong style="font-size:14px;">🎖️ Mốc Huy hiệu Sao Nỗ Lực</strong>
+              <div class="badge-medal-grid" id="p-medals"></div>
+            </div>
+
+            <div style="margin-top:18px;padding-top:14px;border-top:1px solid var(--border-subtle);">
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+                <strong style="font-size:14px;">🔔 Hoạt động mới nhất</strong>
+                <a href="notifications.html" style="font-size:12.5px;color:var(--brand-teal);font-weight:700;">Xem tất cả →</a>
+              </div>
+              <div id="p-recent-notes" style="font-size:13px;color:var(--text-secondary);display:flex;flex-direction:column;gap:6px;"></div>
             </div>
           </section>
         </div>
@@ -49,13 +93,39 @@
 
   <script src="../js/config.js"></script>
   <script src="../js/app.js"></script>
+  <script src="../js/db-fallback.js"></script>
+  <script src="../js/api.js"></script>
+  <script src="../js/main.js"></script>
   <script>
     const session = LinguaFlowApp.getSession();
     const role = session?.role || 'student';
-    const { store, user } = LinguaFlowApp.renderShell({ role, active: 'profile.html', pageTitle: 'Hồ sơ & Cài đặt' });
-    document.getElementById('p-name').value = user.name;
-    document.getElementById('p-email').value = user.email;
-    document.getElementById('p-class').value = user.classCode || '';
+    const { store, user } = LinguaFlowApp.renderShell({
+      role,
+      active: 'profile.html',
+      pageTitle: role === 'admin' ? 'Hồ sơ Quản trị' : 'Hồ sơ & Mã lớp'
+    });
+    LinguaFlowMain.boot({ role });
+
+    const CLASS_TO_ID = { LOP01: 'cls-01', LOP02: 'cls-02', LOP03: 'cls-03', LOP04: 'cls-04', LOP05: 'cls-05' };
+    const TEACHER_BY_CLASS = {
+      LOP01: 'GV. Lê Đình Đức',
+      LOP02: 'GV. Nguyễn Hoàng Minh',
+      LOP03: 'GV. Lê Phương Thảo',
+      LOP04: 'GV. Phạm Đức Thành',
+      LOP05: 'GV. Đặng Ngọc Hân'
+    };
+
+    document.getElementById('p-role-badge').textContent =
+      role === 'admin' ? 'Quản trị viên' : role === 'teacher' ? 'Giảng viên' : 'Sinh viên';
+    document.getElementById('p-name').value = user.name || '';
+    document.getElementById('p-email').value = user.email || '';
+
+    const classSel = document.getElementById('p-class');
+    if (role !== 'student') {
+      document.getElementById('p-class-group').style.display = 'none';
+    } else {
+      classSel.value = CLASS_TO_ID[user.classCode] ? user.classCode : '';
+    }
 
     const ptInfoEl = document.getElementById('p-placement-info');
     if (ptInfoEl) {
@@ -75,23 +145,84 @@
       } else {
         ptInfoEl.innerHTML = `
           <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
-            <div><strong>🎯 Trình độ hiện tại:</strong> <span class="badge badge-muted">CEFR ${user.level || 'B1'}</span> <span style="color:var(--text-muted);">(chưa làm bài khảo thí định vị)</span></div>
-            <a href="placement-test.html" style="color:var(--brand-teal);font-weight:700;font-size:12.5px;">Làm bài test ngay →</a>
+            <div><strong>🎯 Trình độ hiện tại:</strong> <span class="badge badge-teal">CEFR ${user.level || 'B1'}</span></div>
+            ${role === 'student' ? '<a href="placement-test.html" style="color:var(--brand-teal);font-weight:700;font-size:12.5px;">Làm bài khảo thí định vị →</a>' : ''}
           </div>
         `;
       }
     }
 
-    document.getElementById('prof-form').addEventListener('submit', (e) => {
+    function renderProfileStats() {
+      let knownCount = 0, wbCount = 0;
+      try {
+        const k = JSON.parse(localStorage.getItem('lf_fc_known_' + (user.id || 'guest')) || '[]');
+        if (Array.isArray(k)) knownCount = k.length;
+        const w = JSON.parse(localStorage.getItem('lf_wordbook_' + (user.id || 'guest')) || '[]');
+        if (Array.isArray(w)) wbCount = w.length;
+      } catch (_) {}
+
+      const stars = Number(user.stars) || 0;
+      const streak = Number(user.streak) || 1;
+      document.getElementById('p-stats-grid').innerHTML = `
+        <div class="stat-card" style="padding:12px 14px;"><div class="stat-label">Tổng Sao Nỗ Lực</div><div class="stat-value" style="font-size:22px;color:var(--effort-gold);">⭐ ${stars}</div></div>
+        <div class="stat-card" style="padding:12px 14px;"><div class="stat-label">Chuỗi học liên tiếp</div><div class="stat-value" style="font-size:22px;color:var(--brand-teal);">🔥 ${streak} ngày</div></div>
+        <div class="stat-card" style="padding:12px 14px;"><div class="stat-label">Flashcard đã thuộc</div><div class="stat-value" style="font-size:20px;">${knownCount} từ</div></div>
+        <div class="stat-card" style="padding:12px 14px;"><div class="stat-label">Sổ từ Reading đã lưu</div><div class="stat-value" style="font-size:20px;">${wbCount} từ</div></div>
+      `;
+
+      const badges = [
+        { icon: '🌱', name: 'Tân binh chăm chỉ', min: 50 },
+        { icon: '⚔️', name: 'Chiến binh B1', min: 150 },
+        { icon: '👑', name: 'Bậc thầy CEFR', min: 300 }
+      ];
+      document.getElementById('p-medals').innerHTML = badges.map(b => {
+        const ok = stars >= b.min;
+        return `
+          <div class="medal-card ${ok ? 'unlocked' : ''}">
+            <div style="font-size:24px;">${b.icon}</div>
+            <strong style="display:block;margin-top:4px;">${b.name}</strong>
+            <span style="font-size:11.5px;color:var(--text-muted);">${ok ? '✓ Đã mở khóa' : `Cần ${b.min} ⭐`}</span>
+          </div>
+        `;
+      }).join('');
+
+      const tName = user.classCode ? (TEACHER_BY_CLASS[user.classCode] || 'Giảng viên phụ trách') : null;
+      document.getElementById('p-recent-notes').innerHTML = `
+        <div>• ${tName ? `<strong>${tName}</strong> (${user.classCode}) đã cập nhật kho bài tập Nghe &amp; Quiz tuần này.` : 'Bạn đang sử dụng <strong>Kho học liệu Công khai CEFR (A1–C1)</strong>.'}</div>
+        <div>• Bạn hiện có <strong>+${user.weeklyStars || 0} ⭐</strong> trong tuần này và <strong>🛡️ ${user.streakShields || 1} Khiên</strong> bảo vệ Streak.</div>
+      `;
+    }
+    renderProfileStats();
+
+    document.getElementById('prof-form').addEventListener('submit', async (e) => {
       e.preventDefault();
-      const target = store.users.find(u => u.id === user.id);
-      if (target) {
-        target.name = document.getElementById('p-name').value.trim() || target.name;
-        target.classCode = document.getElementById('p-class').value.trim() || null;
-        LinguaFlowApp.saveStore(store);
-        LinguaFlowApp.setSession(target);
-        LinguaFlowApp.toast('✅ Đã lưu thông tin hồ sơ!');
+      const newName = document.getElementById('p-name').value.trim() || user.name;
+      const newClass = role === 'student' ? (classSel.value || null) : user.classCode;
+      const patch = {
+        name: newName,
+        classCode: newClass,
+        classId: newClass ? (CLASS_TO_ID[newClass] || newClass.toLowerCase()) : null,
+        isIndependent: role === 'student' ? !newClass : false
+      };
+
+      const curStore = LinguaFlowApp.getStore();
+      const target = curStore.users.find(u => String(u.id) === String(user.id) || String(u.email).toLowerCase() === String(user.email).toLowerCase());
+      if (target) Object.assign(target, patch);
+      Object.assign(user, patch);
+      LinguaFlowApp.saveStore(curStore);
+      LinguaFlowApp.setSession(user);
+
+      if (window.LinguaFlowAPI && user.id) {
+        try { await LinguaFlowAPI.patch('users', user.id, patch); } catch (_) {}
       }
+
+      LinguaFlowApp.renderShell({
+        role,
+        active: 'profile.html',
+        pageTitle: role === 'admin' ? 'Hồ sơ Quản trị' : 'Hồ sơ & Mã lớp'
+      });
+      renderProfileStats();
+      LinguaFlowApp.toast('✅ Đã đồng bộ hồ sơ & mã lớp trên toàn hệ thống!', 'gold');
     });
   </script>
 </body>

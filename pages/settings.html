@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Cài đặt Hệ thống — LinguaFlow</title>
+  <title>Cài đặt Học tập &amp; Thông báo — LinguaFlow</title>
   <link rel="stylesheet" href="../css/style.css" />
   <link rel="stylesheet" href="../css/motion.css" />
   <link rel="stylesheet" href="../css/responsive.css" />
@@ -16,12 +16,78 @@
       <main class="page-content">
         <div class="bento-body">
           <section class="card" data-reveal>
-            <h1 class="card-title" style="font-size:22px;margin-bottom:16px;">⚙️ Cài đặt Giao diện, Nhắc học &amp; Thông báo</h1>
-            <div style="display:flex;flex-direction:column;gap:14px;">
-              <div class="task-item"><div><strong>Giao diện Sáng / Tối</strong><div style="font-size:12px;color:var(--text-muted)">Lưu tự động theo từng tài khoản</div></div><button class="btn btn-secondary btn-sm" data-theme-toggle>Đổi giao diện</button></div>
-              <div class="task-item"><div><strong>Chế độ Nhắc học hằng ngày (20:00)</strong><div style="font-size:12px;color:var(--text-muted)">Gửi thông báo giữ chuỗi Streak</div></div><input type="checkbox" checked style="width:18px;height:18px;" onchange="LinguaFlowApp.toast('Đã cập nhật chế độ nhắc học!')" /></div>
-              <div class="task-item"><div><strong>Thông báo nổi (Toast) &amp; Âm thanh thưởng Sao</strong><div style="font-size:12px;color:var(--text-muted)">Hiển thị phản hồi tức thì khi hoàn thành bài</div></div><input type="checkbox" checked style="width:18px;height:18px;" /></div>
-              <div class="task-item"><div><strong>Ngôn ngữ giao diện</strong><div style="font-size:12px;color:var(--text-muted)">Tiếng Việt / English</div></div><select class="select" style="width:160px;"><option>Tiếng Việt</option><option>English</option></select></div>
+            <div class="card-header" style="flex-wrap:wrap;gap:10px;">
+              <div>
+                <h1 class="card-title" style="font-size:21px;">⚙️ Cài đặt Học tập, Giọng đọc &amp; Thông báo</h1>
+                <p class="card-sub">Mọi tùy chỉnh được lưu bền vững theo tài khoản của bạn trên trình duyệt.</p>
+              </div>
+              <span class="badge badge-teal" id="st-saved-badge">✓ Đã đồng bộ</span>
+            </div>
+
+            <div style="display:flex;flex-direction:column;gap:12px;">
+              <div class="task-item">
+                <div>
+                  <strong>🌙 Giao diện Nền Sáng / Nền Tối</strong>
+                  <div style="font-size:12.5px;color:var(--text-muted);">Chuyển đổi mượt toàn hệ thống bảo vệ mắt khi học tối</div>
+                </div>
+                <button type="button" class="btn btn-secondary btn-sm" data-theme-toggle>Đổi giao diện</button>
+              </div>
+
+              <div class="task-item">
+                <div>
+                  <strong>⏰ Nhắc học hằng ngày giữ chuỗi Streak</strong>
+                  <div style="font-size:12.5px;color:var(--text-muted);">Chọn khung giờ cố định để nhắc hoàn thành tối thiểu 1 bài/ngày</div>
+                </div>
+                <div style="display:flex;align-items:center;gap:10px;">
+                  <select class="select" id="pref-hour" style="width:115px;padding:6px 10px;font-size:13px;">
+                    <option value="19:00">19:00 tối</option>
+                    <option value="20:00" selected>20:00 tối</option>
+                    <option value="21:00">21:00 tối</option>
+                    <option value="22:00">22:00 tối</option>
+                  </select>
+                  <input type="checkbox" id="pref-remind" checked style="width:18px;height:18px;" />
+                </div>
+              </div>
+
+              <div class="task-item">
+                <div>
+                  <strong>🔊 Tốc độ giọng đọc tiếng Anh mặc định (Web Speech API)</strong>
+                  <div style="font-size:12.5px;color:var(--text-muted);">Áp dụng khi luyện phát âm từ vựng &amp; hội thoại</div>
+                </div>
+                <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                  <select class="select" id="pref-rate" style="width:155px;padding:6px 10px;font-size:13px;">
+                    <option value="0.85">0.85x (Chậm rõ âm)</option>
+                    <option value="0.95" selected>1.0x (Chuẩn tự nhiên)</option>
+                    <option value="1.12">1.15x ( Phản xạ nhanh)</option>
+                  </select>
+                  <button type="button" class="btn btn-secondary btn-sm" id="btn-test-voice">🔊 Nghe thử</button>
+                </div>
+              </div>
+
+              <div class="task-item">
+                <div>
+                  <strong>🎯 Mục tiêu Sao Nỗ Lực hàng tuần</strong>
+                  <div style="font-size:12.5px;color:var(--text-muted);">Thiết lập định mức cá nhân để giữ động lực đua Top</div>
+                </div>
+                <select class="select" id="pref-goal" style="width:165px;padding:6px 10px;font-size:13px;">
+                  <option value="15">15 ⭐ / tuần (Cơ bản)</option>
+                  <option value="30">30 ⭐ / tuần (Chăm chỉ)</option>
+                  <option value="50">50 ⭐ / tuần (Bứt phá)</option>
+                </select>
+              </div>
+
+              <div class="task-item">
+                <div>
+                  <strong>🎉 Hiệu ứng Thông báo nổi &amp; Pháo giấy ăn mừng</strong>
+                  <div style="font-size:12.5px;color:var(--text-muted);">Phản hồi trực quan ngay khi đạt điểm ≥ 80% hoặc mở mốc từ mới</div>
+                </div>
+                <input type="checkbox" id="pref-celebrate" checked style="width:18px;height:18px;" />
+              </div>
+            </div>
+
+            <div style="display:flex;gap:10px;margin-top:18px;flex-wrap:wrap;">
+              <button type="button" class="btn btn-primary" id="btn-save-prefs">💾 Lưu cài đặt cá nhân</button>
+              <button type="button" class="btn btn-secondary" id="btn-reset-prefs">↻ Khôi phục mặc định</button>
             </div>
           </section>
           <aside class="right-panel" id="app-right-panel"></aside>
@@ -29,11 +95,66 @@
       </main>
     </div>
   </div>
+
   <script src="../js/config.js"></script>
   <script src="../js/app.js"></script>
+  <script src="../js/db-fallback.js"></script>
+  <script src="../js/api.js"></script>
+  <script src="../js/main.js"></script>
   <script>
     const role = LinguaFlowApp.getSession()?.role || 'student';
-    LinguaFlowApp.renderShell({ role, active: 'settings.html', pageTitle: 'Cài đặt & Thông báo' });
+    const { user } = LinguaFlowApp.renderShell({
+      role,
+      active: 'settings.html',
+      pageTitle: role === 'admin' ? 'Cài đặt Hệ thống' : 'Cài đặt & Thông báo'
+    });
+    LinguaFlowMain.boot({ role });
+
+    const PREF_KEY = 'lf_user_prefs_' + ((user && user.id) || 'guest');
+    const DEFAULT_PREFS = { remind: true, hour: '20:00', rate: '0.95', goal: '15', celebrate: true };
+
+    function loadPrefs() {
+      let p = { ...DEFAULT_PREFS };
+      try {
+        const raw = localStorage.getItem(PREF_KEY);
+        if (raw) p = { ...DEFAULT_PREFS, ...JSON.parse(raw) };
+      } catch (_) {}
+      document.getElementById('pref-remind').checked = Boolean(p.remind);
+      document.getElementById('pref-hour').value = p.hour;
+      document.getElementById('pref-rate').value = p.rate;
+      document.getElementById('pref-goal').value = p.goal;
+      document.getElementById('pref-celebrate').checked = Boolean(p.celebrate);
+    }
+
+    function savePrefs() {
+      const p = {
+        remind: document.getElementById('pref-remind').checked,
+        hour: document.getElementById('pref-hour').value,
+        rate: document.getElementById('pref-rate').value,
+        goal: document.getElementById('pref-goal').value,
+        celebrate: document.getElementById('pref-celebrate').checked
+      };
+      try { localStorage.setItem(PREF_KEY, JSON.stringify(p)); } catch (_) {}
+      LinguaFlowApp.toast('✅ Đã lưu cài đặt học tập cá nhân!', 'gold');
+    }
+
+    document.getElementById('btn-save-prefs').addEventListener('click', savePrefs);
+    document.getElementById('btn-reset-prefs').addEventListener('click', () => {
+      try { localStorage.removeItem(PREF_KEY); } catch (_) {}
+      loadPrefs();
+      LinguaFlowApp.toast('↻ Đã khôi phục cài đặt về mặc định.');
+    });
+
+    document.getElementById('btn-test-voice').addEventListener('click', () => {
+      if (!('speechSynthesis' in window)) return LinguaFlowApp.toast('Trình duyệt không hỗ trợ đọc giọng nói.', 'warning');
+      window.speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance('Consistency is the key to mastering English with LinguaFlow.');
+      u.lang = 'en-US';
+      u.rate = Number(document.getElementById('pref-rate').value) || 0.95;
+      window.speechSynthesis.speak(u);
+    });
+
+    loadPrefs();
   </script>
 </body>
 </html>

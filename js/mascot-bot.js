@@ -125,13 +125,29 @@
     }
 
     // 4. Class code & free learner mode
-    if (/(ma lop|vao lop|tu do|class|giang vien|lop hoc)/.test(q)) {
+    if (/(ma lop|vao lop|tu do|class|giang vien|lop hoc|lop0)/.test(q)) {
       const status = user.classCode
         ? `Hiện bạn đang thuộc lớp ${user.classCode} (mở cả Kho Công khai + Tài liệu lớp).`
         : 'Hiện bạn đang ở chế độ Người học Tự do (mở 100% Kho Công khai, 3,098 từ vựng và 16 chuyên đề nền tảng).';
       return {
-        text: `${status}\nĐể nhập hoặc đổi mã lớp (VD mã lớp mẫu: LF-67TTNT1), bạn vào mục "Hồ sơ & Mã lớp" ở góc dưới bên trái Sidebar nhé!`,
+        text: `${status}\nĐể nhập hoặc đổi mã lớp (5 lớp hiện hành: LOP01, LOP02, LOP03, LOP04, LOP05 — VD LOP01 của GV. Lê Đình Đức), bạn vào mục "Hồ sơ & Mã lớp" ở góc dưới bên trái Sidebar nhé!`,
         cta: { label: '👤 Mở Hồ sơ & Mã lớp', href: 'profile.html' }
+      };
+    }
+
+    // 4b. Interactive Reading Lab & Wordbook
+    if (/(reading|doc hieu|tra tu|so tu|tu dien|dich)/.test(q)) {
+      return {
+        text: `📖 Ở mục "Luyện Reading", bạn có thể bấm trực tiếp vào BẤT KỲ từ tiếng Anh nào trong 8 bài đọc học thuật (A1–C1) để tra phiên âm IPA + nghĩa tiếng Việt từ kho 3.098 từ Oxford 3000™ và lưu vào Sổ từ cá nhân!`,
+        cta: { label: '📖 Mở Phòng Reading & Tra từ', href: 'student-reading.html' }
+      };
+    }
+
+    // 4c. OER Resources & 64 Exams/Quizzes
+    if (/(tai lieu|nguon|oer|oxford|cambridge|kho de|quiz|64 de)/.test(q)) {
+      return {
+        text: `📚 LinguaFlow tích hợp 64 đề luyện & Quiz đủ 4 kỹ năng (Listening, Speaking, Reading, Writing) kèm mục "Nguồn tài liệu (OER)" minh bạch học thuật từ Oxford 3000™, Cambridge, British Council và ELLLO.`,
+        cta: { label: '📝 Mở Quiz & Kho Đề 4 Kỹ năng', href: 'student-quiz.html' }
       };
     }
 

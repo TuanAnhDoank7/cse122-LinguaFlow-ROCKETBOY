@@ -7,6 +7,24 @@
   <link rel="stylesheet" href="../css/style.css" />
   <link rel="stylesheet" href="../css/motion.css" />
   <link rel="stylesheet" href="../css/responsive.css" />
+  <style>
+    .notif-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding: 14px 16px;
+      border-radius: 14px;
+      background: var(--bg-surface-2);
+      border: 1px solid var(--border-subtle);
+      cursor: pointer;
+    }
+    .notif-row.unread {
+      background: rgba(13, 148, 136, 0.07);
+      border-color: rgba(13, 148, 136, 0.35);
+    }
+    .notif-row.read { opacity: 0.78; }
+  </style>
 </head>
 <body>
   <div class="app-shell">
@@ -16,26 +34,198 @@
       <main class="page-content">
         <div class="bento-body">
           <section class="card" data-reveal>
-            <div class="card-header">
-              <h1 class="card-title" style="font-size:22px;">🔔 Trung tâm Thông báo</h1>
-              <button class="btn btn-secondary btn-sm" onclick="LinguaFlowApp.toast('Đã đánh dấu tất cả thông báo là đã đọc!')">Đánh dấu tất cả đã đọc</button>
+            <div class="card-header" style="flex-wrap:wrap;gap:10px;">
+              <div>
+                <h1 class="card-title" style="font-size:21px;">🔔 Trung tâm Thông báo</h1>
+                <p class="card-sub" id="nt-summary">Đồng bộ trực tiếp từ tiến độ học tập, lớp học và kết quả chấm bài.</p>
+              </div>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+                <div class="hub-tabs" id="nt-tabs">
+                  <button type="button" class="hub-tab active" data-f="ALL">Tất cả</button>
+                  <button type="button" class="hub-tab" data-f="unread">Chưa đọc</button>
+                </div>
+                <button type="button" class="btn btn-secondary btn-sm" id="btn-mark-all">✓ Đánh dấu tất cả đã đọc</button>
+              </div>
             </div>
-            <div style="display:flex;flex-direction:column;gap:10px;">
-              <div class="task-item"><span>⭐ Bạn vừa nhận <strong>+2 Sao Nỗ Lực</strong> từ bài Luyện Nghe + Transcript Bài 3.</span><span class="badge badge-gold">Mới</span></div>
-              <div class="task-item"><span>📚 GV. Trần Thị Bích vừa đăng tài liệu bổ trợ: Audio tốc độ 0.75x nối âm.</span><span class="badge badge-teal">Lớp 67TTNT1</span></div>
-              <div class="task-item done"><span>🛡️ Khiên bảo vệ Streak đã được kích hoạt tự động cho chuỗi 12 ngày.</span><span class="badge badge-green">Hệ thống</span></div>
-            </div>
+            <div id="nt-list" style="display:flex;flex-direction:column;gap:10px;"></div>
           </section>
           <aside class="right-panel" id="app-right-panel"></aside>
         </div>
       </main>
     </div>
   </div>
+
   <script src="../js/config.js"></script>
   <script src="../js/app.js"></script>
+  <script src="../js/db-fallback.js"></script>
+  <script src="../js/api.js"></script>
+  <script src="../js/main.js"></script>
   <script>
     const role = LinguaFlowApp.getSession()?.role || 'student';
-    LinguaFlowApp.renderShell({ role, active: 'notifications.html', pageTitle: 'Trung tâm Thông báo' });
+    const { store, user } = LinguaFlowApp.renderShell({ role, active: 'notifications.html', pageTitle: 'Trung tâm Thông báo' });
+    LinguaFlowMain.boot({ role });
+
+    const TEACHER_BY_CLASS = {
+      LOP01: 'GV. Lê Đình Đức',
+      LOP02: 'GV. Nguyễn Hoàng Minh',
+      LOP03: 'GV. Lê Phương Thảo',
+      LOP04: 'GV. Phạm Đức Thành',
+      LOP05: 'GV. Đặng Ngọc Hân'
+    };
+
+    const READ_KEY = 'lf_notif_read_' + ((user && user.id) || 'guest');
+    let filterMode = 'ALL';
+
+    function getReadSet() {
+      try { return new Set(JSON.parse(localStorage.getItem(READ_KEY) || '[]')); }
+      catch (_) { return new Set(); }
+    }
+    function saveReadSet(setObj) {
+      try { localStorage.setItem(READ_KEY, JSON.stringify([...setObj])); } catch (_) {}
+    }
+
+    function buildNotifications() {
+      const cls = user.classCode || null;
+      const teacher = cls ? (TEACHER_BY_CLASS[cls] || 'Giảng viên phụ trách') : null;
+      const items = [];
+
+      // 1. Live submissions feedback if any
+      const mySubs = (store.submissions || []).filter(s =>
+        String(s.userId) === String(user.id) || String(s.student || '').toLowerCase() === String(user.name || '').toLowerCase()
+      );
+      mySubs.slice(0, 3).forEach(s => {
+        if (s.status === 'graded') {
+          items.push({
+            id: 'nt-sub-graded-' + s.id,
+            icon: '✅',
+            html: `<strong>${teacher || 'Giảng viên'}</strong> đã chấm bài <strong>"${s.title}"</strong> của bạn: <strong>${Number(s.score).toFixed(1)}/10 điểm</strong>.`,
+            tag: cls || 'Chấm bài',
+            tagCls: 'badge-green',
+            href: 'student-submission.html'
+          });
+        } else if (s.status === 'pending') {
+          items.push({
+            id: 'nt-sub-pend-' + s.id,
+            icon: '📤',
+            html: `Bài nộp <strong>"${s.title}"</strong> đã chuyển tới hàng đợi chấm điểm của <strong>${teacher || 'Giảng viên'}</strong>.`,
+            tag: 'Đang chờ chấm',
+            tagCls: 'badge-gold',
+            href: 'student-submission.html'
+          });
+        }
+      });
+
+      // 2. Role & Class personalized items
+      if (role === 'student') {
+        if (cls) {
+          items.push({
+            id: 'nt-cls-audio-' + cls,
+            icon: '🎧',
+            html: `<strong>${teacher}</strong> đã mở kho đề 4 kỹ năng &amp; bài Nghe nối âm tốc độ 0.85x cho lớp <strong>${cls}</strong>.`,
+            tag: `Lớp ${cls}`,
+            tagCls: 'badge-teal',
+            href: 'student-listening.html'
+          });
+        } else {
+          items.push({
+            id: 'nt-free-oer',
+            icon: '🌐',
+            html: `Kho Công khai CEFR (3.098 từ Oxford 3000™ &amp; 64 đề 4 kỹ năng) đang mở miễn phí 100% cho tài khoản của bạn.`,
+            tag: 'Kho Công khai',
+            tagCls: 'badge-teal',
+            href: 'student-quiz.html'
+          });
+        }
+        items.push(
+          {
+            id: 'nt-stars-week',
+            icon: '⭐',
+            html: `Bạn đang tích lũy <strong>${user.stars || 0} Sao Nỗ Lực</strong> (+${user.weeklyStars || 0} sao tuần này). Hoàn thành thêm 1 đề Quiz để bứt tốc Top Tuần!`,
+            tag: 'Sao Nỗ Lực',
+            tagCls: 'badge-gold',
+            href: 'student-leaderboard.html'
+          },
+          {
+            id: 'nt-shield-auto',
+            icon: '🛡️',
+            html: `Chuỗi học liên tiếp <strong>🔥 ${user.streak || 12} ngày</strong> đang được bảo vệ bởi <strong>${user.streakShields || 1} Khiên</strong>.`,
+            tag: 'Hệ thống',
+            tagCls: 'badge-indigo',
+            href: 'student-dashboard.html'
+          }
+        );
+      } else if (role === 'teacher') {
+        items.push(
+          { id: 'nt-gv-1', icon: '📝', html: 'Có bài nộp Speaking &amp; Writing mới từ học viên đang chờ thầy/cô chấm điểm.', tag: 'Chấm bài', tagCls: 'badge-gold', href: 'teacher-grading.html' },
+          { id: 'nt-gv-2', icon: '🚨', html: 'Hệ thống Anti-Cheat đã đồng bộ nhật ký giám sát làm bài của các lớp LOP01–LOP05.', tag: 'Anti-Cheat', tagCls: 'badge-coral', href: 'teacher-dashboard.html' }
+        );
+      } else {
+        items.push(
+          { id: 'nt-ad-1', icon: '🛡️', html: 'Hệ thống đang vận hành ổn định với <strong>316 tài khoản</strong> và 5 lớp LOP01–LOP05.', tag: 'Hệ thống', tagCls: 'badge-teal', href: 'admin-dashboard.html' },
+          { id: 'nt-ad-2', icon: '🚨', html: 'Kiểm tra nhật ký Giám sát Gian lận (Anti-Cheat) để rà soát cảnh báo mức Nghiêm trọng.', tag: 'Bảo mật', tagCls: 'badge-coral', href: 'admin-anticheat.html' }
+        );
+      }
+      return items;
+    }
+
+    function renderNotifications() {
+      const readSet = getReadSet();
+      const all = buildNotifications();
+      const unreadCount = all.filter(n => !readSet.has(n.id)).length;
+      document.getElementById('nt-summary').textContent =
+        unreadCount > 0 ? `Bạn có ${unreadCount} thông báo mới chưa đọc.` : 'Tất cả thông báo đều đã được đọc.';
+
+      const list = filterMode === 'unread' ? all.filter(n => !readSet.has(n.id)) : all;
+      const host = document.getElementById('nt-list');
+      if (!list.length) {
+        host.innerHTML = '<div style="padding:24px;text-align:center;border-radius:14px;background:var(--bg-surface-2);color:var(--text-muted);">🎉 Không còn thông báo nào chưa đọc!</div>';
+        return;
+      }
+
+      host.innerHTML = list.map(n => {
+        const isRead = readSet.has(n.id);
+        return `
+          <div class="notif-row ${isRead ? 'read' : 'unread'}" data-nid="${n.id}" data-href="${n.href || ''}">
+            <div style="display:flex;align-items:center;gap:12px;min-width:0;">
+              <span style="font-size:20px;flex-shrink:0;">${n.icon}</span>
+              <div style="font-size:13.8px;line-height:1.5;">${n.html}</div>
+            </div>
+            <div style="display:flex;align-items:center;gap:8px;flex-shrink:0;">
+              <span class="badge ${n.tagCls}">${n.tag}</span>
+              ${!isRead ? '<span class="lf-pulse-dot teal" style="width:8px;height:8px;border-radius:50%;background:var(--brand-teal);display:inline-block;"></span>' : ''}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    document.getElementById('nt-list').addEventListener('click', (e) => {
+      const row = e.target.closest('[data-nid]');
+      if (!row) return;
+      const readSet = getReadSet();
+      readSet.add(row.dataset.nid);
+      saveReadSet(readSet);
+      if (row.dataset.href) location.href = row.dataset.href;
+      else renderNotifications();
+    });
+
+    document.getElementById('btn-mark-all').addEventListener('click', () => {
+      const readSet = getReadSet();
+      buildNotifications().forEach(n => readSet.add(n.id));
+      saveReadSet(readSet);
+      renderNotifications();
+      LinguaFlowApp.toast('✅ Đã đánh dấu tất cả thông báo là đã đọc!', 'gold');
+    });
+
+    document.getElementById('nt-tabs').addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-f]');
+      if (!btn) return;
+      filterMode = btn.dataset.f;
+      document.querySelectorAll('#nt-tabs .hub-tab').forEach(b => b.classList.toggle('active', b === btn));
+      renderNotifications();
+    });
+
+    renderNotifications();
   </script>
 </body>
 </html>

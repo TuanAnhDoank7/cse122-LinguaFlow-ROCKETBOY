@@ -1,7 +1,32 @@
-# Báo cáo sử dụng AI (AI Usage Report) – Nhóm ROCKETBOY
+# Báo cáo Sử dụng AI (AI Usage Report) — Nhóm ROCKETBOY
 
-> Tài liệu ghi nhận quá trình sử dụng các công cụ AI hỗ trợ phát triển dự án **LinguaFlow** (môn CSE122).
+> Tài liệu ghi nhận minh bạch quá trình sử dụng các công cụ AI hỗ trợ thiết kế, sinh mã nguồn, biên soạn học liệu và kiểm thử cho đồ án **LinguaFlow** — môn **CSE122 (Phát triển Ứng dụng Web Cơ bản)**.
 
-| Ngày | Thành viên | Công cụ AI | Mục đích sử dụng | Phạm vi / File liên quan | Ghi chú kiểm duyệt |
-| :--- | :--- | :--- | :--- | :--- | :--- |
-| | | | | | |
+---
+
+## 1. Tổng quan công cụ AI sử dụng
+
+| Công cụ AI | Phiên bản / Môi trường | Vai trò chính trong dự án | Thành viên sử dụng |
+| :--- | :--- | :--- | :--- |
+| **Google Antigravity (Gemini)** | IDE Agent + Terminal Sandbox | Gợi ý kiến trúc JS thuần (`js/api.js`, `js/modules/`), sinh script seed dữ liệu `db.json` (316 users, 64 đề/quiz), hỗ trợ refactor CSS responsive, đồng bộ 2 chiều Student–Teacher và chạy script QA tự động. | Đoàn Văn Tuấn Anh (SV1), Lê Đình Đức (SV2), Lê Thiên An (SV3) |
+| **Figma + Figma MCP** | Design & Prototype | Hỗ trợ rà soát đối chiếu cấu trúc màn hình Figma `01`–`04`, đồng bộ lại thanh Sidebar 12 mục và mã lớp `LOP01` trên toàn bộ khu `02_Student_Flow_And_AI`. | Đoàn Văn Tuấn Anh (SV1) |
+
+---
+
+## 2. Nhật ký sử dụng AI chi tiết (Prompt chính • Phần AI sinh • Phần nhóm tự sửa • Kiểm chứng)
+
+| Giai đoạn | Thành viên | Công cụ AI | Prompt chính (tóm tắt) | Phần AI hỗ trợ sinh | Phần nhóm tự chỉnh sửa & tùy biến | Cách kiểm chứng |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| **Mốc 1–2**<br>*(19–22/12/2026)* | Đoàn Văn Tuấn Anh (SV1) | Google Antigravity | *"Từ thiết kế Figma LinguaFlow, dựng bộ khung HTML/CSS/JS thuần chia rõ 3 nhánh thành viên (SV1 Student, SV2 Teacher, SV3 Admin), giữ phong cách Apple motion và màu xanh ngọc chủ đạo."* | Bộ Design System `css/style.css`, `css/motion.css`, `css/responsive.css`, khung `LinguaFlowApp.renderShell()` trong `js/app.js` và bộ màn hình HTML ban đầu. | Tinh chỉnh lại bảng màu nền sáng/tối, chuẩn hóa logo SVG LinguaFlow đồng bộ toàn bộ 47 trang, chỉnh lại độ rộng Sidebar và thanh cuộn mảnh kiểu macOS tránh tràn ngang trên Windows. | Mở trực tiếp từng trang trên Chrome & DevTools Responsive (1440px, 1024px, 390px), kiểm tra 0 lỗi bố cục và 0 link chết. |
+| **Mốc 2–3**<br>*(26/12/2026)* | Đoàn Văn Tuấn Anh (SV1) | Google Antigravity | *"Làm sạch bộ từ vựng Oxford 3000/5000 phân cấp CEFR A1–C1; biên soạn 10 bài Kiến thức nền tảng theo lộ trình English Grammar in Use (A2/B1/B2) an toàn bản quyền; tách lõi bài test đầu vào 3 gói (30/20/25 câu) tích hợp vào `lf_store_v2`."* | Dữ liệu `assets/data/openVocabulary.js`, `assets/data/foundationalLessons.js` (10 bài kèm giải thích & mini-quiz), module `js/placement-test.js` & `css/placement-test.css`. | Rà soát nghĩa tiếng Việt cho tự nhiên (loại bỏ dịch word-by-word), gỡ sạch tên thương hiệu cũ khỏi bài test, cô lập CSS bằng prefix `.lf-pt-*`, thêm nút *"Bỏ qua tạm thời"* khi đăng ký mới và cách ly lịch sử thi theo từng `userId`. | Chạy script Python kiểm tra JSON hợp lệ 100%, không trùng `id`; test mở trực tiếp bằng `file:///` và Live Server không bị lỗi CORS, đổi 2 tài khoản khác nhau xác nhận tách biệt lịch sử. |
+| **Mốc 3**<br>*(28–29/12/2026)* | Đoàn Văn Tuấn Anh (SV1)<br>Lê Đình Đức (SV2)<br>Lê Thiên An (SV3) | Google Antigravity | *"Viết `seed-db.js` sinh `db.json` (316 users, 5 lớp LOP01–LOP05 × 52 SV, 50 SV tự do); dựng tầng `js/api.js` (REST + fallback 800ms + `js/db-fallback.js`), `js/main.js`, 4 module `js/modules/` áp dụng Callback & đủ 5 HOF; dựng luồng AI Coach 7 bước và kho 64 đề/quiz 4 kỹ năng."* | `seed-db.js`, `db.json`, `js/db-fallback.js`, `js/api.js`, `js/main.js`, `js/modules/student.js`, `teacher.js`, `admin.js`, `ai-coach.js`, `assets/data/examBank.js` (32 đề + 32 quiz = 320 câu). | Nhóm tự kiểm tra và sửa lỗi `0/0` tài khoản trên `admin-users.html` do trình duyệt lưu bộ lọc cũ (thêm `autocomplete="off"` + reset bộ lọc về *"Tất cả"*); đổi tài khoản đăng nhập chuẩn theo tên 3 thành viên; bổ sung cơ chế mã mời Giảng viên `GV-LINGUA-2026` và quy trình Admin duyệt tài khoản `pending`. | Kiểm thử đủ 3 vai trò Admin/Teacher/Student trên Live Server và `file:///`; xác nhận bảng Admin hiện đúng `316 / 316` phân trang 15 dòng/trang, Teacher lọc đúng `52 SV/lớp`, 0 lỗi đỏ trên Console. |
+| **Mốc 3–4**<br>*(30–31/12/2026)* | Lê Đình Đức (SV2) | Google Antigravity | *"Nâng cấp khu vực Giảng viên với Class Switcher, nhóm Sidebar 4 cụm, Bản đồ Điểm mù 3D trực quan và giao diện Chấm bài 2 chiều đồng bộ với bài nộp của Sinh viên."* | `js/modules/teacher-blindspot-3d.js`, `css/teacher-blindspot-3d.css`, `js/modules/teacher-grading.js`, `css/teacher-grading.css`. | Tích hợp luồng chấm bài trực tiếp với `lf_store_v2.submissions` để khi GV chấm điểm + nhận xét, trang `student-submission.html` và `notifications.html` của Sinh viên tự cập nhật ngay lập tức. | Đăng nhập SV nộp bài Speaking/Writing → đăng nhập GV (`teacherldd@linguaflow.edu.vn`) chấm điểm → quay lại SV xác nhận hiển thị điểm & nhận xét tức thì. |
+| **Mốc 3–4**<br>*(31/12/2026 – 01/01/2027)* | Lê Thiên An (SV3)<br>Đoàn Văn Tuấn Anh (SV1) | Google Antigravity | *"Thêm hệ thống Giám sát Gian lận (Anti-Cheat) liên kết Admin–GV; nâng cấp đồ thị SVG Bản đồ Điểm mù & CEFR; nâng cấp Phòng Lab Reading tương tác, Linh vật AI Lingo, Hồ sơ Huy hiệu, Thông báo động và Cài đặt lưu bền vững."* | `js/anticheat.js`, `pages/admin-anticheat.html`, `css/student-visuals.css`, `js/student-visuals.js`, `js/mascot-bot.js`, nâng cấp `student-reading.html`, `student-blindspot.html`, `profile.html`, `notifications.html`, `settings.html`. | Tự thiết lập 4 quy tắc phát hiện gian lận (chuyển tab, làm MCQ quá nhanh đúng cao, gõ >115 WPM, copy/paste) gắn trực tiếp tới GV phụ trách lớp; tinh chỉnh hiệu ứng spotlight 60fps & ripple nhẹ; loại bỏ 100% chuỗi cũ `67TTNT1` / `GV. Trần Thị Bích`. | Chạy script kiểm định tự động toàn dự án (`47 HTML files`, `0 broken links`, `0 null DOM refs`, `0 stale strings`), kiểm thử thủ công luồng Anti-Cheat từ Student → Admin/Teacher và kiểm thử live trên GitHub Pages. |
+
+---
+
+## 3. Quy trình kiểm duyệt & cam kết học thuật của nhóm
+
+1. **Hiểu và làm chủ mã nguồn:** Toàn bộ mã nguồn đều viết bằng **HTML5, CSS3 và JavaScript thuần (Vanilla ES6+)**, không dùng framework phức tạp che khuất bản chất. Mỗi thành viên chịu trách nhiệm rà soát, chỉnh sửa và hiểu rõ toàn bộ các trang trên nhánh Git cá nhân (`feature/sv1-guest-student`, `feature/sv2-teacher`, `feature/sv3-admin-shared`).
+2. **An toàn bản quyền học liệu:** Các bài Kiến thức nền tảng, câu hỏi Quiz và bài Đọc/Nghe đều được viết mới hoàn toàn theo khung chuẩn CEFR, kết hợp tài nguyên giáo dục mở (OER) và ghi rõ nguồn tham khảo học thuật tại trang `pages/student-resources.html`.
+3. **Kiểm chứng thực tế trước khi merge:** Mọi bản cập nhật đều được kiểm tra qua 3 lớp: (a) script quét cú pháp, đường dẫn & DOM ID trên toàn bộ 47 file HTML, (b) chạy thử trên cả `file:///`, Live Server và GitHub Pages, (c) kiểm tra chéo luồng dữ liệu 3 vai trò (Student ↔ Teacher ↔ Admin).
